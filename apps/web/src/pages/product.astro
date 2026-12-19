@@ -1,0 +1,208 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout active="shop" title="Product Details — Aura Shades">
+  <div id="pdp-root" class="container" style="padding-bottom:96px;"></div>
+
+  <script>
+    import { fetchProducts, checkPincode } from '../lib/api';
+    import type { Product } from '../lib/products';
+    import { addToCart, getLang, getWishlist, toggleWishlist } from '../lib/store';
+    import { localized, t } from '../lib/i18n';
+    import { formatINR } from '../lib/config';
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    let product: Product | null = null;
+    let related: Product[] = [];
+    let variantId = 'v1';
+    let activeImg = '';
+    let pinMsg = '';
+    let pinOk = true;
+    let detailsOpen = false;
+
+    function updateStickyVisibility() {
+      const bar = document.getElementById('sticky-pdp-bar') as HTMLElement | null;
+      const onScreenBuy = document.getElementById('buy-now');
+      const reviewsEl = document.getElementById('pdp-reviews');
+      if (!bar || !onScreenBuy) return;
+
+      const buyRect = onScreenBuy.getBoundingClientRect();
+      const buyVisible = buyRect.top < window.innerHeight && buyRect.bottom > 0;
+
+      const pastReviews = reviewsEl
+        ? reviewsEl.getBoundingClientRect().bottom <= window.innerHeight * 0.35
+        : false;
+
+      const shouldShow = !buyVisible && !pastReviews;
+      bar.hidden = !shouldShow;
+      document.body.classList.toggle('has-sticky-bar', shouldShow);
+    }
+
+    function render() {
+      const host = document.getElementById('pdp-root');
+      if (!host || !product) return;
+      const lang = getLang();
+      const v = product.variants.find((x) => x.id === variantId) || product.variants[0];
+      const gallery = product.gallery?.length ? product.gallery : [product.image];
+      if (!activeImg) activeImg = v.image || gallery[0];
+      const name = localized(product, 'name', lang);
+      const isW = getWishlist().includes(product.id);
+      const disc = product.mrp > product.price ? Math.round(((product.mrp - product.price) / product.mrp) * 100) : 0;
+
+      host.innerHTML = `
+        <nav class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/catalog">Shop</a><span>/</span><strong style="color:var(--ink);">${name}</strong></nav>
+        <div class="pdp-layout">
+          <div>
+            <div class="gallery-main" id="zoom-open"><img src="${activeImg}" alt="${name}" /></div>
+            ${gallery.length > 1 ? `<div class="gallery-thumbs">${gallery.map((g) => `<button type="button" class="gallery-thumb ${activeImg === g ? 'active' : ''}" data-img="${g}"><img src="${g}" alt="${name}" /></button>`).join('')}</div>` : ''}
+          </div>
+          <div class="pdp-info">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+              <h1 class="font-display" style="font-size:clamp(24px,3.5vw,32px);font-weight:700;line-height:1.2;">${name}</h1>
+              <button type="button" class="icon-btn" id="pdp-wish" style="border:1px solid var(--border);">${isW ? '♥' : '♡'}</button>
+            </div>
+            <p class="text-muted text-sm">${product.shape} • ${product.uvRating} • ${localized(product, 'fit', lang)}</p>
+
+            <div class="pdp-price-box">
+              <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+                <span class="pdp-price">${formatINR(product.price)}</span>
+                ${product.mrp > product.price ? `<span class="card-mrp">${formatINR(product.mrp)}</span>` : ''}
+                ${disc > 0 ? `<span class="tag tag-upi">${disc}% OFF</span>` : ''}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="tag tag-upi">Save ₹30 on UPI</span>
+                <span class="tag tag-cod">Cash on Delivery</span>
+              </div>
+            </div>
+
+            <div class="pdp-actions">
+              <button type="button" id="add-bag" class="btn btn-secondary" ${!product.inStock ? 'disabled' : ''}>
+                ${lang === 'hi' ? 'कार्ट में जोड़ें' : 'Add to Cart'}
+              </button>
+              <button type="button" id="buy-now" class="btn btn-primary" ${!product.inStock ? 'disabled' : ''}>
+                ${product.inStock ? t(lang, 'buyNow') : t(lang, 'outOfStock')}
+              </button>
+            </div>
+
+            <div class="panel" style="padding:16px;">
+              <p style="font-size:14px;font-weight:700;margin-bottom:8px;">Check Delivery & COD</p>
+              <form id="pin-form" class="pincode-box">
+                <input id="pin-val" class="input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit pincode" />
+                <button type="submit" class="btn btn-secondary">Check</button>
+              </form>
+              ${pinMsg ? `<p class="text-sm" style="margin-top:8px;color:${pinOk ? 'var(--whatsapp)' : 'var(--error)'};">${pinMsg}</p>` : ''}
+            </div>
+
+            <div class="panel" style="padding:16px;">
+              <button type="button" id="details-toggle" class="footer-acc-btn" aria-expanded="${detailsOpen}" style="min-height:28px;text-transform:none;letter-spacing:0;font-size:15px;">
+                <span>${lang === 'hi' ? 'प्रोडक्ट विवरण' : 'Product Details'}</span>
+                <span class="footer-acc-icon" aria-hidden="true">${detailsOpen ? '−' : '+'}</span>
+              </button>
+              <div id="details-body" ${detailsOpen ? '' : 'hidden'} style="margin-top:10px;">
+                <table class="specs-table">
+                  <tr><th>Shape</th><td>${product.shape}</td></tr>
+                  <tr><th>Frame Colour</th><td>${localized(product, 'frameColor', lang)}</td></tr>
+                  <tr><th>Lens</th><td>${localized(product, 'lensColor', lang)}</td></tr>
+                  <tr><th>UV Rating</th><td>${product.uvRating}</td></tr>
+                  <tr><th>Fit</th><td>${localized(product, 'fit', lang)}</td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section id="pdp-reviews" style="margin-top:32px;">
+          <div class="panel">
+            <h2 class="section-heading" style="margin-bottom:8px;">${t(lang, 'reviewsTitle')}</h2>
+            <p class="text-muted text-sm">${t(lang, 'noReviewsYet')}</p>
+          </div>
+        </section>
+
+        <section style="margin-top:32px;">
+          <h2 class="section-heading" style="margin-bottom:14px;">You may also like</h2>
+          <div class="product-grid">
+            ${related.map((r) => `
+              <article class="product-card">
+                <a href="/product?id=${encodeURIComponent(r.id)}" class="card-media">
+                  <img src="${r.image}" alt="${localized(r, 'name', lang)}" loading="lazy"/>
+                </a>
+                <div class="card-body">
+                  <a href="/product?id=${encodeURIComponent(r.id)}" class="card-title">${localized(r, 'name', lang)}</a>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px;">
+                    <span class="card-price">${formatINR(r.price)}</span>
+                    <button type="button" class="btn btn-primary btn-sm" style="min-height:36px;padding:0 12px;font-size:12px;" data-related-buy="${r.id}" ${!r.inStock ? 'disabled' : ''}>
+                      ${r.inStock ? t(lang, 'buyNow') : t(lang, 'outOfStock')}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+
+        <div id="sticky-pdp-bar" class="sticky-pdp-bar" role="region" aria-label="Quick purchase bar" hidden>
+          <div class="sticky-pdp-inner">
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>
+              <div class="price" style="font-size:17px;font-weight:700;">${formatINR(product.price)}</div>
+            </div>
+            <button type="button" id="sticky-buy" class="btn btn-primary sticky-pdp-btn" ${!product.inStock ? 'disabled' : ''}>
+              ${product.inStock ? t(lang, 'buyNow') : t(lang, 'outOfStock')}
+            </button>
+          </div>
+        </div>
+      `;
+
+      host.querySelectorAll('[data-img]').forEach((b) => b.addEventListener('click', () => {
+        activeImg = (b as HTMLElement).dataset.img!;
+        const matched = product!.variants.find((x) => x.image === activeImg);
+        if (matched) variantId = matched.id;
+        render();
+      }));
+
+      document.getElementById('details-toggle')?.addEventListener('click', () => {
+        detailsOpen = !detailsOpen;
+        render();
+      });
+
+      document.getElementById('pdp-wish')?.addEventListener('click', () => { toggleWishlist(product!.id); render(); });
+      document.getElementById('add-bag')?.addEventListener('click', () => { addToCart(product!.id, variantId, 1); (window as any).asOpenCart(); });
+      document.getElementById('buy-now')?.addEventListener('click', () => { addToCart(product!.id, variantId, 1); window.location.href = '/checkout?pay=upi'; });
+      document.getElementById('sticky-buy')?.addEventListener('click', () => { addToCart(product!.id, variantId, 1); window.location.href = '/checkout?pay=upi'; });
+
+      host.querySelectorAll('[data-related-buy]').forEach((btn) => btn.addEventListener('click', () => {
+        addToCart((btn as HTMLElement).dataset.relatedBuy!, 'v1', 1);
+        window.location.href = '/checkout?pay=upi';
+      }));
+
+      document.getElementById('pin-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = (document.getElementById('pin-val') as HTMLInputElement).value.trim();
+        const res = await checkPincode(code);
+        if (!res.valid) {
+          pinOk = false;
+          pinMsg = 'Please enter a valid 6-digit pincode.';
+        } else {
+          pinOk = true;
+          pinMsg = `Estimated delivery${res.city ? ` to ${res.city}, ${res.state}` : ''}: ${res.days} • COD available.`;
+        }
+        render();
+      });
+
+      updateStickyVisibility();
+    }
+
+    window.addEventListener('scroll', updateStickyVisibility, { passive: true });
+    window.addEventListener('resize', updateStickyVisibility, { passive: true });
+    window.addEventListener('as:lang', render);
+
+    (async () => {
+      const all = await fetchProducts();
+      product = all.find((p) => p.id === id) || all[0];
+      related = all.filter((p) => p.id !== product?.id).slice(0, 4);
+      variantId = product.variants[0]?.id || 'v1';
+      render();
+    })();
+  </script>
+</BaseLayout>

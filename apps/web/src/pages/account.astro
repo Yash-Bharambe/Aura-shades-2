@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout active="orders" title="My Account & Orders — Aura Shades">
+  <div id="account-root" class="container" style="padding:24px 16px 48px;"></div>
+
+  <script>
+    import { fetchProducts, sendOtp } from '../lib/api';
+    import { getUser, setUser, getLocalOrders, getWishlist, toggleWishlist, getLang } from '../lib/store';
+    import { localized } from '../lib/i18n';
+    import { formatINR } from '../lib/config';
+
+    const params = new URLSearchParams(window.location.search);
+    let tab = params.get('tab') || 'orders';
+    let demoOtp: string | null = null;
+    let pendingMobile = '';
+    let allProducts: any[] = [];
+
+    function render() {
+      const host = document.getElementById('account-root');
+      if (!host) return;
+      const user = getUser();
+      const orders = getLocalOrders();
+      const wish = getWishlist();
+      const lang = getLang();
+
+      const tabs = `
+        <div class="tab-bar">
+          <button type="button" class="tab-btn ${tab === 'orders' ? 'active' : ''}" data-tab="orders">Orders (${orders.length})</button>
+          <button type="button" class="tab-btn ${tab === 'wishlist' ? 'active' : ''}" data-tab="wishlist">Wishlist (${wish.length})</button>
+          <button type="button" class="tab-btn ${tab === 'profile' ? 'active' : ''}" data-tab="profile">Account</button>
+        </div>
+      `;
+
+      let content = '';
+      if (tab === 'orders') {
+        content = orders.length === 0
+          ? `<div class="empty-state"><p class="font-display" style="font-size:17px;font-weight:700;">No orders yet</p><a href="/#catalogue" class="btn btn-primary btn-sm">Shop Sunglasses</a></div>`
+          : `<div style="display:flex;flex-direction:column;gap:12px;">${orders.map((o) => `
+              <div class="order-card">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                  <div><strong class="mono">${o.id}</strong> <span class="text-xs text-muted">${new Date(o.createdAt).toLocaleDateString('en-IN')}</span></div>
+                  <div style="display:flex;gap:6px;"><span class="tag ${o.paymentMethod === 'cod' ? 'tag-cod' : 'tag-upi'}">${o.paymentMethod.toUpperCase()}</span><span class="tag tag-wa">${o.orderStatus}</span></div>
+                </div>
+                <p class="text-sm text-muted">${o.items?.length || 1} item(s) • <strong class="price" style="color:var(--ink);">${formatINR(o.total)}</strong></p>
+                ${o.awb ? `<p class="text-xs">Tracking: <strong class="mono">${o.awb}</strong> (${o.courier})</p>` : ''}
+              </div>
+            `).join('')}</div>`;
+      } else if (tab === 'wishlist') {
+        const saved = allProducts.filter((p) => wish.includes(p.id));
+        content = saved.length === 0
+          ? `<div class="empty-state"><p class="font-display" style="font-size:17px;font-weight:700;">Your wishlist is empty</p><a href="/#catalogue" class="btn btn-primary btn-sm">Explore Frames</a></div>`
+          : `<div class="product-grid">${saved.map((p) => `
+              <article class="product-card">
+                <a href="/product?id=${encodeURIComponent(p.id)}" class="card-media"><img src="${p.image}" alt="${localized(p, 'name', lang)}" /></a>
+                <div class="card-body">
+                  <a href="/product?id=${encodeURIComponent(p.id)}" class="card-title">${localized(p, 'name', lang)}</a>
+                  <span class="card-price">${formatINR(p.price)}</span>
+                  <button type="button" class="btn btn-secondary btn-sm" data-unwish="${p.id}">Remove</button>
+                </div>
+              </article>
+            `).join('')}</div>`;
+      } else {
+        content = user
+          ? `<div class="panel" style="max-width:440px;display:flex;flex-direction:column;gap:12px;">
+              <p class="text-sm text-muted">Signed in with mobile OTP</p>
+              <p class="font-display" style="font-size:20px;font-weight:700;">+91 ${user.mobile}</p>
+              <button type="button" id="logout-btn" class="btn btn-secondary" style="align-self:flex-start;">Sign Out</button>
+            </div>`
+          : `<div class="panel" style="max-width:440px;">
+              <h2 class="font-display" style="font-size:20px;font-weight:700;margin-bottom:6px;">Sign in with Mobile OTP</h2>
+              <p class="text-muted text-sm" style="margin-bottom:14px;">No password needed. Enter your 10-digit mobile number.</p>
+              ${!demoOtp ? `
+                <form id="otp-send-form" style="display:flex;flex-direction:column;gap:10px;">
+                  <input id="mob-in" class="input" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" required />
+                  <button type="submit" class="btn btn-primary btn-block">Send OTP</button>
+                </form>
+              ` : `
+                <p class="text-sm" style="margin-bottom:8px;">Demo OTP: <strong class="tag tag-upi mono">${demoOtp}</strong></p>
+                <form id="otp-ver-form" style="display:flex;flex-direction:column;gap:10px;">
+                  <input id="code-in" class="input mono" maxlength="4" inputmode="numeric" placeholder="4-digit OTP" required />
+                  <button type="submit" class="btn btn-primary btn-block">Verify & Sign In</button>
+                </form>
+              `}
+            </div>`;
+      }
+
+      host.innerHTML = `<h1 class="section-heading" style="margin-bottom:16px;">My Account</h1>${tabs}${content}`;
+
+      host.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = (b as HTMLElement).dataset.tab!; render(); }));
+      host.querySelectorAll('[data-unwish]').forEach((b) => b.addEventListener('click', () => { toggleWishlist((b as HTMLElement).dataset.unwish!); render(); }));
+      document.getElementById('logout-btn')?.addEventListener('click', () => { setUser(null); window.dispatchEvent(new CustomEvent('as:user')); render(); });
+      document.getElementById('otp-send-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        pendingMobile = (document.getElementById('mob-in') as HTMLInputElement).value.trim();
+        if (pendingMobile !== '0000000000' && !/^[6-9]\d{9}$/.test(pendingMobile)) return (window as any).asToast('Enter valid 10-digit mobile');
+        const res = await sendOtp(pendingMobile);
+        demoOtp = res.demoCode || '1234';
+        render();
+      });
+      document.getElementById('otp-ver-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if ((document.getElementById('code-in') as HTMLInputElement).value.trim() === demoOtp) {
+          setUser({ mobile: pendingMobile });
+          window.dispatchEvent(new CustomEvent('as:user'));
+          demoOtp = null;
+          render();
+        } else {
+          (window as any).asToast('Incorrect OTP');
+        }
+      });
+    }
+
+    window.addEventListener('as:lang', render);
+    (async () => {
+      allProducts = await fetchProducts();
+      render();
+    })();
+  </script>
+</BaseLayout>

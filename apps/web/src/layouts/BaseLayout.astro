@@ -1,0 +1,356 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import '../styles/pages.css';
+import { CONFIG, buildWhatsAppUrl } from '../lib/config';
+
+interface Props {
+  title?: string;
+  active?: 'home' | 'shop' | 'orders' | 'admin';
+  showTrustStrip?: boolean;
+  isAdmin?: boolean;
+}
+
+const {
+  title = `${CONFIG.brandName} — Minimalist Sunglasses Store`,
+  active = 'home',
+  showTrustStrip = true,
+  isAdmin = false,
+} = Astro.props;
+
+const waUrl = buildWhatsAppUrl();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content="Affordable, minimalist fashion sunglasses (₹400–₹800) with Cash on Delivery, UPI savings, and WhatsApp support across India." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Radio+Canada+Big:wght@400;500;600&family=Red+Hat+Display:wght@600;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="header-left">
+          <button type="button" class="icon-btn mobile-only" id="open-menu-btn" aria-label="Menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <a href="/" class="brand-mark" aria-label={CONFIG.brandName}>
+            <span class="brand-dot" aria-hidden="true">A</span>
+            <span>{CONFIG.brandName}</span>
+          </a>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="/" class={active === 'home' ? 'active' : ''} data-i18n="navHome">Home</a>
+          <a href="/catalog" class={active === 'shop' ? 'active' : ''} data-i18n="navShop">Shop</a>
+          <a href="/account?tab=orders" class={active === 'orders' ? 'active' : ''} data-i18n="navOrders">My Orders</a>
+          <a href="/admin" class={active === 'admin' ? 'active' : ''} data-i18n="navAdmin" data-admin-link hidden>Admin Portal</a>
+        </nav>
+
+        <div class="header-right">
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button type="button" data-lang-btn="en" class="active">EN</button>
+            <button type="button" data-lang-btn="hi">हिं</button>
+          </div>
+          {!isAdmin && (
+            <>
+              <a href="/account?tab=wishlist" class="icon-btn desktop-only" aria-label="Wishlist">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                <span class="badge-count" data-wish-badge hidden>0</span>
+              </a>
+              <a href="/account" class="icon-btn desktop-only" aria-label="My Account">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+              </a>
+              <button type="button" class="icon-btn" id="open-cart-btn" aria-label="Cart">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                <span class="badge-count" data-cart-badge hidden>0</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+
+    {showTrustStrip && (
+      <div class="trust-strip">
+        <div class="trust-strip-inner">
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="5" width="14" height="11" rx="1"/><path d="M15 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/></svg>
+            <span data-i18n="trustCod">Cash on Delivery Available</span>
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.4" fill="currentColor"/></svg>
+            <span data-i18n="trustUpi">Save ₹30 on UPI / Card</span>
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span data-i18n="trustReplace">7-Day Easy Replacement</span>
+          </span>
+        </div>
+      </div>
+    )}
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer id="site-footer" class="site-footer">
+      <div class="container">
+        <div class="footer-stack">
+          <div class="footer-connect">
+            <p class="footer-section-title">CONNECT WITH US</p>
+            <p><strong>Phone :</strong> <a href={`tel:${CONFIG.supportPhone.replace(/\s+/g, '')}`}>{CONFIG.supportPhone}</a></p>
+            <p><strong>Email :</strong> <a href={`mailto:${CONFIG.supportEmail}`}>{CONFIG.supportEmail}</a></p>
+            <p class="footer-section-title" style="margin-top:6px;">STAY CONNECTED ↗</p>
+            <div class="footer-social-row">
+              <a href="#site-footer" class="social-circle" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              </a>
+              <a href="#site-footer" class="social-circle" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+              </a>
+              <a href="#site-footer" class="social-circle" aria-label="Pinterest">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 17l1.5-6.5"/><path d="M10 13a3 3 0 1 0 4.5-2.6"/></svg>
+              </a>
+              <a href={waUrl} target="_blank" rel="noopener" class="social-circle" aria-label="WhatsApp">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 17.7L1 22l4.4-1.2A11.8 11.8 0 0 0 20.5 3.5z"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-accordion">
+            <button type="button" class="footer-acc-btn" data-acc-btn="info" aria-expanded="false">
+              <span>INFORMATION</span>
+              <span class="footer-acc-icon" data-acc-icon="info">+</span>
+            </button>
+            <div class="footer-links" id="acc-panel-info" hidden>
+              <a href="/#catalogue">About Us</a>
+              <a href="#site-footer">Privacy Policy</a>
+              <a href="#site-footer">Terms &amp; Conditions</a>
+              <a href="#site-footer">Shipping Policy</a>
+            </div>
+          </div>
+
+          <div class="footer-accordion">
+            <button type="button" class="footer-acc-btn" data-acc-btn="help" aria-expanded="false">
+              <span>HELP</span>
+              <span class="footer-acc-icon" data-acc-icon="help">+</span>
+            </button>
+            <div class="footer-links" id="acc-panel-help" hidden>
+              <a href="#site-footer">Contact us</a>
+              <a href="#site-footer">Return, Refund and Cancellation</a>
+              <a href="#site-footer">FAQ's</a>
+              <a href="/account?tab=orders">Track Order</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Aura Shades.</span>
+          <span>UPI • Cards • Cash on Delivery</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Shared overlays -->
+    <div class="backdrop" id="as-backdrop"></div>
+    <aside class="drawer drawer-left" id="menu-drawer" aria-label="Menu">
+      <div class="drawer-head">
+        <span class="brand-mark"><span class="brand-dot" aria-hidden="true">A</span><span>{CONFIG.brandName}</span></span>
+        <button type="button" class="icon-btn" data-close-drawers aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-body drawer-nav">
+        <a href="/" data-close-drawers data-i18n="navHome">Home</a>
+        <a href="/catalog" data-close-drawers data-i18n="catalogueTitle">Shop All Sunglasses</a>
+        <a href="/account?tab=wishlist" data-close-drawers data-i18n="navWishlist">Wishlist</a>
+        <a href="/account" data-close-drawers data-i18n="navAccount">My Account</a>
+        <a href="/account?tab=orders" data-close-drawers data-i18n="navOrders">My Orders</a>
+        <a href="/admin" data-close-drawers data-i18n="navAdmin" data-admin-link hidden>Admin Portal</a>
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
+        <a href={waUrl} target="_blank" rel="noopener" data-i18n="navWhatsApp">WhatsApp Support</a>
+        <a href="#site-footer" data-close-drawers data-i18n="navContact">Contact Us</a>
+      </div>
+      <div class="drawer-foot" style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="text-sm" style="font-weight:600;">Language</span>
+        <div class="lang-toggle">
+          <button type="button" data-lang-btn="en">EN</button>
+          <button type="button" data-lang-btn="hi">हिं</button>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="drawer drawer-right" id="cart-drawer" aria-label="Cart">
+      <div class="drawer-head">
+        <h2 class="font-display" style="font-size:18px;font-weight:700;" data-i18n="cartTitle">Your Cart</h2>
+        <button type="button" class="icon-btn" data-close-drawers aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-body" id="cart-drawer-body"></div>
+      <div class="drawer-foot" id="cart-drawer-foot"></div>
+    </aside>
+
+    {!isAdmin && (
+      <a class="wa-fab" href={waUrl} target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 17.7L1 22l4.4-1.2A11.8 11.8 0 0 0 20.5 3.5z"/><path d="M8.8 7.8c-.2-.4-.4-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.9 1.2 3.3 1.4 3.5c.2.2 2.3 3.7 5.7 5 2.8 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.5l-2-.9c-.3-.1-.5-.2-.7.2l-.9 1.1c-.2.2-.3.2-.6.1a9 9 0 0 1-4.1-3.6c-.2-.3 0-.5.2-.7l.6-.7c.2-.2.2-.4.1-.6L9.4 8.3c-.2-.4-.4-.5-.6-.5z"/></svg>
+      </a>
+    )}
+
+    <div id="as-toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      import { getLang, setLang, getCart, saveCart, getWishlist, getCachedProducts, calcTotals, getUser } from '../lib/store';
+      import { t, localized } from '../lib/i18n';
+      import { CONFIG, formatINR } from '../lib/config';
+
+      let toastTimer: ReturnType<typeof setTimeout>;
+      (window as any).asToast = (msg: string) => {
+        const el = document.getElementById('as-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      };
+
+      function syncLangUI() {
+        const lang = getLang();
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-lang-btn]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang);
+        });
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n')!;
+          el.textContent = t(lang, key);
+        });
+      }
+
+      function renderCart() {
+        const lang = getLang();
+        const cart = getCart();
+        const count = cart.reduce((s, i) => s + i.qty, 0);
+        const wishCount = getWishlist().length;
+        document.querySelectorAll('[data-cart-badge]').forEach((el) => {
+          el.textContent = String(count);
+          (el as HTMLElement).hidden = count === 0;
+        });
+        document.querySelectorAll('[data-wish-badge]').forEach((el) => {
+          el.textContent = String(wishCount);
+          (el as HTMLElement).hidden = wishCount === 0;
+        });
+
+        const body = document.getElementById('cart-drawer-body');
+        const foot = document.getElementById('cart-drawer-foot');
+        if (!body || !foot) return;
+
+        const { lines, subtotal, delivery, upiDiscount, total } = calcTotals(cart, getCachedProducts(), 'upi');
+        if (lines.length === 0) {
+          body.innerHTML = `<div class="empty-state"><p class="font-display" style="font-size:17px;font-weight:700;">${t(lang, 'cartEmptyTitle')}</p><p class="text-muted text-sm">${t(lang, 'cartEmptyDesc')}</p><a href="/#catalogue" class="btn btn-primary btn-sm" data-close-drawers>${t(lang, 'continueShopping')}</a></div>`;
+          foot.innerHTML = '';
+          return;
+        }
+        body.innerHTML = lines.map((l) => `
+          <div class="cart-item">
+            <img src="${l.variant.image || l.product.image}" alt="${localized(l.product, 'name', lang)}" loading="lazy" />
+            <div class="cart-item-info">
+              <a href="/product?id=${encodeURIComponent(l.product.id)}" style="font-weight:600;font-size:14px;">${localized(l.product, 'name', lang)}</a>
+              <p class="text-muted text-xs">${localized(l.variant, 'label', lang)}</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+                <div class="qty-stepper">
+                  <button type="button" data-qdec="${l.product.id}" data-v="${l.variant.id}">−</button>
+                  <span>${l.qty}</span>
+                  <button type="button" data-qinc="${l.product.id}" data-v="${l.variant.id}">+</button>
+                </div>
+                <span class="price" style="font-weight:700;">${formatINR(l.lineTotal)}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        foot.innerHTML = `
+          <div class="summary-row"><span>Subtotal</span><span class="price">${formatINR(subtotal)}</span></div>
+          <div class="summary-row"><span>Delivery</span><span class="price">${delivery === 0 ? 'Free' : formatINR(delivery)}</span></div>
+          <div class="summary-row" style="color:var(--upi-ink);"><span>UPI Discount</span><span class="price">−${formatINR(upiDiscount)}</span></div>
+          <div class="summary-row summary-total"><span>Total</span><span class="price">${formatINR(total)}</span></div>
+          <a href="/checkout" class="btn btn-primary btn-block" style="margin-top:12px;">${t(lang, 'proceedCheckout')}</a>
+        `;
+      }
+
+      const backdrop = document.getElementById('as-backdrop');
+      const menuDrawer = document.getElementById('menu-drawer');
+      const cartDrawer = document.getElementById('cart-drawer');
+      const closeAll = () => {
+        backdrop?.classList.remove('open');
+        menuDrawer?.classList.remove('open');
+        cartDrawer?.classList.remove('open');
+        document.body.style.overflow = '';
+      };
+      (window as any).asOpenCart = () => {
+        renderCart();
+        backdrop?.classList.add('open');
+        cartDrawer?.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      };
+
+      document.getElementById('open-menu-btn')?.addEventListener('click', () => {
+        backdrop?.classList.add('open');
+        menuDrawer?.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+      document.getElementById('open-cart-btn')?.addEventListener('click', () => (window as any).asOpenCart());
+      backdrop?.addEventListener('click', closeAll);
+      document.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('[data-close-drawers]')) closeAll();
+        const inc = target.closest('[data-qinc]') as HTMLElement | null;
+        const dec = target.closest('[data-qdec]') as HTMLElement | null;
+        if (inc || dec) {
+          const btn = (inc || dec)!;
+          const id = inc ? btn.dataset.qinc : btn.dataset.qdec;
+          const v = btn.dataset.v;
+          const delta = inc ? 1 : -1;
+          const next = getCart()
+            .map((c) => (c.productId === id && c.variantId === v ? { ...c, qty: c.qty + delta } : c))
+            .filter((c) => c.qty > 0 && c.qty <= 10);
+          saveCart(next);
+        }
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach((b) => {
+        b.addEventListener('click', () => setLang(b.getAttribute('data-lang-btn') as 'en' | 'hi'));
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+
+      function syncAdminLinks() {
+        const user = getUser();
+        const isAllowed = Boolean(user?.mobile && CONFIG.adminPhones.includes(String(user.mobile)));
+        document.querySelectorAll('[data-admin-link]').forEach((el) => {
+          (el as HTMLElement).hidden = !isAllowed;
+        });
+      }
+
+      document.querySelectorAll('[data-acc-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = (btn as HTMLElement).dataset.accBtn!;
+          const panel = document.getElementById(`acc-panel-${key}`);
+          const icon = document.querySelector(`[data-acc-icon="${key}"]`);
+          if (!panel) return;
+          const nextOpen = panel.hidden;
+          panel.hidden = !nextOpen;
+          btn.setAttribute('aria-expanded', String(nextOpen));
+          if (icon) icon.textContent = nextOpen ? '−' : '+';
+        });
+      });
+
+      window.addEventListener('as:lang', () => { syncLangUI(); renderCart(); });
+      window.addEventListener('as:cart', renderCart);
+      window.addEventListener('as:wishlist', renderCart);
+      window.addEventListener('as:user', syncAdminLinks);
+      syncLangUI();
+      syncAdminLinks();
+      renderCart();
+    </script>
+  </body>
+</html>

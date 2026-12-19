@@ -1,0 +1,696 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout active="admin" showTrustStrip={false} isAdmin={true} title="Admin Portal — Aura Shades">
+  <div id="admin-root" class="container admin-shell" style="padding-bottom:64px;"></div>
+
+  <script>
+    import {
+      fetchProducts,
+      fetchAdminOrders,
+      shipOrder,
+      updateOrderStatusApi,
+      saveProductApi,
+      deleteProductApi,
+      staffLogin,
+    } from '../lib/api';
+    import {
+      getStaffSession,
+      setStaffSession,
+      clearStaffSession,
+      getLocalOrders,
+      cacheProducts,
+    } from '../lib/store';
+    import { CONFIG, formatINR } from '../lib/config';
+
+    const ORDER_STATUSES = [
+      'Order Placed',
+      'Processing',
+      'Shipped',
+      'Out for Delivery',
+      'Delivered',
+      'Cancelled',
+    ];
+
+    const PRESET_IMAGES = [
+      { label: 'Tortoise Wayfarer', path: '/images/tortoise-wayfarer.png' },
+      { label: 'Black Aviator', path: '/images/black-aviator.png' },
+      { label: 'Round Gold', path: '/images/round-sunglasses.jpg' },
+      { label: 'Matte Square', path: '/images/square-sunglasses.jpg' },
+    ];
+
+    let products: any[] = [];
+    let orders: any[] = [];
+    let summary = { totalOrders: 0, revenue: 0, codCount: 0, upiCount: 0, pendingShip: 0 };
+    let apiOnline = false;
+
+    let tab: 'overview' | 'orders' | 'products' | 'settings' = 'overview';
+    let orderSearch = '';
+    let orderPayFilter = 'all';
+    let orderStatusFilter = 'all';
+    let prodSearch = '';
+
+    let editingProduct: any | null = null;
+    let viewingOrder: any | null = null;
+
+    function esc(s: unknown): string {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function checkApiHealth() {
+      try {
+        const healthUrl = CONFIG.apiUrl.replace(/\/v1\/?$/, '') + '/health';
+        const res = await fetch(healthUrl);
+        apiOnline = res.ok;
+      } catch {
+        apiOnline = false;
+      }
+    }
+
+    function recomputeSummary() {
+      summary = {
+        totalOrders: orders.length,
+        revenue: orders.reduce((s, o) => s + Number(o.total || 0), 0),
+        codCount: orders.filter((o) => o.paymentMethod === 'cod').length,
+        upiCount: orders.filter((o) => o.paymentMethod === 'upi').length,
+        pendingShip: orders.filter((o) => !o.awb && o.orderStatus !== 'Cancelled').length,
+      };
+    }
+
+    async function loadData() {
+      await checkApiHealth();
+      products = await fetchProducts();
+      const session = getStaffSession();
+      if (session?.role === 'admin') {
+        try {
+          const data = await fetchAdminOrders();
+          orders = data.orders;
+          summary = data.summary;
+          return;
+        } catch {
+          // If token expired or API offline, fall back gracefully
+        }
+      }
+      orders = getLocalOrders();
+      recomputeSummary();
+    }
+
+    function downloadCsv() {
+      const headers = ['Order ID', 'Date', 'Customer', 'Mobile', 'City', 'Pincode', 'Payment', 'Payment Status', 'Order Status', 'Total INR', 'AWB'];
+      const rows = orders.map((o) => [
+        o.id,
+        new Date(o.createdAt).toLocaleDateString('en-IN'),
+        o.customer?.name || '',
+        o.customer?.mobile || '',
+        o.address?.city || '',
+        o.address?.pincode || '',
+        (o.paymentMethod || '').toUpperCase(),
+        o.paymentStatus || '',
+        o.orderStatus || '',
+        o.total || 0,
+        o.awb || '',
+      ]);
+      const csv = [headers, ...rows]
+        .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aura-shades-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderOverview() {
+      const lowStock = products.filter((p) => p.inStock && Number(p.stockCount ?? 0) <= 15);
+      const outStock = products.filter((p) => !p.inStock || Number(p.stockCount ?? 0) === 0);
+      const recent = orders.slice(0, 5);
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value">${summary.totalOrders}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value">${formatINR(summary.revenue)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">COD / UPI Split</div><div class="kpi-value">${summary.codCount} / ${summary.upiCount}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Pending Dispatch</div><div class="kpi-value">${summary.pendingShip}</div></div>
+        </div>
+
+        <div class="checkout-layout" style="padding-top:0;">
+          <section class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+              <h2 style="font-size:16px;font-weight:700;">Recent Orders</h2>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">Export CSV</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-atab="orders">View All</button>
+              </div>
+            </div>
+            ${
+              recent.length === 0
+                ? `<p class="text-sm text-muted">No orders yet. Place a test order from the storefront to see live metrics here.</p>`
+                : `
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${recent.map((o) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;">
+                    <div>
+                      <strong class="mono">${esc(o.id)}</strong>
+                      <span class="text-sm text-muted"> • ${esc(o.customer?.name || '')}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="tag ${o.paymentMethod === 'cod' ? 'tag-cod' : 'tag-upi'}">${esc((o.paymentMethod || '').toUpperCase())}</span>
+                      <strong class="price">${formatINR(o.total)}</strong>
+                      <button type="button" class="btn btn-secondary btn-sm" data-view-order="${esc(o.id)}">View</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+            }
+          </section>
+
+          <section class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2 style="font-size:16px;font-weight:700;">Inventory Alerts</h2>
+              <button type="button" class="btn btn-ghost btn-sm" data-atab="products">Manage</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+              <span class="tag tag-error">${outStock.length} Out of Stock</span>
+              <span class="tag tag-upi">${lowStock.length} Low Stock (≤15)</span>
+              <span class="tag tag-wa">${products.length - outStock.length} Active</span>
+            </div>
+            ${
+              outStock.length === 0 && lowStock.length === 0
+                ? `<p class="text-sm text-muted">All products are well stocked.</p>`
+                : [...outStock, ...lowStock].slice(0, 6).map((p) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;">
+                    <span class="text-sm"><strong>${esc(p.nameEn)}</strong></span>
+                    <span class="tag ${!p.inStock || p.stockCount === 0 ? 'tag-error' : 'tag-upi'}">${!p.inStock || p.stockCount === 0 ? 'Out' : `${p.stockCount} left`}</span>
+                  </div>
+                `).join('')
+            }
+          </section>
+        </div>
+      `;
+    }
+
+    function renderOrders() {
+      const q = orderSearch.trim().toLowerCase();
+      const list = orders.filter((o) => {
+        if (orderPayFilter !== 'all' && o.paymentMethod !== orderPayFilter) return false;
+        if (orderStatusFilter !== 'all' && o.orderStatus !== orderStatusFilter) return false;
+        if (q) {
+          const hay = `${o.id} ${o.customer?.name || ''} ${o.customer?.mobile || ''} ${o.address?.city || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+          <input id="ord-search" class="input" style="flex:1;min-width:200px;" placeholder="Search by Order ID, name, mobile, city…" value="${esc(orderSearch)}" />
+          <select id="ord-pay" class="select" style="width:auto;min-width:130px;">
+            <option value="all" ${orderPayFilter === 'all' ? 'selected' : ''}>All Payments</option>
+            <option value="upi" ${orderPayFilter === 'upi' ? 'selected' : ''}>UPI / Card</option>
+            <option value="cod" ${orderPayFilter === 'cod' ? 'selected' : ''}>COD</option>
+          </select>
+          <select id="ord-status-f" class="select" style="width:auto;min-width:150px;">
+            <option value="all" ${orderStatusFilter === 'all' ? 'selected' : ''}>All Statuses</option>
+            ${ORDER_STATUSES.map((s) => `<option value="${s}" ${orderStatusFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">Export CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Order ID</th><th>Customer</th><th>Payment</th><th>Amount</th><th>Status</th><th>Dispatch</th><th></th></tr>
+            </thead>
+            <tbody>
+              ${
+                list.length === 0
+                  ? `<tr><td colspan="7" style="text-align:center;color:var(--ink-muted);padding:24px;">No matching orders found.</td></tr>`
+                  : list.map((o) => `
+                  <tr>
+                    <td class="mono"><strong>${esc(o.id)}</strong><div class="text-xs text-muted">${new Date(o.createdAt).toLocaleDateString('en-IN')}</div></td>
+                    <td>${esc(o.customer?.name || '')}<div class="text-xs text-muted">${esc(o.customer?.mobile || '')} • ${esc(o.address?.city || '')}</div></td>
+                    <td><span class="tag ${o.paymentMethod === 'cod' ? 'tag-cod' : 'tag-upi'}">${esc((o.paymentMethod || '').toUpperCase())}</span><div class="text-xs text-muted" style="margin-top:2px;">${esc(o.paymentStatus || '')}</div></td>
+                    <td class="price"><strong>${formatINR(o.total)}</strong></td>
+                    <td>
+                      <select class="select" style="min-height:36px;padding:4px 8px;font-size:12px;width:auto;" data-ord-status="${esc(o.id)}">
+                        ${ORDER_STATUSES.map((s) => `<option value="${s}" ${o.orderStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td>
+                      ${
+                        o.awb
+                          ? `<span class="tag tag-wa">${esc(o.awb)}</span><div class="text-xs text-muted">${esc(o.courier)}</div>`
+                          : `<button type="button" class="btn btn-secondary btn-sm" data-ship="${esc(o.id)}">Ship</button>`
+                      }
+                    </td>
+                    <td><button type="button" class="btn btn-ghost btn-sm" data-view-order="${esc(o.id)}">Details</button></td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderProducts() {
+      const q = prodSearch.trim().toLowerCase();
+      const list = products.filter((p) => {
+        if (!q) return true;
+        return `${p.nameEn} ${p.nameHi} ${p.shape} ${p.category} ${p.frameColorEn}`.toLowerCase().includes(q);
+      });
+
+      return `
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <input id="prod-search" class="input" style="flex:1;min-width:220px;max-width:420px;" placeholder="Search products by name, shape, colour…" value="${esc(prodSearch)}" />
+          <button type="button" class="btn btn-primary btn-sm" id="add-prod-btn">+ Add Product</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Product</th><th>Category</th><th>Price / MRP</th><th>Stock</th><th>In Stock</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              ${
+                list.length === 0
+                  ? `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:24px;">No products match your search.</td></tr>`
+                  : list.map((p) => `
+                  <tr>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <img src="${esc(p.image)}" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--surface-muted);flex-shrink:0;" />
+                        <div><strong>${esc(p.nameEn)}</strong><div class="text-xs text-muted">${esc(p.nameHi)}</div></div>
+                      </div>
+                    </td>
+                    <td>${esc(p.shape)}</td>
+                    <td class="price"><strong>${formatINR(p.price)}</strong><div class="text-xs text-muted" style="text-decoration:line-through;">${formatINR(p.mrp || p.price)}</div></td>
+                    <td class="mono">${Number(p.stockCount ?? 0)}</td>
+                    <td>
+                      <label class="switch">
+                        <input type="checkbox" data-stock="${esc(p.id)}" ${p.inStock ? 'checked' : ''} />
+                        <span>${p.inStock ? 'On' : 'Off'}</span>
+                      </label>
+                    </td>
+                    <td>
+                      <div style="display:flex;gap:6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" data-edit-prod="${esc(p.id)}">Edit</button>
+                        <button type="button" class="btn btn-ghost btn-sm" style="color:var(--error);" data-del-prod="${esc(p.id)}">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      const session = getStaffSession();
+      return `
+        <div class="checkout-layout" style="padding-top:0;">
+          <section class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <h2 style="font-size:16px;font-weight:700;">System Status</h2>
+            <div class="summary-row"><span>Node API (${esc(CONFIG.apiUrl)})</span><span class="tag ${apiOnline ? 'tag-wa' : 'tag-error'}">${apiOnline ? 'Online' : 'Offline (Preview Mode)'}</span></div>
+            <div class="summary-row"><span>Admin Session</span><span class="tag ${session ? 'tag-wa' : 'tag-neutral'}">${session ? 'Authenticated' : 'Not Signed In'}</span></div>
+            <div class="summary-row"><span>Active Products</span><strong class="mono">${products.length}</strong></div>
+            <div class="summary-row"><span>Orders Loaded</span><strong class="mono">${orders.length}</strong></div>
+          </section>
+
+          <section class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <h2 style="font-size:16px;font-weight:700;">Pending External Integrations</h2>
+            <p class="text-xs text-muted">Deferred by request — safe mock adapters are active until live keys are added to <code>apps/api/.env</code>.</p>
+            <div class="summary-row"><span>Razorpay (UPI / Cards)</span><span class="tag tag-neutral">Mock Mode</span></div>
+            <div class="summary-row"><span>Shiprocket (Couriers / AWB)</span><span class="tag tag-neutral">Mock Mode</span></div>
+            <div class="summary-row"><span>WhatsApp Business API</span><span class="tag tag-neutral">Mock Mode</span></div>
+            <div class="summary-row"><span>SMS Gateway (OTP)</span><span class="tag tag-neutral">Mock Mode</span></div>
+            <div class="summary-row"><span>Azure Blob Storage</span><span class="tag tag-neutral">Local /images</span></div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderProductModal() {
+      if (!editingProduct) return '';
+      const p = editingProduct;
+      const isNew = !p.id;
+      return `
+        <div class="modal-wrap open" id="prod-modal" role="dialog" aria-modal="true">
+          <div class="modal" style="width:min(620px,100%);">
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:20px;font-weight:700;">${isNew ? 'Add New Product' : 'Edit Product'}</h2>
+              <button type="button" class="icon-btn" id="close-prod-modal" aria-label="Close">✕</button>
+            </div>
+            <form id="prod-form" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="form-grid cols-2">
+                <div class="field"><label for="pf-name-en">Name (English) *</label><input id="pf-name-en" class="input" required value="${esc(p.nameEn || '')}" /></div>
+                <div class="field"><label for="pf-name-hi">Name (Hindi)</label><input id="pf-name-hi" class="input" value="${esc(p.nameHi || '')}" /></div>
+                <div class="field">
+                  <label for="pf-cat">Category / Shape</label>
+                  <select id="pf-cat" class="select">
+                    ${['wayfarer', 'aviator', 'round', 'square'].map((c) => `<option value="${c}" ${(p.category || 'wayfarer') === c ? 'selected' : ''}>${c[0].toUpperCase() + c.slice(1)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field"><label for="pf-stock">Stock Count</label><input id="pf-stock" type="number" min="0" class="input mono" value="${Number(p.stockCount ?? 10)}" /></div>
+                <div class="field"><label for="pf-price">Selling Price (₹) *</label><input id="pf-price" type="number" min="1" class="input mono" required value="${esc(p.price ?? '')}" /></div>
+                <div class="field"><label for="pf-mrp">MRP (₹)</label><input id="pf-mrp" type="number" min="1" class="input mono" value="${esc(p.mrp ?? '')}" /></div>
+                <div class="field"><label for="pf-color-en">Frame Colour (EN)</label><input id="pf-color-en" class="input" value="${esc(p.frameColorEn || 'Black')}" /></div>
+                <div class="field"><label for="pf-color-hi">Frame Colour (HI)</label><input id="pf-color-hi" class="input" value="${esc(p.frameColorHi || 'ब्लैक')}" /></div>
+              </div>
+
+              <div class="field">
+                <label for="pf-img">Product Image Path or URL</label>
+                <input id="pf-img" class="input" value="${esc(p.image || PRESET_IMAGES[0].path)}" />
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                  ${PRESET_IMAGES.map((img) => `<button type="button" class="chip" style="min-height:30px;font-size:11px;padding:0 10px;" data-preset-img="${img.path}">${img.label}</button>`).join('')}
+                </div>
+              </div>
+
+              <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <label class="switch"><input id="pf-instock" type="checkbox" ${p.inStock !== false ? 'checked' : ''} /><span>In Stock</span></label>
+                <label class="switch"><input id="pf-cod" type="checkbox" ${p.codAvailable !== false ? 'checked' : ''} /><span>COD Available</span></label>
+                <label class="switch"><input id="pf-upi" type="checkbox" ${p.upiOffer !== false ? 'checked' : ''} /><span>UPI Offer</span></label>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+                <button type="button" class="btn btn-secondary" id="cancel-prod-modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">${isNew ? 'Create Product' : 'Save Changes'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrderModal() {
+      if (!viewingOrder) return '';
+      const o = viewingOrder;
+      return `
+        <div class="modal-wrap open" id="order-modal" role="dialog" aria-modal="true">
+          <div class="modal" style="width:min(560px,100%);">
+            <div class="modal-head">
+              <h2 class="font-display" style="font-size:20px;font-weight:700;">Order <span class="mono">${esc(o.id)}</span></h2>
+              <button type="button" class="icon-btn" id="close-order-modal" aria-label="Close">✕</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="tag ${o.paymentMethod === 'cod' ? 'tag-cod' : 'tag-upi'}">${esc((o.paymentMethod || '').toUpperCase())}</span>
+                <span class="tag tag-neutral">${esc(o.orderStatus)}</span>
+                ${o.awb ? `<span class="tag tag-wa">AWB: ${esc(o.awb)}</span>` : ''}
+              </div>
+              <div class="panel" style="padding:12px;">
+                <p class="text-xs text-muted" style="font-weight:700;margin-bottom:4px;">CUSTOMER & ADDRESS</p>
+                <p class="text-sm"><strong>${esc(o.customer?.name || '')}</strong> • ${esc(o.customer?.mobile || '')}</p>
+                <p class="text-sm text-muted">${esc(o.address?.house || '')}, ${esc(o.address?.city || '')}, ${esc(o.address?.state || '')} – ${esc(o.address?.pincode || '')}</p>
+              </div>
+              <div class="panel" style="padding:12px;">
+                <p class="text-xs text-muted" style="font-weight:700;margin-bottom:6px;">ITEMS</p>
+                ${(o.items || []).map((it: any) => `
+                  <div class="summary-row">
+                    <span>${esc(it.nameEn || it.productId)} × ${it.qty}</span>
+                    <strong class="price">${formatINR((it.price || 0) * (it.qty || 1))}</strong>
+                  </div>
+                `).join('')}
+                <div class="summary-row summary-total"><span>Total</span><span class="price">${formatINR(o.total)}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const host = document.getElementById('admin-root');
+      if (!host) return;
+      const session = getStaffSession();
+
+      host.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h1 class="section-heading">Aura Shades Admin Portal</h1>
+            <p class="text-xs text-muted">
+              ${session ? 'Connected as Admin' : 'Preview Mode'} •
+              <span style="color:${apiOnline ? 'var(--whatsapp)' : 'var(--error)'};">${apiOnline ? 'Node API Online' : 'Node API Offline'}</span>
+            </p>
+          </div>
+          ${session ? `<button type="button" id="admin-logout" class="btn btn-secondary btn-sm">Sign Out</button>` : ''}
+        </div>
+
+        ${
+          !session
+            ? `
+          <form id="admin-login-form" class="panel" style="margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+            <div class="field" style="flex:1;min-width:180px;"><label for="ae">Admin Email</label><input id="ae" class="input" value="owner@aurashades.in" /></div>
+            <div class="field" style="flex:1;min-width:180px;"><label for="ap">Password</label><input id="ap" type="password" class="input" placeholder="Enter admin password" /></div>
+            <button type="submit" class="btn btn-primary">Sign In to API</button>
+          </form>
+        `
+            : ''
+        }
+
+        <div class="tab-bar">
+          <button type="button" class="tab-btn ${tab === 'overview' ? 'active' : ''}" data-atab="overview">Dashboard</button>
+          <button type="button" class="tab-btn ${tab === 'orders' ? 'active' : ''}" data-atab="orders">Orders (${orders.length})</button>
+          <button type="button" class="tab-btn ${tab === 'products' ? 'active' : ''}" data-atab="products">Products (${products.length})</button>
+          <button type="button" class="tab-btn ${tab === 'settings' ? 'active' : ''}" data-atab="settings">Settings</button>
+        </div>
+
+        ${tab === 'overview' ? renderOverview() : ''}
+        ${tab === 'orders' ? renderOrders() : ''}
+        ${tab === 'products' ? renderProducts() : ''}
+        ${tab === 'settings' ? renderSettings() : ''}
+
+        ${renderProductModal()}
+        ${renderOrderModal()}
+      `;
+
+      bindEvents(host);
+    }
+
+    function bindEvents(host: HTMLElement) {
+      document.getElementById('admin-logout')?.addEventListener('click', () => {
+        clearStaffSession();
+        render();
+      });
+
+      document.getElementById('admin-login-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const email = (document.getElementById('ae') as HTMLInputElement).value.trim();
+          const pass = (document.getElementById('ap') as HTMLInputElement).value;
+          const res = await staffLogin(email, pass);
+          setStaffSession(res.token, res.user.role);
+          await loadData();
+          render();
+          (window as any).asToast('Signed in to live Node API');
+        } catch (err: any) {
+          (window as any).asToast(err.message || 'Login failed');
+        }
+      });
+
+      host.querySelectorAll('[data-atab]').forEach((b) =>
+        b.addEventListener('click', () => {
+          tab = (b as HTMLElement).dataset.atab as typeof tab;
+          render();
+        })
+      );
+
+      document.getElementById('export-csv-btn')?.addEventListener('click', downloadCsv);
+
+      document.getElementById('ord-search')?.addEventListener('input', (e) => {
+        orderSearch = (e.target as HTMLInputElement).value;
+        const pos = (e.target as HTMLInputElement).selectionStart || 0;
+        render();
+        const el = document.getElementById('ord-search') as HTMLInputElement | null;
+        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      });
+      document.getElementById('ord-pay')?.addEventListener('change', (e) => {
+        orderPayFilter = (e.target as HTMLSelectElement).value;
+        render();
+      });
+      document.getElementById('ord-status-f')?.addEventListener('change', (e) => {
+        orderStatusFilter = (e.target as HTMLSelectElement).value;
+        render();
+      });
+
+      host.querySelectorAll('[data-ord-status]').forEach((sel) =>
+        sel.addEventListener('change', async () => {
+          const oid = (sel as HTMLSelectElement).dataset.ordStatus!;
+          const status = (sel as HTMLSelectElement).value;
+          const o = orders.find((x) => x.id === oid);
+          if (o) o.orderStatus = status;
+          try {
+            await updateOrderStatusApi(oid, status);
+            (window as any).asToast(`Order ${oid} → ${status}`);
+          } catch {
+            (window as any).asToast('Status updated locally (sign in for API sync)');
+          }
+          recomputeSummary();
+          render();
+        })
+      );
+
+      host.querySelectorAll('[data-ship]').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const oid = (btn as HTMLElement).dataset.ship!;
+          try {
+            const res = await shipOrder(oid);
+            const idx = orders.findIndex((x) => x.id === oid);
+            if (idx >= 0) orders[idx] = res.order;
+            recomputeSummary();
+            (window as any).asToast(`Shipment created: ${res.order.awb}`);
+          } catch (err: any) {
+            (window as any).asToast(err.message || 'Sign in as Admin to create shipments');
+          }
+          render();
+        })
+      );
+
+      host.querySelectorAll('[data-view-order]').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const oid = (btn as HTMLElement).dataset.viewOrder!;
+          viewingOrder = orders.find((x) => x.id === oid) || null;
+          render();
+        })
+      );
+      document.getElementById('close-order-modal')?.addEventListener('click', () => {
+        viewingOrder = null;
+        render();
+      });
+
+      document.getElementById('prod-search')?.addEventListener('input', (e) => {
+        prodSearch = (e.target as HTMLInputElement).value;
+        const pos = (e.target as HTMLInputElement).selectionStart || 0;
+        render();
+        const el = document.getElementById('prod-search') as HTMLInputElement | null;
+        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      });
+
+      document.getElementById('add-prod-btn')?.addEventListener('click', () => {
+        editingProduct = {
+          category: 'wayfarer',
+          stockCount: 15,
+          inStock: true,
+          codAvailable: true,
+          upiOffer: true,
+          image: PRESET_IMAGES[0].path,
+        };
+        render();
+      });
+
+      host.querySelectorAll('[data-edit-prod]').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const pid = (btn as HTMLElement).dataset.editProd!;
+          editingProduct = { ...products.find((p) => p.id === pid) };
+          render();
+        })
+      );
+
+      host.querySelectorAll('[data-del-prod]').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const pid = (btn as HTMLElement).dataset.delProd!;
+          const p = products.find((x) => x.id === pid);
+          if (!confirm(`Delete "${p?.nameEn || pid}"? This cannot be undone.`)) return;
+          products = products.filter((x) => x.id !== pid);
+          cacheProducts(products);
+          try {
+            await deleteProductApi(pid);
+            (window as any).asToast('Product deleted');
+          } catch {
+            (window as any).asToast('Deleted locally (sign in for API sync)');
+          }
+          render();
+        })
+      );
+
+      host.querySelectorAll('[data-stock]').forEach((cb) =>
+        cb.addEventListener('change', async () => {
+          const pid = (cb as HTMLInputElement).dataset.stock!;
+          const inStock = (cb as HTMLInputElement).checked;
+          const p = products.find((x) => x.id === pid);
+          if (p) p.inStock = inStock;
+          cacheProducts(products);
+          try {
+            await saveProductApi({ id: pid, inStock });
+            (window as any).asToast('Stock updated in API');
+          } catch {
+            (window as any).asToast('Stock toggled (local preview)');
+          }
+          render();
+        })
+      );
+
+      document.getElementById('close-prod-modal')?.addEventListener('click', () => {
+        editingProduct = null;
+        render();
+      });
+      document.getElementById('cancel-prod-modal')?.addEventListener('click', () => {
+        editingProduct = null;
+        render();
+      });
+      host.querySelectorAll('[data-preset-img]').forEach((chip) =>
+        chip.addEventListener('click', () => {
+          const input = document.getElementById('pf-img') as HTMLInputElement | null;
+          if (input) input.value = (chip as HTMLElement).dataset.presetImg!;
+        })
+      );
+
+      document.getElementById('prod-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cat = (document.getElementById('pf-cat') as HTMLSelectElement).value;
+        const payload: any = {
+          ...(editingProduct?.id ? { id: editingProduct.id } : {}),
+          nameEn: (document.getElementById('pf-name-en') as HTMLInputElement).value.trim(),
+          nameHi: (document.getElementById('pf-name-hi') as HTMLInputElement).value.trim(),
+          category: cat,
+          shape: cat[0].toUpperCase() + cat.slice(1),
+          price: Number((document.getElementById('pf-price') as HTMLInputElement).value),
+          mrp: Number((document.getElementById('pf-mrp') as HTMLInputElement).value || (document.getElementById('pf-price') as HTMLInputElement).value),
+          stockCount: Number((document.getElementById('pf-stock') as HTMLInputElement).value || 0),
+          frameColorEn: (document.getElementById('pf-color-en') as HTMLInputElement).value.trim(),
+          frameColorHi: (document.getElementById('pf-color-hi') as HTMLInputElement).value.trim(),
+          image: (document.getElementById('pf-img') as HTMLInputElement).value.trim() || PRESET_IMAGES[0].path,
+          inStock: (document.getElementById('pf-instock') as HTMLInputElement).checked,
+          codAvailable: (document.getElementById('pf-cod') as HTMLInputElement).checked,
+          upiOffer: (document.getElementById('pf-upi') as HTMLInputElement).checked,
+        };
+        try {
+          const res = await saveProductApi(payload);
+          const idx = products.findIndex((x) => x.id === res.product.id);
+          if (idx >= 0) products[idx] = res.product;
+          else products.unshift(res.product);
+          cacheProducts(products);
+          (window as any).asToast(payload.id ? 'Product updated in API' : 'Product created in API');
+        } catch {
+          const localItem = {
+            ...payload,
+            id: payload.id || `as-${Date.now().toString().slice(-6)}`,
+            variants: editingProduct?.variants || [
+              { id: 'v1', labelEn: payload.frameColorEn || 'Default', labelHi: payload.frameColorHi || 'डिफ़ॉल्ट', hex: '#1F1B17', image: payload.image },
+            ],
+            gallery: [payload.image],
+          };
+          const idx = products.findIndex((x) => x.id === localItem.id);
+          if (idx >= 0) products[idx] = localItem;
+          else products.unshift(localItem);
+          cacheProducts(products);
+          (window as any).asToast('Saved locally (sign in for API sync)');
+        }
+        editingProduct = null;
+        render();
+      });
+    }
+
+    (async () => {
+      await loadData();
+      render();
+    })();
+  </script>
+</BaseLayout>

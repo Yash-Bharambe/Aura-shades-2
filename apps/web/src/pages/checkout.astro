@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout active="shop" title="Quick Checkout — Aura Shades">
+  <div id="checkout-root" class="container" style="padding-bottom:48px;"></div>
+
+  <script>
+    import { fetchProducts, checkPincode, sendOtp, createOrder } from '../lib/api';
+    import type { Product } from '../lib/products';
+    import { getCart, saveCart, calcTotals, saveLocalOrder, getUser, getLang } from '../lib/store';
+    import { localized } from '../lib/i18n';
+    import { CONFIG, formatINR, buildWhatsAppUrl } from '../lib/config';
+
+    const params = new URLSearchParams(window.location.search);
+    const user = getUser();
+    let products: Product[] = [];
+    let payment: 'upi' | 'cod' = params.get('pay') === 'cod' ? 'cod' : 'upi';
+    let form = { name: user?.name || '', mobile: user?.mobile || '', pincode: '', city: '', state: '', address: '' };
+    let errorMsg = '';
+    let otpCode: string | null = null;
+    let confirmed: any = null;
+
+    function render() {
+      const host = document.getElementById('checkout-root');
+      if (!host) return;
+      const lang = getLang();
+
+      if (confirmed) {
+        host.innerHTML = `
+          <div style="max-width:600px;margin:32px auto 0;">
+            <div class="panel" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;">
+              <div style="width:52px;height:52px;border-radius:9999px;background:var(--whatsapp-bg);color:var(--whatsapp);display:flex;align-items:center;justify-content:center;font-size:24px;">✓</div>
+              <h1 class="font-display" style="font-size:26px;font-weight:700;">Order Confirmed</h1>
+              <p class="text-muted text-sm">Order ID: <strong class="mono" style="color:var(--ink);">${confirmed.id}</strong></p>
+              <div style="width:100%;text-align:left;border-top:1px solid var(--border);padding-top:12px;">
+                <div class="summary-row"><span>Payment</span><strong>${confirmed.paymentMethod === 'cod' ? 'Cash on Delivery' : 'UPI / Card (Razorpay)'}</strong></div>
+                <div class="summary-row"><span>Total</span><strong class="price">${formatINR(confirmed.total)}</strong></div>
+                <p class="text-xs text-muted" style="margin-top:8px;">${confirmed.customer.name} • ${confirmed.customer.mobile}<br/>${confirmed.address.house}, ${confirmed.address.city}, ${confirmed.address.state} – ${confirmed.address.pincode}</p>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                <a href="/account?tab=orders" class="btn btn-primary">Track Order</a>
+                <a href="${buildWhatsAppUrl(`Hi Aura Shades, update on order ${confirmed.id}?`)}" target="_blank" rel="noopener" class="btn btn-whatsapp">Chat on WhatsApp</a>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const cart = getCart();
+      const { lines, subtotal, delivery, upiDiscount, total } = calcTotals(cart, products, payment);
+      if (lines.length === 0) {
+        host.innerHTML = `<div class="empty-state" style="max-width:520px;margin:40px auto;"><p class="font-display" style="font-size:18px;font-weight:700;">Your cart is empty</p><a href="/#catalogue" class="btn btn-primary">Shop Sunglasses</a></div>`;
+        return;
+      }
+
+      host.innerHTML = `
+        <h1 class="section-heading" style="padding-top:24px;">Quick Checkout</h1>
+        <div class="checkout-layout">
+          <form id="chk-form" class="panel" style="display:flex;flex-direction:column;gap:16px;">
+            ${errorMsg ? `<div class="tag tag-error" style="padding:10px 12px;font-size:13px;">${errorMsg}</div>` : ''}
+            <div class="form-grid cols-2">
+              <div class="field"><label for="fn">Full Name</label><input id="fn" class="input" required value="${form.name}" /></div>
+              <div class="field"><label for="fm">10-Digit Mobile</label><input id="fm" class="input" maxlength="10" inputmode="numeric" required value="${form.mobile}" /></div>
+              <div class="field"><label for="fp">Pincode</label><input id="fp" class="input" maxlength="6" inputmode="numeric" required value="${form.pincode}" /></div>
+              <div class="field"><label for="fc">City / Town</label><input id="fc" class="input" required value="${form.city}" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="fs">State</label><input id="fs" class="input" required value="${form.state}" /></div>
+              <div class="field"><label for="fa">House / Street / Landmark</label><input id="fa" class="input" required value="${form.address}" /></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <label class="pay-option ${payment === 'upi' ? 'active' : ''}">
+                <input type="radio" name="pay" value="upi" ${payment === 'upi' ? 'checked' : ''} />
+                <div><strong>UPI / Cards (Razorpay)</strong> <span class="tag tag-upi">−${formatINR(CONFIG.upiDiscount)}</span><p class="text-xs text-muted">Google Pay, PhonePe, Paytm, Cards</p></div>
+              </label>
+              <label class="pay-option ${payment === 'cod' ? 'active' : ''}">
+                <input type="radio" name="pay" value="cod" ${payment === 'cod' ? 'checked' : ''} />
+                <div><strong>Cash on Delivery (COD)</strong> <span class="tag tag-cod">COD</span><p class="text-xs text-muted">Pay cash on delivery after quick OTP verification.</p></div>
+              </label>
+            </div>
+
+            <button type="submit" class="btn ${payment === 'cod' ? 'btn-cod' : 'btn-primary'} btn-block">
+              ${payment === 'cod' ? 'Place COD Order' : 'Pay Securely'} • ${formatINR(total)}
+            </button>
+          </form>
+
+          <aside class="panel">
+            <h2 style="font-size:16px;font-weight:700;margin-bottom:10px;">Order Summary</h2>
+            ${lines.map((l) => `<div class="summary-row"><span>${localized(l.product, 'name', lang)} × ${l.qty}</span><span class="price">${formatINR(l.lineTotal)}</span></div>`).join('')}
+            <div class="summary-row"><span>Delivery</span><span class="price">${delivery === 0 ? 'Free' : formatINR(delivery)}</span></div>
+            ${upiDiscount > 0 ? `<div class="summary-row" style="color:var(--upi-ink);"><span>UPI Discount</span><span class="price">−${formatINR(upiDiscount)}</span></div>` : ''}
+            <div class="summary-row summary-total"><span>Total Payable</span><span class="price">${formatINR(total)}</span></div>
+          </aside>
+        </div>
+
+        ${otpCode ? `
+          <div class="modal-wrap open" id="otp-modal">
+            <div class="modal">
+              <div class="modal-head"><h2 class="font-display" style="font-size:18px;font-weight:700;">Verify COD Order</h2><button type="button" class="icon-btn" id="otp-close">✕</button></div>
+              <p class="text-sm text-muted">Enter the 4-digit OTP to confirm your order.</p>
+              <p style="margin:10px 0;">Demo OTP: <strong class="tag tag-upi mono">${otpCode}</strong></p>
+              <form id="otp-form" style="display:flex;flex-direction:column;gap:10px;">
+                <input id="otp-val" class="input mono" maxlength="4" inputmode="numeric" placeholder="4-digit OTP" />
+                <button type="submit" class="btn btn-cod btn-block">Verify & Place Order</button>
+              </form>
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      const bind = (id: string, key: keyof typeof form) => {
+        document.getElementById(id)?.addEventListener('input', (e) => { form[key] = (e.target as HTMLInputElement).value; });
+      };
+      bind('fn', 'name'); bind('fm', 'mobile'); bind('fc', 'city'); bind('fs', 'state'); bind('fa', 'address');
+      document.getElementById('fp')?.addEventListener('input', async (e) => {
+        form.pincode = (e.target as HTMLInputElement).value;
+        if (/^\d{6}$/.test(form.pincode)) {
+          const info = await checkPincode(form.pincode);
+          if (info.city) {
+            form.city = info.city; form.state = info.state || '';
+            (document.getElementById('fc') as HTMLInputElement).value = form.city;
+            (document.getElementById('fs') as HTMLInputElement).value = form.state;
+          }
+        }
+      });
+      host.querySelectorAll('input[name="pay"]').forEach((r) => r.addEventListener('change', () => {
+        payment = (r as HTMLInputElement).value as 'upi' | 'cod';
+        render();
+      }));
+
+      document.getElementById('chk-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (form.name.trim().length < 2 || !/^[6-9]\d{9}$/.test(form.mobile.trim()) || !/^\d{6}$/.test(form.pincode.trim()) || !form.address.trim()) {
+          errorMsg = 'Please fill all delivery fields with a valid 10-digit mobile and 6-digit pincode.';
+          render();
+          return;
+        }
+        errorMsg = '';
+        if (payment === 'cod') {
+          const otp = await sendOtp(form.mobile);
+          otpCode = otp.demoCode || '1234';
+          render();
+        } else {
+          await placeFinal('Payment Successful (Demo)');
+        }
+      });
+
+      document.getElementById('otp-close')?.addEventListener('click', () => { otpCode = null; render(); });
+      document.getElementById('otp-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if ((document.getElementById('otp-val') as HTMLInputElement).value.trim() === otpCode) {
+          await placeFinal('COD Verified (Pending Collection)');
+        } else {
+          (window as any).asToast('Incorrect OTP');
+        }
+      });
+    }
+
+    async function placeFinal(paymentStatus: string) {
+      const cart = getCart();
+      const { lines, subtotal, delivery, upiDiscount, total } = calcTotals(cart, products, payment);
+      const { order } = await createOrder({
+        customer: { name: form.name.trim(), mobile: form.mobile.trim() },
+        address: { house: form.address.trim(), city: form.city.trim(), state: form.state.trim(), pincode: form.pincode.trim() },
+        items: lines.map((l) => ({ productId: l.product.id, variantLabel: l.variant.labelEn, qty: l.qty })),
+        paymentMethod: payment,
+        paymentStatus,
+        subtotal, delivery, upiDiscount, total,
+      });
+      saveLocalOrder(order);
+      saveCart([]);
+      otpCode = null;
+      confirmed = order;
+      render();
+    }
+
+    (async () => {
+      products = await fetchProducts();
+      render();
+    })();
+  </script>
+</BaseLayout>

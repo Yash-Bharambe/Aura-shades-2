@@ -1,0 +1,350 @@
+{
+  "products": [
+    {
+      "id": "as-way-01",
+      "slug": "classic-tortoise-wayfarer",
+      "nameEn": "Classic Tortoise Wayfarer",
+      "nameHi": "क्लासिक टॉर्टोइज़ वेफ़ेरर",
+      "category": "wayfarer",
+      "shape": "Wayfarer",
+      "price": 599,
+      "mrp": 899,
+      "inStock": true,
+      "stockCount": 28,
+      "featured": true,
+      "isNew": true,
+      "codAvailable": true,
+      "upiOffer": true,
+      "image": "/images/tortoise-wayfarer.png",
+      "gallery": [
+        "/images/tortoise-wayfarer.png",
+        "/images/square-sunglasses.jpg"
+      ],
+      "frameColorEn": "Tortoise Brown",
+      "frameColorHi": "टॉर्टोइज़ ब्राउन",
+      "lensColorEn": "Warm Brown UV400",
+      "lensColorHi": "वॉर्म ब्राउन UV400",
+      "uvRating": "UV400",
+      "fitEn": "Medium (Unisex)",
+      "fitHi": "मीडियम (यूनिसेक्स)",
+      "descEn": "Lightweight everyday wayfarer frame with UV400 sun protection. Comfortable for long rides, college, and daily outdoor wear.",
+      "descHi": "UV400 धूप सुरक्षा के साथ हल्का रोज़मर्रा का वेफ़ेरर फ़्रेम। सफ़र, कॉलेज और रोज़ पहनने के लिए आरामदायक।",
+      "variants": [
+        {
+          "id": "v1",
+          "labelEn": "Tortoise Brown",
+          "labelHi": "टॉर्टोइज़ ब्राउन",
+          "hex": "#5A3A24",
+          "image": "/images/tortoise-wayfarer.png"
+        },
+        {
+          "id": "v2",
+          "labelEn": "Matte Black",
+          "labelHi": "मैट ब्लैक",
+          "hex": "#22201E",
+          "image": "/images/square-sunglasses.jpg"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "as-avi-02",
+      "slug": "matte-black-aviator",
+      "nameEn": "Matte Black Aviator",
+      "nameHi": "मैट ब्लैक एविएटर",
+      "category": "aviator",
+      "shape": "Aviator",
+      "price": 649,
+      "mrp": 999,
+      "inStock": true,
+      "stockCount": 22,
+      "featured": true,
+      "isNew": true,
+      "codAvailable": true,
+      "upiOffer": true,
+      "image": "/images/black-aviator.png",
+      "gallery": [
+        "/images/black-aviator.png",
+        "/images/round-sunglasses.jpg"
+      ],
+      "frameColorEn": "Matte Black",
+      "frameColorHi": "मैट ब्लैक",
+      "lensColorEn": "Smoke Grey UV400",
+      "lensColorHi": "स्मोक ग्रे UV400",
+      "uvRating": "UV400",
+      "fitEn": "Medium–Large (Unisex)",
+      "fitHi": "मीडियम–लार्ज (यूनिसेक्स)",
+      "descEn": "Slim metal double-bridge aviator with soft nose pads and dark smoke UV400 lenses. Designed to stay comfortable all day.",
+      "descHi": "सॉफ्ट नोज़ पैड और डार्क स्मोक UV400 लेंस के साथ पतला मेटल एविएटर। दिनभर पहनने में आरामदायक।",
+      "variants": [
+        {
+          "id": "v1",
+          "labelEn": "Matte Black",
+          "labelHi": "मैट ब्लैक",
+          "hex": "#1F1B17",
+          "image": "/images/black-aviator.png"
+        },
+        {
+          "id": "v2",
+          "labelEn": "Antique Gold",
+          "labelHi": "एंटीक गोल्ड",
+          "hex": "#B49354",
+          "image": "/images/round-sunglasses.jpg"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "as-rnd-03",
+      "slug": "vintage-round-gold",
+      "nameEn": "Vintage Round Gold",
+      "nameHi": "विंटेज राउंड गोल्ड",
+      "category": "round",
+      "shape": "Round",
+      "price": 549,
+      "mrp": 799,
+      "inStock": true,
+      "stockCount": 16,
+      "featured": false,
+      "isNew": true,
+      "codAvailable": true,
+      "upiOffer": true,
+      "image": "/images/round-sunglasses.jpg",
+      "gallery": [
+        "/images/round-sunglasses.jpg",
+        "/images/black-aviator.png"
+      ],
+      "frameColorEn": "Gold Metal",
+      "frameColorHi": "गोल्ड मेटल",
+      "lensColorEn": "Green-Grey Tint",
+      "lensColorHi": "ग्रीन-ग्रे टिंट",
+      "uvRating": "UV400",
+      "fitEn": "Small–Medium (Unisex)",
+      "fitHi": "स्मॉल–मीडियम (यूनिसेक्स)",
+      "descEn": "Clean retro round metal frame with balanced green-grey tint. Easy to pair with ethnic and casual outfits.",
+      "descHi": "संतुलित ग्रीन-ग्रे टिंट के साथ क्लासिक गोल मेटल फ़्रेम। कैज़ुअल और ट्रेडिशनल दोनों कपड़ों के साथ शानदार।",
+      "variants": [
+        {
+          "id": "v1",
+          "labelEn": "Gold / Green",
+          "labelHi": "गोल्ड / ग्रीन",
+          "hex": "#B89B5E",
+          "image": "/images/round-sunglasses.jpg"
+        },
+        {
+          "id": "v2",
+          "labelEn": "Black / Smoke",
+          "labelHi": "ब्लैक / स्मोक",
+          "hex": "#262320",
+          "image": "/images/black-aviator.png"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "as-sqr-04",
+      "slug": "urban-matte-square",
+      "nameEn": "Urban Matte Square",
+      "nameHi": "अर्बन मैट स्क्वायर",
+      "category": "square",
+      "shape": "Square",
+      "price": 499,
+      "mrp": 749,
+      "inStock": true,
+      "stockCount": 35,
+      "featured": true,
+      "isNew": false,
+      "codAvailable": true,
+      "upiOffer": true,
+      "image": "/images/square-sunglasses.jpg",
+      "gallery": [
+        "/images/square-sunglasses.jpg",
+        "/images/tortoise-wayfarer.png"
+      ],
+      "frameColorEn": "Matte Black",
+      "frameColorHi": "मैट ब्लैक",
+      "lensColorEn": "Dark Smoke UV400",
+      "lensColorHi": "डार्क स्मोक UV400",
+      "uvRating": "UV400",
+      "fitEn": "Medium (Unisex)",
+      "fitHi": "मीडियम (यूनिसेक्स)",
+      "descEn": "Sharp matte square frame built for everyday sunlight protection at an honest price.",
+      "descHi": "किफ़ायती दाम में रोज़ाना की धूप से सुरक्षा के लिए मज़बूत और स्टाइलिश मैट स्क्वायर फ़्रेम।",
+      "variants": [
+        {
+          "id": "v1",
+          "labelEn": "Matte Black",
+          "labelHi": "मैट ब्लैक",
+          "hex": "#1E1B19",
+          "image": "/images/square-sunglasses.jpg"
+        },
+        {
+          "id": "v2",
+          "labelEn": "Tortoise",
+          "labelHi": "टॉर्टोइज़",
+          "hex": "#63412A",
+          "image": "/images/tortoise-wayfarer.png"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "as-way-05",
+      "slug": "daily-amber-wayfarer",
+      "nameEn": "Daily Amber Wayfarer",
+      "nameHi": "डेली एम्बर वेफ़ेरर",
+      "category": "wayfarer",
+      "shape": "Wayfarer",
+      "price": 449,
+      "mrp": 699,
+      "inStock": true,
+      "stockCount": 40,
+      "featured": false,
+      "isNew": false,
+      "codAvailable": true,
+      "upiOffer": true,
+      "image": "/images/tortoise-wayfarer.png",
+      "gallery": [
+        "/images/tortoise-wayfarer.png"
+      ],
+      "frameColorEn": "Warm Amber",
+      "frameColorHi": "वॉर्म एम्बर",
+      "lensColorEn": "Soft Brown UV400",
+      "lensColorHi": "सॉफ्ट ब्राउन UV400",
+      "uvRating": "UV400",
+      "fitEn": "Medium (Unisex)",
+      "fitHi": "मीडियम (यूनिसेक्स)",
+      "descEn": "Budget-friendly amber wayfarer crafted for clear outdoor contrast without harsh glare.",
+      "descHi": "बिना चुभन के साफ़ बाहरी दृश्य के लिए किफ़ायती एम्बर वेफ़ेरर चश्मा।",
+      "variants": [
+        {
+          "id": "v1",
+          "labelEn": "Warm Amber",
+          "labelHi": "वॉर्म एम्बर",
+          "hex": "#7A4B27",
+          "image": "/images/tortoise-wayfarer.png"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "as-avi-06",
+      "slug": "highway-pilot-aviator",
+      "nameEn": "Highway Pilot Aviator",
+      "nameHi": "हाईवे पायलट एविएटर",
+      "category": "aviator",
+      "shape": "Aviator",
+      "price": 749,
+      "mrp": 1199,
+      "inStock": true,
+      "stockCount": 11,
+      "featured": false,
+      "isNew": true,
+      "codAvailable": true,
+      "upiOffer": true,
+      "image": "/images/black-aviator.png",
+      "gallery": [
+        "/images/black-aviator.png"
+      ],
+      "frameColorEn": "Gunmetal Black",
+      "frameColorHi": "गनमेटल ब्लैक",
+      "lensColorEn": "Polarized Grey",
+      "lensColorHi": "पोलराइज़्ड ग्रे",
+      "uvRating": "UV400",
+      "fitEn": "Large (Unisex)",
+      "fitHi": "लार्ज (यूनिसेक्स)",
+      "descEn": "Wide-coverage pilot aviator ideal for highway driving and bright afternoon sun.",
+      "descHi": "हाईवे ड्राइविंग और तेज़ दोपहर की धूप के लिए चौड़े कवरेज वाला पायलट एविएटर।",
+      "variants": [
+        {
+          "id": "v1",
+          "labelEn": "Gunmetal",
+          "labelHi": "गनमेटल",
+          "hex": "#2E2E30",
+          "image": "/images/black-aviator.png"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "as-rnd-07",
+      "slug": "classic-street-round",
+      "nameEn": "Classic Street Round",
+      "nameHi": "क्लासिक स्ट्रीट राउंड",
+      "category": "round",
+      "shape": "Round",
+      "price": 479,
+      "mrp": 729,
+      "inStock": true,
+      "stockCount": 19,
+      "featured": false,
+      "isNew": false,
+      "codAvailable": true,
+      "upiOffer": true,
+      "image": "/images/round-sunglasses.jpg",
+      "gallery": [
+        "/images/round-sunglasses.jpg"
+      ],
+      "frameColorEn": "Brushed Gold",
+      "frameColorHi": "ब्रश्ड गोल्ड",
+      "lensColorEn": "Forest Tint UV400",
+      "lensColorHi": "फ़ॉरेस्ट टिंट UV400",
+      "uvRating": "UV400",
+      "fitEn": "Medium (Unisex)",
+      "fitHi": "मीडियम (यूनिसेक्स)",
+      "descEn": "Simple, featherlight round frame that slips easily into any pocket or sling bag.",
+      "descHi": "बेहद हल्का और सादा गोल फ़्रेम जो जेब या बैग में आसानी से आ जाता है।",
+      "variants": [
+        {
+          "id": "v1",
+          "labelEn": "Brushed Gold",
+          "labelHi": "ब्रश्ड गोल्ड",
+          "hex": "#C2A366",
+          "image": "/images/round-sunglasses.jpg"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "as-sqr-08",
+      "slug": "bold-graphite-square",
+      "nameEn": "Bold Graphite Square",
+      "nameHi": "बोल्ड ग्रेफ़ाइट स्क्वायर",
+      "category": "square",
+      "shape": "Square",
+      "price": 529,
+      "mrp": 799,
+      "inStock": false,
+      "stockCount": 0,
+      "featured": false,
+      "isNew": false,
+      "codAvailable": true,
+      "upiOffer": true,
+      "image": "/images/square-sunglasses.jpg",
+      "gallery": [
+        "/images/square-sunglasses.jpg"
+      ],
+      "frameColorEn": "Graphite Black",
+      "frameColorHi": "ग्रेफ़ाइट ब्लैक",
+      "lensColorEn": "Charcoal UV400",
+      "lensColorHi": "चारकोल UV400",
+      "uvRating": "UV400",
+      "fitEn": "Medium–Large (Unisex)",
+      "fitHi": "मीडियम–लार्ज (यूनिसेक्स)",
+      "descEn": "Structured graphite square sunglasses with wide side temples for extra sun shade.",
+      "descHi": "अतिरिक्त धूप सुरक्षा के लिए चौड़े साइड टेम्पल वाला ग्रेफ़ाइट स्क्वायर चश्मा।",
+      "variants": [
+        {
+          "id": "v1",
+          "labelEn": "Graphite",
+          "labelHi": "ग्रेफ़ाइट",
+          "hex": "#343230",
+          "image": "/images/square-sunglasses.jpg"
+        }
+      ],
+      "reviews": []
+    }
+  ],
+  "orders": [],
+  "otps": {}
+}

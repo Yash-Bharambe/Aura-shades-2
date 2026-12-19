@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout active="home">
+  <!-- Hero strictly follows SRS FR-CAT-002: product photo + Shop Now button only -->
+  <section class="hero" aria-label="Featured Sunglasses">
+    <div class="hero-frame">
+      <img src="/images/hero-banner.jpg" alt="Aura Shades sunglasses collection" fetchpriority="high" />
+      <div class="hero-cta-wrap">
+        <a href="#catalogue" class="btn btn-primary" data-i18n="shopNow">Shop Now</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Complete Product Catalogue -->
+  <section id="catalogue" class="container catalogue-section">
+    <div class="catalogue-header">
+      <h1 class="section-heading" data-i18n="catalogueTitle">Shop All Sunglasses</h1>
+      <span id="product-count" class="text-muted text-sm"></span>
+    </div>
+
+    <div class="catalogue-controls">
+      <div class="controls-top">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input type="search" id="cat-search" class="input" placeholder="Search sunglasses…" aria-label="Search sunglasses" />
+        </div>
+        <div class="controls-selects">
+          <div class="filter-dropdown-wrap">
+            <button type="button" id="filter-toggle" class="filter-trigger" aria-expanded="false" aria-controls="filter-popover">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+              <span id="filter-label">Filters</span>
+            </button>
+            <div id="filter-popover" class="filter-popover" hidden>
+              <div class="field">
+                <label for="cat-color">Colour</label>
+                <select id="cat-color" class="select">
+                  <option value="all">All Colours</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cat-shape">Shape</label>
+                <select id="cat-shape" class="select">
+                  <option value="all">All Shapes</option>
+                </select>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:8px;padding-top:4px;">
+                <button type="button" id="popover-clear" class="btn btn-ghost btn-sm">Reset</button>
+                <button type="button" id="popover-done" class="btn btn-primary btn-sm">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <select id="cat-sort" class="select" aria-label="Sort products">
+            <option value="featured">Recommended</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+          </select>
+
+          <button type="button" id="clear-filters" class="btn btn-secondary btn-sm" hidden data-i18n="clearFilters">Clear filters</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="product-grid-host"></div>
+
+    <section class="reviews-band">
+      <div class="panel">
+        <h2 class="section-heading" style="margin-bottom:8px;" data-i18n="reviewsTitle">Customer Reviews</h2>
+        <p class="text-muted text-sm" data-i18n="noReviewsYet">No verified reviews published yet. Only genuine buyer reviews appear here after delivery.</p>
+      </div>
+    </section>
+  </section>
+
+  <script>
+    import { fetchProducts } from '../lib/api';
+    import type { Product } from '../lib/products';
+    import { addToCart, getLang, getWishlist, toggleWishlist } from '../lib/store';
+    import { t, localized } from '../lib/i18n';
+    import { formatINR } from '../lib/config';
+
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+      products: [] as Product[],
+      shape: params.get('category') || 'all',
+      color: 'all',
+      sort: 'featured',
+      search: '',
+    };
+
+    const filterPopover = document.getElementById('filter-popover') as HTMLElement | null;
+    const filterToggle = document.getElementById('filter-toggle') as HTMLButtonElement | null;
+
+    function closePopover() {
+      if (filterPopover) filterPopover.hidden = true;
+      filterToggle?.setAttribute('aria-expanded', 'false');
+    }
+
+    function render() {
+      const lang = getLang();
+      const wish = getWishlist();
+      const searchEl = document.getElementById('cat-search') as HTMLInputElement;
+      if (searchEl) searchEl.placeholder = t(lang, 'searchPlaceholder');
+
+      // Populate colour & shape options inside Filters dropdown
+      const colorSel = document.getElementById('cat-color') as HTMLSelectElement;
+      if (colorSel) {
+        const colors = Array.from(new Set(state.products.map((p) => p.frameColorEn)));
+        colorSel.innerHTML = `<option value="all">${t(lang, 'filterColor')}</option>` +
+          colors.map((c) => `<option value="${c}" ${state.color === c ? 'selected' : ''}>${c}</option>`).join('');
+      }
+      const shapeSel = document.getElementById('cat-shape') as HTMLSelectElement;
+      if (shapeSel) {
+        const shapes = Array.from(new Set(state.products.map((p) => p.category)));
+        shapeSel.innerHTML = `<option value="all">${lang === 'hi' ? 'सभी आकार' : 'All Shapes'}</option>` +
+          shapes.map((s) => `<option value="${s}" ${state.shape === s ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('');
+      }
+
+      const activeFilterCount = (state.color !== 'all' ? 1 : 0) + (state.shape !== 'all' ? 1 : 0);
+      const filterLabel = document.getElementById('filter-label');
+      if (filterLabel) {
+        const base = lang === 'hi' ? 'फ़िल्टर' : 'Filters';
+        filterLabel.textContent = activeFilterCount > 0 ? `${base} (${activeFilterCount})` : base;
+      }
+
+      // Filter & sort
+      const q = state.search.trim().toLowerCase();
+      let list = state.products.filter((p) => {
+        if (state.shape !== 'all' && p.category !== state.shape) return false;
+        if (state.color !== 'all' && p.frameColorEn !== state.color) return false;
+        if (q) {
+          const hay = `${p.nameEn} ${p.nameHi} ${p.shape} ${p.frameColorEn} ${p.price}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (state.sort === 'price-low') list = [...list].sort((a, b) => a.price - b.price);
+      if (state.sort === 'price-high') list = [...list].sort((a, b) => b.price - a.price);
+
+      const countEl = document.getElementById('product-count');
+      if (countEl) countEl.textContent = lang === 'hi' ? `${list.length} उत्पाद` : `${list.length} ${list.length === 1 ? 'product' : 'products'}`;
+
+      const clearBtn = document.getElementById('clear-filters') as HTMLElement;
+      if (clearBtn) clearBtn.hidden = !(activeFilterCount > 0 || q);
+
+      const gridHost = document.getElementById('product-grid-host');
+      if (!gridHost) return;
+      if (list.length === 0) {
+        gridHost.innerHTML = `<div class="empty-state"><p class="font-display" style="font-size:18px;font-weight:700;">${t(lang, 'noProductsTitle')}</p><p class="text-muted text-sm">${t(lang, 'noProductsDesc')}</p><button type="button" id="empty-clear" class="btn btn-primary btn-sm">${t(lang, 'clearFilters')}</button></div>`;
+        document.getElementById('empty-clear')?.addEventListener('click', resetFilters);
+        return;
+      }
+
+      gridHost.innerHTML = `<div class="product-grid">` + list.map((p) => {
+        const isW = wish.includes(p.id);
+        const name = localized(p, 'name', lang);
+        return `
+          <article class="product-card">
+            <div class="card-media">
+              <a href="/product?id=${encodeURIComponent(p.id)}">
+                <img src="${p.image}" alt="${name}" loading="lazy" width="400" height="400" />
+              </a>
+              <button type="button" class="card-wish ${isW ? 'active' : ''}" data-wish="${p.id}" aria-label="Wishlist">${isW ? '♥' : '♡'}</button>
+              ${!p.inStock ? `<div class="card-stock-out"><span class="tag tag-error">${t(lang, 'outOfStock')}</span></div>` : ''}
+            </div>
+            <div class="card-body">
+              <a href="/product?id=${encodeURIComponent(p.id)}" class="card-title">${name}</a>
+              <div class="card-price-row">
+                <span class="card-price">${formatINR(p.price)}</span>
+                ${p.mrp > p.price ? `<span class="card-mrp">${formatINR(p.mrp)}</span>` : ''}
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-primary btn-sm btn-block" data-buy="${p.id}" ${!p.inStock ? 'disabled' : ''}>
+                  ${p.inStock ? t(lang, 'buyNow') : t(lang, 'outOfStock')}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function resetFilters() {
+      state.shape = 'all';
+      state.color = 'all';
+      state.search = '';
+      const s = document.getElementById('cat-search') as HTMLInputElement;
+      if (s) s.value = '';
+      closePopover();
+      render();
+    }
+
+    filterToggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!filterPopover) return;
+      const next = !filterPopover.hidden;
+      filterPopover.hidden = next;
+      filterToggle.setAttribute('aria-expanded', String(!next));
+    });
+    document.getElementById('popover-done')?.addEventListener('click', closePopover);
+    document.getElementById('popover-clear')?.addEventListener('click', resetFilters);
+    document.addEventListener('click', (e) => {
+      if (filterPopover && !filterPopover.hidden && !(e.target as HTMLElement).closest('.filter-dropdown-wrap')) {
+        closePopover();
+      }
+    });
+
+    document.getElementById('cat-search')?.addEventListener('input', (e) => {
+      state.search = (e.target as HTMLInputElement).value;
+      render();
+    });
+    document.getElementById('cat-color')?.addEventListener('change', (e) => {
+      state.color = (e.target as HTMLSelectElement).value;
+      render();
+    });
+    document.getElementById('cat-shape')?.addEventListener('change', (e) => {
+      state.shape = (e.target as HTMLSelectElement).value;
+      render();
+    });
+    document.getElementById('cat-sort')?.addEventListener('change', (e) => {
+      state.sort = (e.target as HTMLSelectElement).value;
+      render();
+    });
+    document.getElementById('clear-filters')?.addEventListener('click', resetFilters);
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const buy = target.closest('[data-buy]') as HTMLElement | null;
+      const wish = target.closest('[data-wish]') as HTMLElement | null;
+      if (buy) {
+        addToCart(buy.dataset.buy!);
+        window.location.href = '/checkout';
+      } else if (wish) {
+        const saved = toggleWishlist(wish.dataset.wish!);
+        (window as any).asToast(saved ? 'Saved to wishlist' : 'Removed from wishlist');
+        render();
+      }
+    });
+
+    window.addEventListener('as:lang', render);
+
+    (async () => {
+      state.products = await fetchProducts();
+      render();
+    })();
+  </script>
+</BaseLayout>

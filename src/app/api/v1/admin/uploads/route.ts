@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
+import path from "node:path";
 import { requireAdmin } from "@/lib/admin-auth";
 
 const ALLOWED_TYPES: Record<string, string> = {
@@ -28,7 +28,12 @@ export async function POST(req: NextRequest) {
     const ext = ALLOWED_TYPES[file.type];
     if (!ext) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_FAILED", message: "Only JPEG, PNG, and WebP images are allowed." } },
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Only JPEG, PNG, and WebP images are allowed.",
+          },
+        },
         { status: 400 }
       );
     }
@@ -40,16 +45,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    await fs.mkdir(uploadsDir, { recursive: true });
-    const filename = `${Date.now()}-${randomUUID().slice(0, 8)}${ext}`;
+    const blobPath = path.posix.join(
+      "products",
+      `${Date.now()}-${randomUUID().slice(0, 8)}${ext}`
+    );
+    const uploadPath = path.join(process.cwd(), "public", "uploads", ...blobPath.split("/"));
+    await fs.mkdir(path.dirname(uploadPath), { recursive: true });
     const bytes = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(path.join(uploadsDir, filename), bytes);
+    await fs.writeFile(uploadPath, bytes, { flag: "wx" });
 
-    return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
-  } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL", message: "Image upload failed." } },
+      { url: `/uploads/${blobPath}`, blobPath },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error("Local product image upload failed:", err);
+    return NextResponse.json(
+      {
+        error: {
+          code: "UPLOAD_FAILED",
+          message: "Could not save image locally. Please try again.",
+        },
+      },
       { status: 500 }
     );
   }

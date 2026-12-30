@@ -29,6 +29,7 @@ export interface ProductVariant {
   productVariantId: string;
   productId: string;
   sku: string;
+  size?: "small" | "medium" | "large" | "free";
   variantLabel: string;
   frameColorEn: string;
   frameColorHi: string | null;
@@ -49,6 +50,7 @@ export interface ProductVariantImage {
   imageId: string;
   productVariantId: string;
   imageUrl: string;
+  blobPath?: string | null;
   altText: string | null;
   sortOrder: number;
   isPrimary: boolean;

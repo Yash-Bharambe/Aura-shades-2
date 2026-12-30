@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { SEED_BANNERS, SEED_CATEGORIES, SEED_PRODUCTS } from "@/lib/data/seed";
-import type { Banner, CatalogQuery, Category, Product } from "@/lib/types";
+import type { Banner, CatalogQuery, Category, Product, ProductVariant } from "@/lib/types";
 
 export interface CatalogRepo {
   getBanners(): Promise<Banner[]>;
@@ -14,6 +14,13 @@ export interface CatalogRepo {
   getProductById(productId: string): Promise<Product | null>;
   upsertProduct(product: Product): Promise<Product>;
   upsertManyBySku(products: Product[]): Promise<{ created: number; updated: number }>;
+  setProductStatus(productId: string, status: Product["status"]): Promise<Product | null>;
+  duplicateProduct(productId: string): Promise<Product | null>;
+  updateVariantInline(
+    productId: string,
+    productVariantId: string,
+    patch: { price?: number; mrp?: number; availableStock?: number; isAvailable?: boolean }
+  ): Promise<{ product: Product; variant: ProductVariant } | { error: string; status: number }>;
   deleteProduct(productId: string): Promise<boolean>;
   adjustVariantStock(productVariantId: string, delta: number): Promise<number | null>;
 }
@@ -27,6 +34,75 @@ interface CatalogFileSchema {
 const DATA_DIR = path.join(process.cwd(), "data");
 const CATALOG_FILE = path.join(DATA_DIR, "catalog.json");
 
+function normalizeProduct(raw: Product): Product {
+  const variants: ProductVariant[] = (raw.variants ?? []).map((v) => {
+    const existingImages = Array.isArray(v.images)
+      ? v.images
+          .filter((img) => img && typeof img.imageUrl === "string" && img.imageUrl.trim())
+          .map((img, i) => ({
+            ...img,
+            productVariantId: v.productVariantId,
+            sortOrder: i + 1,
+            isPrimary: i === 0,
+            mediaType: "image" as const,
+          }))
+      : [];
+
+    const images =
+      existingImages.length > 0
+        ? existingImages
+        : v.imageUrl && v.imageUrl.trim()
+        ? [
+            {
+              imageId: `legacy-${v.productVariantId}`,
+              productVariantId: v.productVariantId,
+              imageUrl: v.imageUrl.trim(),
+              blobPath: null,
+              altText: null,
+              sortOrder: 1,
+              isPrimary: true,
+              mediaType: "image" as const,
+            },
+          ]
+        : [];
+
+    return {
+      ...v,
+      size: v.size ?? raw.size ?? "medium",
+      images,
+      imageUrl: images[0]?.imageUrl ?? null,
+    };
+  });
+
+  return {
+    ...raw,
+    variants,
+  };
+}
+
+function syncHeaderPricesFromVariants(product: Product): Product {
+  if (product.variants.length === 0) return product;
+  const activeVariants = product.variants.filter((v) => v.isAvailable);
+  const pool = activeVariants.length > 0 ? activeVariants : product.variants;
+
+  let lowest = pool[0];
+  let lowestPrice = lowest.priceOverride ?? product.price;
+  for (const v of pool) {
+    const p = v.priceOverride ?? product.price;
+    if (p > 0 && (lowestPrice <= 0 || p < lowestPrice)) {
+      lowest = v;
+      lowestPrice = p;
+    }
+  }
+
+  const lowestMrp = lowest.mrpOverride ?? product.mrp;
+  return {
+    ...product,
+    price: lowestPrice,
+    mrp: Math.max(lowestPrice, lowestMrp),
+  };
+}
+
 async function readStore(): Promise<CatalogFileSchema> {
   try {
     const raw = await fs.readFile(CATALOG_FILE, "utf8");
@@ -37,7 +113,7 @@ async function readStore(): Promise<CatalogFileSchema> {
         categories: Array.isArray(parsed.categories)
           ? parsed.categories
           : SEED_CATEGORIES,
-        products: parsed.products,
+        products: parsed.products.map(normalizeProduct),
       };
     }
   } catch {
@@ -46,7 +122,7 @@ async function readStore(): Promise<CatalogFileSchema> {
   return {
     banners: SEED_BANNERS,
     categories: SEED_CATEGORIES,
-    products: SEED_PRODUCTS,
+    products: SEED_PRODUCTS.map(normalizeProduct),
   };
 }
 
@@ -165,14 +241,15 @@ export const localCatalogRepo: CatalogRepo = {
 
   async upsertProduct(product: Product) {
     const store = await readStore();
-    const idx = store.products.findIndex((p) => p.productId === product.productId);
+    const synced = syncHeaderPricesFromVariants(normalizeProduct(product));
+    const idx = store.products.findIndex((p) => p.productId === synced.productId);
     if (idx === -1) {
-      store.products.unshift(product);
+      store.products.unshift(synced);
     } else {
-      store.products[idx] = product;
+      store.products[idx] = synced;
     }
     await writeStore(store);
-    return product;
+    return synced;
   },
 
   async upsertManyBySku(incoming: Product[]) {
@@ -189,7 +266,7 @@ export const localCatalogRepo: CatalogRepo = {
       );
 
       if (existingIdx === -1) {
-        store.products.unshift(prod);
+        store.products.unshift(normalizeProduct(prod));
         created++;
       } else {
         const existing = store.products[existingIdx];
@@ -208,27 +285,125 @@ export const localCatalogRepo: CatalogRepo = {
           mergedVariants.push(incomingVar);
         }
 
-        store.products[existingIdx] = {
-          ...existing,
-          nameEn: prod.nameEn,
-          brand: prod.brand || existing.brand,
-          frameType: prod.frameType,
-          size: prod.size,
-          gender: prod.gender,
-          material: prod.material || existing.material,
-          lensStyle: prod.lensStyle || existing.lensStyle,
-          rimType: prod.rimType || existing.rimType,
-          polarized: prod.polarized,
-          price: prod.price,
-          mrp: prod.mrp,
-          variants: mergedVariants,
-        };
+        store.products[existingIdx] = syncHeaderPricesFromVariants(
+          normalizeProduct({
+            ...existing,
+            nameEn: prod.nameEn,
+            brand: prod.brand || existing.brand,
+            frameType: prod.frameType,
+            size: prod.size,
+            gender: prod.gender,
+            material: prod.material || existing.material,
+            lensStyle: prod.lensStyle || existing.lensStyle,
+            rimType: prod.rimType || existing.rimType,
+            polarized: prod.polarized,
+            price: prod.price,
+            mrp: prod.mrp,
+            variants: mergedVariants,
+          })
+        );
         updated++;
       }
     }
 
     await writeStore(store);
     return { created, updated };
+  },
+
+  async setProductStatus(productId: string, status: Product["status"]) {
+    const store = await readStore();
+    const idx = store.products.findIndex((p) => p.productId === productId);
+    if (idx === -1) return null;
+    store.products[idx] = { ...store.products[idx], status };
+    await writeStore(store);
+    return store.products[idx];
+  },
+
+  async duplicateProduct(productId: string) {
+    const store = await readStore();
+    const source = store.products.find((p) => p.productId === productId);
+    if (!source) return null;
+
+    const newProductId = `prod-${randomUUID().slice(0, 8)}`;
+    const copyName = `${source.nameEn} (Copy)`;
+    const slugBase = source.slug.replace(/-copy-[a-z0-9]+$/i, "");
+    const newSlug = `${slugBase}-copy-${randomUUID().slice(0, 4)}`;
+
+    // Prompt requirement: copy details into a new draft with SKUs, stock, and photos empty
+    const duplicated: Product = {
+      ...source,
+      productId: newProductId,
+      slug: newSlug,
+      status: "draft",
+      nameEn: copyName,
+      isFeatured: false,
+      ratingSummary: { reviewCount: 0, avgRating: 0 },
+      createdAt: new Date().toISOString(),
+      variants: source.variants.map((v) => ({
+        ...v,
+        productVariantId: `var-${randomUUID().slice(0, 8)}`,
+        productId: newProductId,
+        sku: "",
+        availableStock: 0,
+        imageUrl: null,
+        images: [],
+      })),
+    };
+
+    store.products.unshift(duplicated);
+    await writeStore(store);
+    return duplicated;
+  },
+
+  async updateVariantInline(productId, productVariantId, patch) {
+    const store = await readStore();
+    const pIdx = store.products.findIndex((p) => p.productId === productId);
+    if (pIdx === -1) return { error: "Product not found.", status: 404 };
+
+    const product = store.products[pIdx];
+    const vIdx = product.variants.findIndex(
+      (v) => v.productVariantId === productVariantId
+    );
+    if (vIdx === -1) return { error: "Variant not found.", status: 404 };
+
+    const current = product.variants[vIdx];
+    const nextPrice =
+      patch.price !== undefined ? patch.price : current.priceOverride ?? product.price;
+    const nextMrp =
+      patch.mrp !== undefined ? patch.mrp : current.mrpOverride ?? product.mrp;
+    const nextStock =
+      patch.availableStock !== undefined
+        ? patch.availableStock
+        : current.availableStock;
+
+    if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+      return { error: "Selling price must be greater than 0.", status: 400 };
+    }
+    if (!Number.isFinite(nextMrp) || nextMrp < nextPrice) {
+      return { error: "MRP must be at least the selling price.", status: 400 };
+    }
+    if (!Number.isInteger(nextStock) || nextStock < 0) {
+      return { error: "Stock must be a whole number, 0 or more.", status: 400 };
+    }
+
+    const updatedVariant: ProductVariant = {
+      ...current,
+      priceOverride: nextPrice,
+      mrpOverride: nextMrp,
+      availableStock: nextStock,
+      isAvailable:
+        patch.isAvailable !== undefined ? patch.isAvailable : current.isAvailable,
+    };
+
+    const nextVariants = [...product.variants];
+    nextVariants[vIdx] = updatedVariant;
+    const updatedProduct = syncHeaderPricesFromVariants({
+      ...product,
+      variants: nextVariants,
+    });
+    store.products[pIdx] = updatedProduct;
+    await writeStore(store);
+    return { product: updatedProduct, variant: updatedVariant };
   },
 
   async deleteProduct(productId: string) {

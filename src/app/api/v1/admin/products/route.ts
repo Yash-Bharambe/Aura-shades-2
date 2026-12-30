@@ -1,8 +1,116 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
+import {
+  buildVariantLabel,
+  deriveColorHex,
+  hasValidationErrors,
+  normalizeVariantImagesForSave,
+  validateProductInput,
+  type EditorProductInput,
+} from "@/lib/admin/product-validation";
 import { catalogRepo } from "@/lib/repos/catalog";
-import type { Product } from "@/lib/types";
+import type { Product, ProductVariant } from "@/lib/types";
+
+function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+function mapEditorToProduct(
+  input: EditorProductInput,
+  mode: "draft" | "publish",
+  existing?: Product
+): Product {
+  const productId = existing?.productId ?? `prod-${randomUUID().slice(0, 8)}`;
+  const slug =
+    existing?.slug ??
+    `${slugify(input.nameEn) || "product"}-${productId.slice(-6)}`;
+
+  const frameType = (input.frameType || existing?.frameType || "wayfarer") as Product["frameType"];
+  const gender = (input.gender || existing?.gender || "unisex") as Product["gender"];
+
+  const variants: ProductVariant[] = input.variants.map((v) => {
+    const vid = v.productVariantId?.trim() || `var-${randomUUID().slice(0, 8)}`;
+    const priceVal = v.price.trim() ? Number(v.price) : 0;
+    const mrpVal = v.mrp.trim() ? Number(v.mrp) : priceVal;
+    const stockVal = v.availableStock.trim() ? Number(v.availableStock) : 0;
+    const images = normalizeVariantImagesForSave(vid, v.images);
+    const frameColor = v.frameColorEn.trim();
+    const lensColor = v.lensColorEn.trim();
+
+    return {
+      productVariantId: vid,
+      productId,
+      sku: v.sku.trim().toUpperCase(),
+      size: (v.size || existing?.size || "medium") as Product["size"],
+      modelNum: v.modelNum.trim() || null,
+      variantLabel: buildVariantLabel(frameColor, lensColor),
+      frameColorEn: frameColor,
+      frameColorHi: v.frameColorHi.trim() || null,
+      lensColorEn: lensColor,
+      lensColorHi: v.lensColorHi.trim() || null,
+      frameHex: deriveColorHex(frameColor, "#1f2937"),
+      lensHex: deriveColorHex(lensColor, "#374151"),
+      priceOverride: priceVal > 0 ? priceVal : null,
+      mrpOverride: mrpVal > 0 ? mrpVal : null,
+      imageUrl: images[0]?.imageUrl ?? null,
+      images,
+      isAvailable: Boolean(v.isAvailable),
+      availableStock: Number.isInteger(stockVal) && stockVal >= 0 ? stockVal : 0,
+    };
+  });
+
+  const pricedVariants = variants.filter((v) => (v.priceOverride ?? 0) > 0);
+  const lowestPrice =
+    pricedVariants.length > 0
+      ? Math.min(...pricedVariants.map((v) => v.priceOverride!))
+      : existing?.price ?? 0;
+  const lowestVariant = pricedVariants.find((v) => v.priceOverride === lowestPrice);
+  const lowestMrp =
+    lowestVariant?.mrpOverride ?? Math.max(lowestPrice, existing?.mrp ?? 0);
+
+  const categorySlugs: string[] = [];
+  if (frameType === "aviator") categorySlugs.push("aviators");
+  if (frameType === "wayfarer" || frameType === "square") categorySlugs.push("wayfarers");
+  if (frameType === "cat_eye" || frameType === "round" || gender === "women") {
+    categorySlugs.push("retro-women");
+  }
+  if (input.polarized) categorySlugs.push("polarized");
+  if (categorySlugs.length === 0) categorySlugs.push("wayfarers");
+
+  return {
+    productId,
+    slug,
+    status: mode === "publish" ? "active" : input.status === "archived" ? "archived" : "draft",
+    nameEn: input.nameEn.trim(),
+    nameHi: input.nameHi.trim() || null,
+    descriptionEn: input.descriptionEn.trim(),
+    descriptionHi: input.descriptionHi.trim() || null,
+    categorySlugs: existing?.categorySlugs?.length
+      ? existing.categorySlugs
+      : categorySlugs,
+    gender,
+    frameType,
+    size: variants[0]?.size ?? existing?.size ?? "medium",
+    material: input.material.trim(),
+    lensStyle: input.lensStyle.trim(),
+    rimType: input.rimType.trim(),
+    polarized: Boolean(input.polarized),
+    brand: input.brand.trim(),
+    hsnCode: existing?.hsnCode ?? "9004",
+    gstRate: existing?.gstRate ?? 18,
+    price: lowestPrice,
+    mrp: Math.max(lowestPrice, lowestMrp),
+    isFeatured: Boolean(input.isFeatured),
+    ratingSummary: existing?.ratingSummary ?? { reviewCount: 0, avgRating: 0 },
+    createdAt: existing?.createdAt ?? new Date().toISOString(),
+    variants,
+  };
+}
 
 export async function GET() {
   const denied = await requireAdmin();
@@ -17,89 +125,61 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const nameEn = String(body.nameEn ?? "").trim();
-    const sku = String(body.sku ?? "").trim().toUpperCase();
-    const price = Number(body.price);
-    const mrp = Number(body.mrp || price);
+    const mode: "draft" | "publish" =
+      body.mode === "publish" || body.status === "active" ? "publish" : "draft";
 
-    if (!nameEn || !sku || !Number.isFinite(price) || price <= 0) {
+    const input: EditorProductInput = {
+      status: mode === "publish" ? "active" : "draft",
+      nameEn: String(body.nameEn ?? ""),
+      nameHi: String(body.nameHi ?? ""),
+      brand: String(body.brand ?? ""),
+      frameType: (body.frameType ?? "") as EditorProductInput["frameType"],
+      gender: (body.gender ?? "") as EditorProductInput["gender"],
+      descriptionEn: String(body.descriptionEn ?? ""),
+      descriptionHi: String(body.descriptionHi ?? ""),
+      polarized: Boolean(body.polarized),
+      isFeatured: Boolean(body.isFeatured),
+      material: String(body.material ?? ""),
+      lensStyle: String(body.lensStyle ?? ""),
+      rimType: String(body.rimType ?? ""),
+      variants: Array.isArray(body.variants)
+        ? body.variants.map((v: Record<string, unknown>) => ({
+            productVariantId: String(v.productVariantId ?? `var-${randomUUID().slice(0, 8)}`),
+            sku: String(v.sku ?? ""),
+            frameColorEn: String(v.frameColorEn ?? ""),
+            frameColorHi: String(v.frameColorHi ?? ""),
+            lensColorEn: String(v.lensColorEn ?? ""),
+            lensColorHi: String(v.lensColorHi ?? ""),
+            size: (v.size ?? "") as EditorProductInput["variants"][number]["size"],
+            price: v.price !== undefined && v.price !== null ? String(v.price) : "",
+            mrp: v.mrp !== undefined && v.mrp !== null ? String(v.mrp) : "",
+            availableStock:
+              v.availableStock !== undefined && v.availableStock !== null
+                ? String(v.availableStock)
+                : "",
+            isAvailable: v.isAvailable !== false,
+            modelNum: String(v.modelNum ?? ""),
+            images: Array.isArray(v.images) ? v.images : [],
+          }))
+        : [],
+    };
+
+    const existingProducts = await catalogRepo.listAllProducts();
+    const errors = validateProductInput(input, mode, existingProducts);
+    if (hasValidationErrors(errors)) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_FAILED", message: "Name, SKU, and valid price are required." } },
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Please fix the highlighted fields.",
+            fieldErrors: errors,
+          },
+        },
         { status: 400 }
       );
     }
 
-    const productId = body.productId ? String(body.productId) : `prod-${randomUUID().slice(0, 8)}`;
-    const slug =
-      String(body.slug ?? "").trim() ||
-      `${nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${sku.toLowerCase()}`;
-    const productVariantId = body.productVariantId
-      ? String(body.productVariantId)
-      : `var-${randomUUID().slice(0, 8)}`;
-    const imageUrl = body.imageUrl ? String(body.imageUrl).trim() : null;
-
-    const product: Product = {
-      productId,
-      slug,
-      status: body.status === "draft" || body.status === "archived" ? body.status : "active",
-      nameEn,
-      nameHi: body.nameHi ? String(body.nameHi).trim() : null,
-      descriptionEn: String(body.descriptionEn ?? "").trim(),
-      descriptionHi: body.descriptionHi ? String(body.descriptionHi).trim() : null,
-      categorySlugs: Array.isArray(body.categorySlugs) && body.categorySlugs.length > 0
-        ? body.categorySlugs
-        : ["wayfarers"],
-      gender: body.gender === "men" || body.gender === "women" ? body.gender : "unisex",
-      frameType: ["aviator", "wayfarer", "round", "cat_eye", "square", "sport"].includes(body.frameType)
-        ? body.frameType
-        : "wayfarer",
-      size: ["small", "medium", "large", "free"].includes(body.size) ? body.size : "medium",
-      material: String(body.material ?? ""),
-      lensStyle: String(body.lensStyle ?? "UV400"),
-      rimType: String(body.rimType ?? "Full Rim"),
-      polarized: Boolean(body.polarized),
-      brand: String(body.brand ?? "Aura Shades").trim() || "Aura Shades",
-      hsnCode: "9004",
-      gstRate: 18,
-      price,
-      mrp: Math.max(price, mrp),
-      isFeatured: Boolean(body.isFeatured),
-      ratingSummary: { reviewCount: 0, avgRating: 0 },
-      createdAt: new Date().toISOString(),
-      variants: [
-        {
-          productVariantId,
-          productId,
-          sku,
-          variantLabel: `${body.frameColorEn || "Black"} / ${body.lensColorEn || "Smoke"}`,
-          frameColorEn: String(body.frameColorEn || "Black"),
-          frameColorHi: body.frameColorHi ? String(body.frameColorHi) : null,
-          lensColorEn: String(body.lensColorEn || "Smoke"),
-          lensColorHi: body.lensColorHi ? String(body.lensColorHi) : null,
-          frameHex: String(body.frameHex || "#1f2937"),
-          lensHex: String(body.lensHex || "#374151"),
-          priceOverride: null,
-          mrpOverride: null,
-          imageUrl,
-          images: imageUrl
-            ? [
-                {
-                  imageId: randomUUID(),
-                  productVariantId,
-                  imageUrl,
-                  altText: null,
-                  sortOrder: 1,
-                  isPrimary: true,
-                  mediaType: "image",
-                },
-              ]
-            : [],
-          isAvailable: true,
-          availableStock: Math.max(0, Number(body.availableStock ?? 20)),
-        },
-      ],
-    };
-
+    const product = mapEditorToProduct(input, mode);
     const saved = await catalogRepo.upsertProduct(product);
     return NextResponse.json({ product: saved }, { status: 201 });
   } catch {

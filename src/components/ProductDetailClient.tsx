@@ -364,7 +364,7 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
             <div>
               <p className="text-xs font-medium text-slate-500">
                 {messages.enums.frame_type[product.frameType]} · {product.lensStyle} ·{" "}
-                {messages.enums.size[product.size]}{" "}
+                {messages.enums.size[variant.size ?? product.size]}{" "}
                 {messages.enums.gender[product.gender]}
               </p>
               <h1 className="mt-2 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">

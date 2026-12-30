@@ -1,11 +1,33 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
+import {
+  buildVariantLabel,
+  deriveColorHex,
+  hasValidationErrors,
+  normalizeVariantImagesForSave,
+  validateProductInput,
+  type EditorProductInput,
+} from "@/lib/admin/product-validation";
 import { catalogRepo } from "@/lib/repos/catalog";
-import type { ProductVariantImage } from "@/lib/types";
+import type { Product, ProductVariant } from "@/lib/types";
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  const { id } = await context.params;
+  const product = await catalogRepo.getProductById(id);
+  if (!product) {
+    return NextResponse.json(
+      { error: { code: "NOT_FOUND", message: "Product not found." } },
+      { status: 404 }
+    );
+  }
+  return NextResponse.json({ product });
+}
 
 export async function PATCH(
   req: NextRequest,
@@ -15,7 +37,15 @@ export async function PATCH(
   if (denied) return denied;
 
   const { id } = await context.params;
-  let body: unknown;
+  const existing = await catalogRepo.getProductById(id);
+  if (!existing) {
+    return NextResponse.json(
+      { error: { code: "NOT_FOUND", message: "Product not found." } },
+      { status: 404 }
+    );
+  }
+
+  let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
@@ -25,120 +55,135 @@ export async function PATCH(
     );
   }
 
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    return NextResponse.json(
-      { error: { code: "VALIDATION_FAILED", message: "Invalid request body." } },
-      { status: 400 }
-    );
-  }
+  const mode: "draft" | "publish" =
+    body.mode === "publish" ||
+    body.status === "active" ||
+    (!body.mode && !body.status && existing.status === "active")
+      ? "publish"
+      : "draft";
 
-  const payload = body as {
-    productVariantId?: unknown;
-    images?: unknown;
+  const nextStatus: Product["status"] =
+    body.status === "archived"
+      ? "archived"
+      : mode === "publish"
+      ? "active"
+      : "draft";
+
+  const input: EditorProductInput = {
+    productId: existing.productId,
+    status: nextStatus,
+    nameEn: String(body.nameEn ?? existing.nameEn),
+    nameHi: String(body.nameHi ?? existing.nameHi ?? ""),
+    brand: String(body.brand ?? existing.brand),
+    frameType: (body.frameType ?? existing.frameType) as EditorProductInput["frameType"],
+    gender: (body.gender ?? existing.gender) as EditorProductInput["gender"],
+    descriptionEn: String(body.descriptionEn ?? existing.descriptionEn),
+    descriptionHi: String(body.descriptionHi ?? existing.descriptionHi ?? ""),
+    polarized:
+      body.polarized !== undefined ? Boolean(body.polarized) : existing.polarized,
+    isFeatured:
+      body.isFeatured !== undefined ? Boolean(body.isFeatured) : existing.isFeatured,
+    material: String(body.material ?? existing.material),
+    lensStyle: String(body.lensStyle ?? existing.lensStyle),
+    rimType: String(body.rimType ?? existing.rimType),
+    variants: Array.isArray(body.variants)
+      ? body.variants.map((raw) => {
+          const v = raw as Record<string, unknown>;
+          return {
+            productVariantId: String(
+              v.productVariantId ?? `var-${randomUUID().slice(0, 8)}`
+            ),
+            sku: String(v.sku ?? ""),
+            frameColorEn: String(v.frameColorEn ?? ""),
+            frameColorHi: String(v.frameColorHi ?? ""),
+            lensColorEn: String(v.lensColorEn ?? ""),
+            lensColorHi: String(v.lensColorHi ?? ""),
+            size: (v.size ?? "") as EditorProductInput["variants"][number]["size"],
+            price: v.price !== undefined && v.price !== null ? String(v.price) : "",
+            mrp: v.mrp !== undefined && v.mrp !== null ? String(v.mrp) : "",
+            availableStock:
+              v.availableStock !== undefined && v.availableStock !== null
+                ? String(v.availableStock)
+                : "",
+            isAvailable: v.isAvailable !== false,
+            modelNum: String(v.modelNum ?? ""),
+            images: Array.isArray(v.images)
+              ? (v.images as EditorProductInput["variants"][number]["images"])
+              : [],
+          };
+        })
+      : [],
   };
-  if (
-    typeof payload.productVariantId !== "string" ||
-    !payload.productVariantId.trim() ||
-    !Array.isArray(payload.images) ||
-    payload.images.length > 32767
-  ) {
+
+  const allProducts = await catalogRepo.listAllProducts();
+  const errors = validateProductInput(
+    input,
+    nextStatus === "archived" ? "draft" : mode,
+    allProducts,
+    existing.productId
+  );
+
+  if (hasValidationErrors(errors)) {
     return NextResponse.json(
       {
         error: {
           code: "VALIDATION_FAILED",
-          message: "A product variant and up to 32,767 ordered images are required.",
+          message: "Please fix the highlighted fields.",
+          fieldErrors: errors,
         },
       },
       { status: 400 }
     );
   }
 
-  const product = await catalogRepo.getProductById(id);
-  if (!product) {
-    return NextResponse.json(
-      { error: { code: "NOT_FOUND", message: "Product not found." } },
-      { status: 404 }
-    );
-  }
+  const variants: ProductVariant[] = input.variants.map((v) => {
+    const vid = v.productVariantId.trim() || `var-${randomUUID().slice(0, 8)}`;
+    const priceVal = v.price.trim() ? Number(v.price) : 0;
+    const mrpVal = v.mrp.trim() ? Number(v.mrp) : priceVal;
+    const stockVal = v.availableStock.trim() ? Number(v.availableStock) : 0;
+    const images = normalizeVariantImagesForSave(vid, v.images);
+    const frameColor = v.frameColorEn.trim();
+    const lensColor = v.lensColorEn.trim();
 
-  const targetVariant = product.variants.find(
-    (variant) => variant.productVariantId === payload.productVariantId
-  );
-  if (!targetVariant) {
-    return NextResponse.json(
-      { error: { code: "NOT_FOUND", message: "Product variant not found." } },
-      { status: 404 }
-    );
-  }
+    return {
+      productVariantId: vid,
+      productId: existing.productId,
+      sku: v.sku.trim().toUpperCase(),
+      size: (v.size || existing.size || "medium") as Product["size"],
+      modelNum: v.modelNum.trim() || null,
+      variantLabel: buildVariantLabel(frameColor, lensColor),
+      frameColorEn: frameColor,
+      frameColorHi: v.frameColorHi.trim() || null,
+      lensColorEn: lensColor,
+      lensColorHi: v.lensColorHi.trim() || null,
+      frameHex: deriveColorHex(frameColor, "#1f2937"),
+      lensHex: deriveColorHex(lensColor, "#374151"),
+      priceOverride: priceVal > 0 ? priceVal : null,
+      mrpOverride: mrpVal > 0 ? mrpVal : null,
+      imageUrl: images[0]?.imageUrl ?? null,
+      images,
+      isAvailable: Boolean(v.isAvailable),
+      availableStock: Number.isInteger(stockVal) && stockVal >= 0 ? stockVal : 0,
+    };
+  });
 
-  const images: ProductVariantImage[] = [];
-  const existingImageIds = new Set(
-    (targetVariant.images ?? []).map((image) => image.imageId)
-  );
-  const usedImageIds = new Set<string>();
-  for (const [index, rawImage] of payload.images.entries()) {
-    if (
-      typeof rawImage !== "object" ||
-      rawImage === null ||
-      Array.isArray(rawImage) ||
-      typeof rawImage.imageUrl !== "string" ||
-      !rawImage.imageUrl.trim()
-    ) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "VALIDATION_FAILED",
-            message: `Image ${index + 1} must include a non-empty image URL.`,
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    const altText =
-      typeof rawImage.altText === "string" ? rawImage.altText.trim() : "";
-    if (altText.length > 255) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "VALIDATION_FAILED",
-            message: `Image ${index + 1} alt text must be 255 characters or fewer.`,
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    const requestedImageId = rawImage.imageId;
-    const canKeepImageId =
-      typeof requestedImageId === "string" &&
-      UUID_PATTERN.test(requestedImageId) &&
-      existingImageIds.has(requestedImageId) &&
-      !usedImageIds.has(requestedImageId);
-    const imageId = canKeepImageId ? requestedImageId : randomUUID();
-    usedImageIds.add(imageId);
-    images.push({
-      imageId,
-      productVariantId: targetVariant.productVariantId,
-      imageUrl: rawImage.imageUrl.trim(),
-      altText: altText || null,
-      sortOrder: index + 1,
-      isPrimary: index === 0,
-      mediaType: "image",
-    });
-  }
-
-  const updatedProduct = {
-    ...product,
-    variants: product.variants.map((variant) =>
-      variant.productVariantId === targetVariant.productVariantId
-        ? {
-            ...variant,
-            images,
-            imageUrl: images[0]?.imageUrl ?? null,
-          }
-        : variant
-    ),
+  const updatedProduct: Product = {
+    ...existing,
+    status: nextStatus,
+    nameEn: input.nameEn.trim(),
+    nameHi: input.nameHi.trim() || null,
+    descriptionEn: input.descriptionEn.trim(),
+    descriptionHi: input.descriptionHi.trim() || null,
+    brand: input.brand.trim(),
+    frameType: (input.frameType || existing.frameType) as Product["frameType"],
+    gender: (input.gender || existing.gender) as Product["gender"],
+    size: variants[0]?.size ?? existing.size,
+    material: input.material.trim(),
+    lensStyle: input.lensStyle.trim(),
+    rimType: input.rimType.trim(),
+    polarized: input.polarized,
+    isFeatured: input.isFeatured,
+    variants,
   };
 
   try {
@@ -146,7 +191,7 @@ export async function PATCH(
     return NextResponse.json({ product: saved });
   } catch {
     return NextResponse.json(
-      { error: { code: "INTERNAL", message: "Could not save product images." } },
+      { error: { code: "INTERNAL", message: "Could not save changes." } },
       { status: 500 }
     );
   }
@@ -159,12 +204,13 @@ export async function DELETE(
   const denied = await requireAdmin();
   if (denied) return denied;
   const { id } = await context.params;
-  const ok = await catalogRepo.deleteProduct(id);
-  if (!ok) {
+  // Archive instead of hard-deleting to preserve order history
+  const archived = await catalogRepo.setProductStatus(id, "archived");
+  if (!archived) {
     return NextResponse.json(
       { error: { code: "NOT_FOUND", message: "Product not found." } },
       { status: 404 }
     );
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ product: archived });
 }

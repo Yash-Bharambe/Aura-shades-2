@@ -8,9 +8,12 @@ import {
   discountPercent,
   formatINR,
   formatTemplate,
-  pickLocalized,
   type Messages,
 } from "@/lib/i18n";
+import {
+  getProductDisplayName,
+  getVariantImages,
+} from "@/lib/product-presentation";
 import type { Locale, Product } from "@/lib/types";
 
 interface ProductCardProps {
@@ -40,9 +43,14 @@ export function ProductCard({ product, locale, messages }: ProductCardProps) {
 
   const price = defaultVariant?.priceOverride ?? product.price;
   const mrp = defaultVariant?.mrpOverride ?? product.mrp;
+  const productImage = defaultVariant
+    ? getVariantImages(defaultVariant)[0]
+    : undefined;
   const off = discountPercent(mrp, price);
   const name = cleanDisplayTitle(
-    pickLocalized(locale, product.nameEn, product.nameHi)
+    defaultVariant
+      ? getProductDisplayName(product, defaultVariant, locale)
+      : product.nameEn
   );
   const inStock = Boolean(
     defaultVariant && defaultVariant.isAvailable && defaultVariant.availableStock > 0
@@ -58,7 +66,9 @@ export function ProductCard({ product, locale, messages }: ProductCardProps) {
         productId: product.productId,
         slug: product.slug,
         sku: defaultVariant.sku,
-        nameEn: cleanDisplayTitle(product.nameEn),
+        nameEn: cleanDisplayTitle(
+          getProductDisplayName(product, defaultVariant, "en")
+        ),
         nameHi: product.nameHi,
         variantLabel: defaultVariant.variantLabel,
         frameColorEn: defaultVariant.frameColorEn,
@@ -94,10 +104,10 @@ export function ProductCard({ product, locale, messages }: ProductCardProps) {
           </span>
         )}
 
-        {defaultVariant?.imageUrl ? (
+        {productImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={defaultVariant.imageUrl}
+            src={productImage.imageUrl}
             alt={name}
             className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
           />

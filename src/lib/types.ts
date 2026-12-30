@@ -39,9 +39,20 @@ export interface ProductVariant {
   priceOverride: number | null;
   mrpOverride: number | null;
   imageUrl?: string | null;
+  images?: ProductVariantImage[];
   modelNum?: string | null;
   isAvailable: boolean;
   availableStock: number;
+}
+
+export interface ProductVariantImage {
+  imageId: string;
+  productVariantId: string;
+  imageUrl: string;
+  altText: string | null;
+  sortOrder: number;
+  isPrimary: boolean;
+  mediaType: "image";
 }
 
 export interface RatingSummary {

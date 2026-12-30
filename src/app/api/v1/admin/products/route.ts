@@ -33,6 +33,10 @@ export async function POST(req: NextRequest) {
     const slug =
       String(body.slug ?? "").trim() ||
       `${nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${sku.toLowerCase()}`;
+    const productVariantId = body.productVariantId
+      ? String(body.productVariantId)
+      : `var-${randomUUID().slice(0, 8)}`;
+    const imageUrl = body.imageUrl ? String(body.imageUrl).trim() : null;
 
     const product: Product = {
       productId,
@@ -64,7 +68,7 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
       variants: [
         {
-          productVariantId: body.productVariantId ? String(body.productVariantId) : `var-${randomUUID().slice(0, 8)}`,
+          productVariantId,
           productId,
           sku,
           variantLabel: `${body.frameColorEn || "Black"} / ${body.lensColorEn || "Smoke"}`,
@@ -76,7 +80,20 @@ export async function POST(req: NextRequest) {
           lensHex: String(body.lensHex || "#374151"),
           priceOverride: null,
           mrpOverride: null,
-          imageUrl: body.imageUrl ? String(body.imageUrl) : null,
+          imageUrl,
+          images: imageUrl
+            ? [
+                {
+                  imageId: randomUUID(),
+                  productVariantId,
+                  imageUrl,
+                  altText: null,
+                  sortOrder: 1,
+                  isPrimary: true,
+                  mediaType: "image",
+                },
+              ]
+            : [],
           isAvailable: true,
           availableStock: Math.max(0, Number(body.availableStock ?? 20)),
         },

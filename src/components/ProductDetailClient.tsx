@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Check,
   Heart,
   MapPin,
+  ZoomIn,
   ShieldCheck,
   ShoppingBag,
   Star,
   Truck,
+  X,
 } from "lucide-react";
 import { SunglassesArtwork } from "@/components/SunglassesArtwork";
 import { useAuth } from "@/lib/auth-context";
 import { useCart } from "@/lib/cart-context";
+import {
+  getProductDisplayName,
+  getVariantImages,
+} from "@/lib/product-presentation";
 import {
   discountPercent,
   formatINR,
@@ -34,6 +40,9 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
   const { addItem } = useCart();
   const { customer } = useAuth();
   const [wishlisted, setWishlisted] = useState<string[]>([]);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   const initialVariant =
     product.variants.find((v) => v.isAvailable && v.availableStock > 0) ??
@@ -64,25 +73,81 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
   const variant =
     product.variants.find((v) => v.productVariantId === selectedId) ??
     initialVariant;
+  const galleryImages = getVariantImages(variant);
+  const activeGalleryImage =
+    galleryImages[galleryIndex] ?? galleryImages[0] ?? null;
+  const activeGalleryIndex = activeGalleryImage
+    ? galleryImages.indexOf(activeGalleryImage)
+    : 0;
+  const name = getProductDisplayName(product, variant, locale);
 
   const price = variant.priceOverride ?? product.price;
   const mrp = variant.mrpOverride ?? product.mrp;
   const off = discountPercent(mrp, price);
   const available = variant.isAvailable && variant.availableStock > 0;
 
-  const name = pickLocalized(locale, product.nameEn, product.nameHi);
   const description = pickLocalized(
     locale,
     product.descriptionEn,
     product.descriptionHi
   );
 
+  useEffect(() => {
+    setGalleryIndex(0);
+  }, [variant.productVariantId]);
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setZoomOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [zoomOpen]);
+
+  const galleryPositionLabel =
+    galleryImages.length > 1
+      ? formatTemplate(messages.product.galleryImage, {
+          current: activeGalleryIndex + 1,
+          total: galleryImages.length,
+        })
+      : "";
+  const lensBadge = product.polarized
+    ? messages.product.polarizedBadge
+    : /uv\s*400/i.test(product.lensStyle)
+      ? messages.product.uv400Badge
+      : formatTemplate(messages.product.lensBadge, {
+          style: product.lensStyle,
+        });
+
+  const renderGalleryImage = (
+    className: string,
+    imageFit = "object-cover"
+  ) =>
+    activeGalleryImage ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={activeGalleryImage.imageUrl}
+        alt={activeGalleryImage.altText?.trim() || name}
+        className={`${className} ${imageFit}`}
+      />
+    ) : (
+      <div className={`${className} flex items-center justify-center p-5 sm:p-8`}>
+        <SunglassesArtwork
+          frameType={product.frameType}
+          frameHex={variant.frameHex}
+          lensHex={variant.lensHex}
+          className="h-full w-full"
+        />
+      </div>
+    );
+
   const buildCartPayload = () => ({
     productVariantId: variant.productVariantId,
     productId: product.productId,
     slug: product.slug,
     sku: variant.sku,
-    nameEn: product.nameEn,
+    nameEn: getProductDisplayName(product, variant, "en"),
     nameHi: product.nameHi,
     variantLabel: variant.variantLabel,
     frameColorEn: variant.frameColorEn,
@@ -181,35 +246,81 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
     <>
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-10">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-2xl border border-[#e5d9cc] bg-[#f2ede5]">
-            {variant.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={variant.imageUrl}
-                alt={name}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center p-5 sm:p-8">
-                <SunglassesArtwork
-                  frameType={product.frameType}
-                  frameHex={variant.frameHex}
-                  lensHex={variant.lensHex}
-                  className="h-full w-full"
-                />
-              </div>
-            )}
-            {product.polarized && (
-              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">
-                {messages.product.polarizedBadge}
+          <div
+            className="relative aspect-square overflow-hidden rounded-2xl border border-[#e5d9cc] bg-[#f2ede5]"
+            onTouchStart={(event) => {
+              touchStartX.current = event.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(event) => {
+              const startX = touchStartX.current;
+              touchStartX.current = null;
+              if (startX === null || galleryImages.length < 2) return;
+              const deltaX = startX - (event.changedTouches[0]?.clientX ?? startX);
+              if (Math.abs(deltaX) > 40) {
+                setGalleryIndex(
+                  (current) =>
+                    (current + (deltaX > 0 ? 1 : -1) + galleryImages.length) %
+                    galleryImages.length
+                );
+              }
+            }}
+          >
+            {renderGalleryImage("h-full w-full object-cover")}
+            {galleryImages.length > 1 && (
+              <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-slate-700 shadow-sm">
+                {galleryPositionLabel}
               </span>
             )}
+            <span className="absolute left-3 bottom-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">
+              {lensBadge}
+            </span>
+            {galleryImages.length > 1 && (
+              <div
+                role="group"
+                className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-slate-900/55 px-2.5 py-2"
+                aria-label={messages.product.galleryViews}
+              >
+                {galleryImages.map((image, index) => (
+                  <button
+                    key={image.imageId}
+                    type="button"
+                    onClick={() => setGalleryIndex(index)}
+                    aria-label={formatTemplate(
+                      messages.product.selectGalleryImage,
+                      {
+                        position: index + 1,
+                        alt: image.altText?.trim() || name,
+                      }
+                    )}
+                    aria-pressed={activeGalleryIndex === index}
+                    className={`h-2 rounded-full transition-all ${
+                      activeGalleryIndex === index
+                        ? "w-5 bg-white"
+                        : "w-2 bg-white/60 hover:bg-white"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setZoomOpen(true)}
+              aria-label={messages.product.zoomImage}
+              className="absolute right-3 bottom-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-sm transition hover:bg-white"
+            >
+              <ZoomIn className="h-4 w-4" />
+            </button>
           </div>
+
+          <p className="sr-only" aria-live="polite">
+            {galleryImages.length > 1 ? galleryPositionLabel : ""}
+          </p>
 
           {product.variants.length > 1 && (
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
               {product.variants.map((item) => {
                 const isSelected = item.productVariantId === variant.productVariantId;
+                const itemImage = getVariantImages(item)[0];
                 return (
                   <button
                     key={item.productVariantId}
@@ -226,11 +337,11 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
                         : "border-transparent hover:border-slate-300"
                     } ${!item.isAvailable || item.availableStock <= 0 ? "opacity-50" : ""}`}
                   >
-                    {item.imageUrl ? (
+                    {itemImage ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={item.imageUrl}
-                        alt=""
+                        src={itemImage.imageUrl}
+                        alt={itemImage.altText ?? ""}
                         className="h-full w-full rounded-lg object-cover"
                       />
                     ) : (
@@ -259,6 +370,16 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
               <h1 className="mt-2 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
                 {name}
               </h1>
+              <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-slate-500">
+                {variant.modelNum && (
+                  <span>
+                    {messages.product.model}: {variant.modelNum}
+                  </span>
+                )}
+                <span>
+                  {messages.product.sku}: {variant.sku}
+                </span>
+              </p>
             </div>
             <button
               type="button"
@@ -420,6 +541,37 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
           </details>
         </div>
       </div>
+
+      {zoomOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setZoomOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={messages.product.zoomImage}
+            className="relative flex w-full max-w-3xl items-center justify-center rounded-2xl bg-[#f2ede5] p-3 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setZoomOpen(false)}
+              aria-label={messages.product.closeZoom}
+              className="absolute right-5 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-sm hover:bg-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div
+              className="relative aspect-square shrink-0"
+              style={{ width: "min(82vh, 100%)" }}
+            >
+              {renderGalleryImage("h-full w-full rounded-xl", "object-contain")}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div
         role="region"

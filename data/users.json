@@ -43,10 +43,22 @@
       "expiresAt": "2027-01-28T09:54:11.811Z"
     },
     {
-      "tokenHash": "7502e734bb91cd64165b3817d9fafcebd2e3833a6530f74110ddaaff9afc5b11",
+      "tokenHash": "5c965d42466d499feccfe186397ccfc77c264b4bdf1ddc484529823b6ee99fb8",
       "customerId": "9e78b7fb-331a-45d4-9991-c02a92607b9f",
-      "createdAt": "2026-12-29T09:54:34.398Z",
-      "expiresAt": "2027-01-28T09:54:34.398Z"
+      "createdAt": "2026-12-30T06:22:21.643Z",
+      "expiresAt": "2027-01-29T06:22:21.643Z"
+    },
+    {
+      "tokenHash": "7c3758cd8574bb0cdd8342d5d15969be2274485e2f0cf3be61774896eacadea0",
+      "customerId": "9e78b7fb-331a-45d4-9991-c02a92607b9f",
+      "createdAt": "2026-12-30T06:22:29.788Z",
+      "expiresAt": "2027-01-29T06:22:29.788Z"
+    },
+    {
+      "tokenHash": "c23c74c432e1efa5aedde367f244c2f340663e5ecb0d3e9c89b3f2871c899367",
+      "customerId": "9e78b7fb-331a-45d4-9991-c02a92607b9f",
+      "createdAt": "2026-12-30T06:22:43.360Z",
+      "expiresAt": "2027-01-29T06:22:43.360Z"
     }
   ],
   "otps": [
@@ -73,6 +85,11 @@
       "customerId": "9e78b7fb-331a-45d4-9991-c02a92607b9f",
       "productVariantId": "var-2a",
       "createdAt": "2026-12-29T10:04:12.987Z"
+    },
+    {
+      "customerId": "9e78b7fb-331a-45d4-9991-c02a92607b9f",
+      "productVariantId": "var-sg-2960050",
+      "createdAt": "2026-12-30T05:53:06.113Z"
     }
   ],
   "reviews": [
@@ -110,6 +127,19 @@
         "quantity": 60
       }
     ],
-    "9e78b7fb-331a-45d4-9991-c02a92607b9f": []
+    "9e78b7fb-331a-45d4-9991-c02a92607b9f": [
+      {
+        "productVariantId": "var-sg-2960049",
+        "quantity": 1
+      },
+      {
+        "productVariantId": "var-sg-2960002",
+        "quantity": 1
+      },
+      {
+        "productVariantId": "var-1a",
+        "quantity": 4
+      }
+    ]
   }
 }

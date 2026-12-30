@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Locale } from "@/lib/types";
+import { getPublishedReviews, summarizePublishedReviews } from "@/lib/reviews";
 
 export interface CustomerRecord {
   customerId: string;
@@ -53,6 +54,16 @@ export interface WishlistRecord {
   createdAt: string;
 }
 
+export type ReviewStatus = "published" | "rejected" | "deleted";
+
+export interface ReviewModerationEvent {
+  eventId: string;
+  action: "rejected" | "restored" | "deleted";
+  actor: string;
+  timestamp: string;
+  reason?: string;
+}
+
 export interface ReviewRecord {
   reviewId: string;
   productId: string;
@@ -64,6 +75,11 @@ export interface ReviewRecord {
   comment: string;
   locale: Locale;
   isVerifiedPurchase: boolean;
+  verifiedOrderId?: string | null;
+  photoUrls?: string[];
+  reviewStatus: ReviewStatus;
+  rejectionReason?: string | null;
+  moderationHistory: ReviewModerationEvent[];
   createdAt: string;
 }
 
@@ -91,53 +107,84 @@ const EMPTY_STORE: UsersFileSchema = {
   otps: [],
   addresses: [],
   wishlists: [],
-  reviews: [
-    {
-      reviewId: "rev-seed-1",
-      productId: "prod-1",
-      productSlug: "classic-gold-aviator",
-      customerId: "seed-user-1",
-      customerName: "Rahul Verma",
-      rating: 5,
-      title: "Great for bike riding!",
-      comment: "Lightweight frame and cuts harsh sunlight easily. Worth the price.",
-      locale: "en",
-      isVerifiedPurchase: true,
-      createdAt: "2026-12-22T09:00:00Z",
-    },
-    {
-      reviewId: "rev-seed-2",
-      productId: "prod-2",
-      productSlug: "urban-matte-wayfarer",
-      customerId: "seed-user-2",
-      customerName: "Ananya Singh",
-      rating: 5,
-      title: "बहुत बढ़िया क्वालिटी",
-      comment: "पोलराइज़्ड लेंस सच में काम करते हैं और लुक बहुत क्लासी है।",
-      locale: "hi",
-      isVerifiedPurchase: true,
-      createdAt: "2026-12-24T11:30:00Z",
-    },
-  ],
+  reviews: [],
   carts: {},
 };
 
+const DEMO_REVIEW_IDS = new Set(["rev-seed-1", "rev-seed-2"]);
+const DEMO_REVIEW_REASON = "Non-genuine demo seed review";
+
+function normalizeReviewRecord(raw: ReviewRecord): ReviewRecord {
+  const history = Array.isArray(raw.moderationHistory)
+    ? [...raw.moderationHistory]
+    : [];
+  let reviewStatus = raw.reviewStatus ?? "published";
+  let rejectionReason = raw.rejectionReason ?? null;
+  let isVerifiedPurchase = raw.isVerifiedPurchase === true;
+  let verifiedOrderId = raw.verifiedOrderId ?? null;
+  const photoUrls = Array.isArray(raw.photoUrls)
+    ? raw.photoUrls.filter(
+        (url): url is string => typeof url === "string" && url.trim().length > 0
+      )
+    : [];
+
+  if (DEMO_REVIEW_IDS.has(raw.reviewId)) {
+    reviewStatus = "rejected";
+    rejectionReason = DEMO_REVIEW_REASON;
+    isVerifiedPurchase = false;
+    verifiedOrderId = null;
+    if (
+      !history.some(
+        (event) => event.action === "rejected" && event.actor === "system"
+      )
+    ) {
+      history.push({
+        eventId: randomUUID(),
+        action: "rejected",
+        actor: "system",
+        timestamp: new Date().toISOString(),
+        reason: DEMO_REVIEW_REASON,
+      });
+    }
+  } else if (isVerifiedPurchase && !verifiedOrderId) {
+    isVerifiedPurchase = false;
+  }
+
+  return {
+    ...raw,
+    reviewStatus,
+    rejectionReason,
+    isVerifiedPurchase,
+    verifiedOrderId,
+    photoUrls,
+    moderationHistory: history,
+  };
+}
+
 async function readStore(): Promise<UsersFileSchema> {
+  let raw: string;
   try {
-    const raw = await fs.readFile(USERS_FILE, "utf8");
-    const parsed = JSON.parse(raw) as Partial<UsersFileSchema>;
-    return {
-      customers: Array.isArray(parsed.customers) ? parsed.customers : [],
-      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-      otps: Array.isArray(parsed.otps) ? parsed.otps : [],
-      addresses: Array.isArray(parsed.addresses) ? parsed.addresses : [],
-      wishlists: Array.isArray(parsed.wishlists) ? parsed.wishlists : [],
-      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : EMPTY_STORE.reviews,
-      carts: parsed.carts && typeof parsed.carts === "object" ? parsed.carts : {},
-    };
+    raw = await fs.readFile(USERS_FILE, "utf8");
   } catch {
     return structuredClone(EMPTY_STORE);
   }
+  let parsed: Partial<UsersFileSchema>;
+  try {
+    parsed = JSON.parse(raw) as Partial<UsersFileSchema>;
+  } catch {
+    return structuredClone(EMPTY_STORE);
+  }
+
+  const rawReviews = Array.isArray(parsed.reviews) ? parsed.reviews : [];
+  return {
+    customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+    sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+    otps: Array.isArray(parsed.otps) ? parsed.otps : [],
+    addresses: Array.isArray(parsed.addresses) ? parsed.addresses : [],
+    wishlists: Array.isArray(parsed.wishlists) ? parsed.wishlists : [],
+    reviews: rawReviews.map(normalizeReviewRecord),
+    carts: parsed.carts && typeof parsed.carts === "object" ? parsed.carts : {},
+  };
 }
 
 async function writeStore(store: UsersFileSchema): Promise<void> {
@@ -412,13 +459,20 @@ export const usersRepo = {
   // ---- Reviews ----
   async listReviewsBySlug(slug: string): Promise<ReviewRecord[]> {
     const store = await readStore();
-    return store.reviews
+    return getPublishedReviews(store.reviews)
       .filter((r) => r.productSlug === slug)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
 
   async addReview(
-    input: Omit<ReviewRecord, "reviewId" | "createdAt">
+    input: Omit<
+      ReviewRecord,
+      | "reviewId"
+      | "createdAt"
+      | "reviewStatus"
+      | "rejectionReason"
+      | "moderationHistory"
+    >
   ): Promise<{ ok: true; review: ReviewRecord } | { ok: false; code: "REVIEW_EXISTS" }> {
     const store = await readStore();
     const exists = store.reviews.some(
@@ -431,6 +485,9 @@ export const usersRepo = {
       ...input,
       reviewId: randomUUID(),
       createdAt: new Date().toISOString(),
+      reviewStatus: "published",
+      rejectionReason: null,
+      moderationHistory: [],
     };
     store.reviews.unshift(review);
     await writeStore(store);
@@ -442,11 +499,87 @@ export const usersRepo = {
     return [...store.reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
 
-  async adminDeleteReview(reviewId: string): Promise<boolean> {
+  async getPublishedRatingSummaries(): Promise<
+    Record<string, { reviewCount: number; avgRating: number }>
+  > {
     const store = await readStore();
-    const before = store.reviews.length;
-    store.reviews = store.reviews.filter((r) => r.reviewId !== reviewId);
-    if (store.reviews.length === before) return false;
+    return summarizePublishedReviews(store.reviews);
+  },
+
+  async moderateReview(
+    reviewId: string,
+    action: "reject" | "restore",
+    actor: string,
+    rejectionReason?: string
+  ): Promise<
+    | { ok: true; review: ReviewRecord }
+    | {
+        ok: false;
+        code: "NOT_FOUND" | "INVALID_TRANSITION" | "REJECTION_REASON_REQUIRED";
+      }
+  > {
+    const store = await readStore();
+    const index = store.reviews.findIndex((review) => review.reviewId === reviewId);
+    if (index === -1) return { ok: false, code: "NOT_FOUND" };
+
+    const review = store.reviews[index];
+    const reason = rejectionReason?.trim() ?? "";
+    if (action === "reject" && !reason) {
+      return { ok: false, code: "REJECTION_REASON_REQUIRED" };
+    }
+    if (
+      (action === "reject" && review.reviewStatus !== "published") ||
+      (action === "restore" &&
+        (review.reviewStatus !== "rejected" ||
+          DEMO_REVIEW_IDS.has(review.reviewId)))
+    ) {
+      return { ok: false, code: "INVALID_TRANSITION" };
+    }
+
+    const timestamp = new Date().toISOString();
+    const event: ReviewModerationEvent = {
+      eventId: randomUUID(),
+      action: action === "reject" ? "rejected" : "restored",
+      actor,
+      timestamp,
+      ...(action === "reject"
+        ? { reason }
+        : review.rejectionReason
+        ? { reason: review.rejectionReason }
+        : {}),
+    };
+    const updated: ReviewRecord = {
+      ...review,
+      reviewStatus: action === "reject" ? "rejected" : "published",
+      rejectionReason: action === "reject" ? reason : null,
+      moderationHistory: [...review.moderationHistory, event],
+    };
+    store.reviews[index] = updated;
+    await writeStore(store);
+    return { ok: true, review: updated };
+  },
+
+  async adminDeleteReview(reviewId: string, actor: string): Promise<boolean> {
+    const store = await readStore();
+    const index = store.reviews.findIndex((review) => review.reviewId === reviewId);
+    if (index === -1 || store.reviews[index].reviewStatus === "deleted") {
+      return false;
+    }
+    const timestamp = new Date().toISOString();
+    const review = store.reviews[index];
+    store.reviews[index] = {
+      ...review,
+      reviewStatus: "deleted",
+      moderationHistory: [
+        ...review.moderationHistory,
+        {
+          eventId: randomUUID(),
+          action: "deleted",
+          actor,
+          timestamp,
+        },
+      ],
+    };
     await writeStore(store);
     return true;
   },

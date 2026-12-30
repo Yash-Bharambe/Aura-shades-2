@@ -29,6 +29,41 @@ export interface StoredOrderItem {
   lineTotal: string;
 }
 
+export interface OrderAuditEvent {
+  eventId: string;
+  timestamp: string;
+  action: string;
+  fromStatus?: string;
+  toStatus?: string;
+  note?: string;
+  actor: "admin" | "system";
+}
+
+export interface CodVerification {
+  result: "verified" | "failed";
+  channel: "phone" | "message";
+  verifiedAt: string;
+  verifiedBy: "admin" | "system";
+  note?: string;
+}
+
+export interface ReturnInspection {
+  result: "restock" | "do_not_restock";
+  status: "pending" | "completed";
+  inspectedAt: string;
+  inspectedBy: "admin";
+  note?: string;
+}
+
+export type ShipmentStatus =
+  | "booked"
+  | "in_transit"
+  | "out_for_delivery"
+  | "ndr"
+  | "rto_initiated"
+  | "rto_delivered"
+  | "delivered";
+
 export interface StoredOrder {
   orderId: string;
   orderNumber: string;
@@ -57,6 +92,20 @@ export interface StoredOrder {
   shippingAddressSnapshot: ShippingAddressSnapshot;
   locale: Locale;
   mockCodOtp?: string;
+  courierName?: string | null;
+  awbNumber?: string | null;
+  trackingUrl?: string | null;
+  shipmentStatus?: ShipmentStatus;
+  notifyCustomerOnShip?: boolean;
+  cancelReason?: string | null;
+  refundReviewRequired?: boolean;
+  refundStatus?: "pending" | "processing" | "completed" | "failed";
+  codVerification?: CodVerification;
+  returnInspection?: ReturnInspection;
+  restockStatus?: "pending" | "completed";
+  restockedAt?: string;
+  staffNotes?: string;
+  statusHistory?: OrderAuditEvent[];
   items: StoredOrderItem[];
   placedAt: string;
   expiresAt: string | null;
@@ -91,6 +140,23 @@ async function writeStore(store: OrdersFileSchema): Promise<void> {
   await fs.rename(tmpFile, ORDERS_FILE);
 }
 
+function nextUpdatedAt(current: string): string {
+  const previousMs = new Date(current).getTime();
+  const nextMs = Number.isFinite(previousMs) ? previousMs + 1 : 0;
+  return new Date(Math.max(Date.now(), nextMs)).toISOString();
+}
+
+let writeQueue: Promise<void> = Promise.resolve();
+
+function serializeWrite<T>(operation: () => Promise<T>): Promise<T> {
+  const result = writeQueue.then(operation, operation);
+  writeQueue = result.then(
+    () => undefined,
+    () => undefined
+  );
+  return result;
+}
+
 /**
  * Clean OrdersRepo interface.
  * Steps 2-4: local JSON file store (data/orders.json).
@@ -100,22 +166,24 @@ export const ordersRepo = {
   async create(
     input: Omit<StoredOrder, "orderId" | "orderNumber" | "placedAt" | "updatedAt">
   ): Promise<StoredOrder> {
-    const store = await readStore();
-    const nextSeq = store.lastSequence + 1;
-    const now = new Date().toISOString();
+    return serializeWrite(async () => {
+      const store = await readStore();
+      const nextSeq = store.lastSequence + 1;
+      const now = new Date().toISOString();
 
-    const order: StoredOrder = {
-      ...input,
-      orderId: randomUUID(),
-      orderNumber: `AS-${nextSeq}`,
-      placedAt: now,
-      updatedAt: now,
-    };
+      const order: StoredOrder = {
+        ...input,
+        orderId: randomUUID(),
+        orderNumber: `AS-${nextSeq}`,
+        placedAt: now,
+        updatedAt: now,
+      };
 
-    store.lastSequence = nextSeq;
-    store.orders.unshift(order);
-    await writeStore(store);
-    return order;
+      store.lastSequence = nextSeq;
+      store.orders.unshift(order);
+      await writeStore(store);
+      return order;
+    });
   },
 
   async findById(orderId: string): Promise<StoredOrder | null> {
@@ -127,18 +195,47 @@ export const ordersRepo = {
     orderId: string,
     patch: Partial<StoredOrder>
   ): Promise<StoredOrder | null> {
-    const store = await readStore();
-    const idx = store.orders.findIndex((o) => o.orderId === orderId);
-    if (idx === -1) return null;
+    return serializeWrite(async () => {
+      const store = await readStore();
+      const idx = store.orders.findIndex((o) => o.orderId === orderId);
+      if (idx === -1) return null;
 
-    const updated: StoredOrder = {
-      ...store.orders[idx],
-      ...patch,
-      updatedAt: new Date().toISOString(),
-    };
-    store.orders[idx] = updated;
-    await writeStore(store);
-    return updated;
+      const updated: StoredOrder = {
+        ...store.orders[idx],
+        ...patch,
+        updatedAt: nextUpdatedAt(store.orders[idx].updatedAt),
+      };
+      store.orders[idx] = updated;
+      await writeStore(store);
+      return updated;
+    });
+  },
+
+  async updateIfUnchanged(
+    orderId: string,
+    expectedUpdatedAt: string,
+    patch: Partial<StoredOrder>
+  ): Promise<
+    | { status: "updated"; order: StoredOrder }
+    | { status: "conflict" }
+    | { status: "not_found" }
+  > {
+    return serializeWrite(async () => {
+      const store = await readStore();
+      const idx = store.orders.findIndex((order) => order.orderId === orderId);
+      if (idx === -1) return { status: "not_found" };
+      if (store.orders[idx].updatedAt !== expectedUpdatedAt) {
+        return { status: "conflict" };
+      }
+      const updated: StoredOrder = {
+        ...store.orders[idx],
+        ...patch,
+        updatedAt: nextUpdatedAt(store.orders[idx].updatedAt),
+      };
+      store.orders[idx] = updated;
+      await writeStore(store);
+      return { status: "updated", order: updated };
+    });
   },
 
   async listByCustomer(customerId: string): Promise<StoredOrder[]> {

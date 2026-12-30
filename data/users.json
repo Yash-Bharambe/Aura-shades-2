@@ -103,8 +103,21 @@
       "title": "Great for bike riding!",
       "comment": "Lightweight frame and cuts harsh sunlight easily. Worth the price.",
       "locale": "en",
-      "isVerifiedPurchase": true,
-      "createdAt": "2026-12-22T09:00:00Z"
+      "isVerifiedPurchase": false,
+      "createdAt": "2026-12-22T09:00:00Z",
+      "reviewStatus": "rejected",
+      "rejectionReason": "Non-genuine demo seed review",
+      "verifiedOrderId": null,
+      "photoUrls": [],
+      "moderationHistory": [
+        {
+          "eventId": "b00b2ff2-e341-486e-a2db-3dc662059999",
+          "action": "rejected",
+          "actor": "system",
+          "timestamp": "2026-12-30T11:12:51.550Z",
+          "reason": "Non-genuine demo seed review"
+        }
+      ]
     },
     {
       "reviewId": "rev-seed-2",
@@ -116,8 +129,21 @@
       "title": "बहुत बढ़िया क्वालिटी",
       "comment": "पोलराइज़्ड लेंस सच में काम करते हैं और लुक बहुत क्लासी है।",
       "locale": "hi",
-      "isVerifiedPurchase": true,
-      "createdAt": "2026-12-24T11:30:00Z"
+      "isVerifiedPurchase": false,
+      "createdAt": "2026-12-24T11:30:00Z",
+      "reviewStatus": "rejected",
+      "rejectionReason": "Non-genuine demo seed review",
+      "verifiedOrderId": null,
+      "photoUrls": [],
+      "moderationHistory": [
+        {
+          "eventId": "dd50dab2-fb25-4fa6-aa50-359b57706889",
+          "action": "rejected",
+          "actor": "system",
+          "timestamp": "2026-12-30T11:12:51.556Z",
+          "reason": "Non-genuine demo seed review"
+        }
+      ]
     }
   ],
   "carts": {

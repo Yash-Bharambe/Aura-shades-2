@@ -8,6 +8,10 @@ const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@aurashades.in";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "Admin@1234";
 const SECRET = process.env.ADMIN_SESSION_SECRET ?? "aura-local-dev-admin-secret";
 
+export function getAdminActor(): string {
+  return ADMIN_EMAIL;
+}
+
 function signPayload(payload: string): string {
   return createHmac("sha256", SECRET).update(payload).digest("hex");
 }

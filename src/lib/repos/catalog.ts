@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { SEED_BANNERS, SEED_CATEGORIES, SEED_PRODUCTS } from "@/lib/data/seed";
+import { usersRepo } from "@/lib/repos/users";
 import type { Banner, CatalogQuery, Category, Product, ProductVariant } from "@/lib/types";
 
 export interface CatalogRepo {
@@ -23,12 +24,54 @@ export interface CatalogRepo {
   ): Promise<{ product: Product; variant: ProductVariant } | { error: string; status: number }>;
   deleteProduct(productId: string): Promise<boolean>;
   adjustVariantStock(productVariantId: string, delta: number): Promise<number | null>;
+  adjustVariantStockOnce(
+    adjustmentId: string,
+    productVariantId: string,
+    delta: number
+  ): Promise<number | null>;
+  listInventory(): Promise<Array<InventoryRecord & { productName: string; sku: string; variantLabel: string }>>;
+  updateInventory(input: { productVariantId: string; deltaOnHand: number; reorderLevel?: number; movementType: StockMovementType; notes?: string }): Promise<{ error: string; status: number } | { quantityOnHand: number; quantityReserved: number; reorderLevel: number }>;
+  listStockMovements(limit?: number): Promise<Array<StockMovement & { productName: string; sku: string; variantLabel: string }>>;
+}
+
+interface StockAdjustment {
+  adjustmentId: string;
+  productVariantId: string;
+  delta: number;
+  createdAt: string;
+}
+
+export interface InventoryRecord {
+  warehouseId: string;
+  productVariantId: string;
+  quantityOnHand: number;
+  quantityReserved: number;
+  reorderLevel: number;
+  updatedAt: string;
+}
+
+export type StockMovementType = "opening_stock" | "purchase_receipt" | "damage_writeoff" | "manual_adjust";
+
+export interface StockMovement {
+  movementId: string;
+  warehouseId: string;
+  productVariantId: string;
+  movementType: StockMovementType;
+  deltaOnHand: number;
+  deltaReserved: number;
+  referenceType: string | null;
+  referenceId: string | null;
+  notes: string | null;
+  createdAt: string;
 }
 
 interface CatalogFileSchema {
   banners: Banner[];
   categories: Category[];
   products: Product[];
+  stockAdjustments: StockAdjustment[];
+  inventory: InventoryRecord[];
+  stockMovements: StockMovement[];
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -114,6 +157,11 @@ async function readStore(): Promise<CatalogFileSchema> {
           ? parsed.categories
           : SEED_CATEGORIES,
         products: parsed.products.map(normalizeProduct),
+        stockAdjustments: Array.isArray(parsed.stockAdjustments)
+          ? parsed.stockAdjustments
+          : [],
+        inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+        stockMovements: Array.isArray(parsed.stockMovements) ? parsed.stockMovements : [],
       };
     }
   } catch {
@@ -123,6 +171,9 @@ async function readStore(): Promise<CatalogFileSchema> {
     banners: SEED_BANNERS,
     categories: SEED_CATEGORIES,
     products: SEED_PRODUCTS.map(normalizeProduct),
+    stockAdjustments: [],
+    inventory: [],
+    stockMovements: [],
   };
 }
 
@@ -154,6 +205,30 @@ function matchesSearch(product: Product, rawQuery: string): boolean {
   return haystacks.some((h) => h.toLowerCase().includes(q));
 }
 
+let stockAdjustmentQueue: Promise<void> = Promise.resolve();
+
+function serializeStockAdjustment<T>(operation: () => Promise<T>): Promise<T> {
+  const result = stockAdjustmentQueue.then(operation, operation);
+  stockAdjustmentQueue = result.then(
+    () => undefined,
+    () => undefined
+  );
+  return result;
+}
+
+async function withPublishedRatingSummaries(
+  products: Product[]
+): Promise<Product[]> {
+  const summaries = await usersRepo.getPublishedRatingSummaries();
+  return products.map((product) => ({
+    ...product,
+    ratingSummary: summaries[product.productId] ?? {
+      reviewCount: 0,
+      avgRating: 0,
+    },
+  }));
+}
+
 export const localCatalogRepo: CatalogRepo = {
   async getBanners() {
     const store = await readStore();
@@ -171,12 +246,16 @@ export const localCatalogRepo: CatalogRepo = {
 
   async getFeaturedProducts() {
     const store = await readStore();
-    return store.products.filter((p) => p.status === "active" && p.isFeatured);
+    return withPublishedRatingSummaries(
+      store.products.filter((p) => p.status === "active" && p.isFeatured)
+    );
   },
 
   async listProducts(query: CatalogQuery) {
     const store = await readStore();
-    let items = store.products.filter((p) => p.status === "active");
+    let items = await withPublishedRatingSummaries(
+      store.products.filter((p) => p.status === "active")
+    );
 
     if (query.q && query.q.trim().length >= 2) {
       items = items.filter((p) => matchesSearch(p, query.q!));
@@ -228,10 +307,11 @@ export const localCatalogRepo: CatalogRepo = {
 
   async getProductBySlug(slug: string) {
     const store = await readStore();
-    return (
+    const product =
       store.products.find((p) => p.status === "active" && p.slug === slug) ??
-      null
-    );
+      null;
+    if (!product) return null;
+    return (await withPublishedRatingSummaries([product]))[0];
   },
 
   async getProductById(productId: string) {
@@ -280,6 +360,7 @@ export const localCatalogRepo: CatalogRepo = {
             ...mergedVariants[varIdx],
             ...incomingVar,
             productVariantId: mergedVariants[varIdx].productVariantId,
+            images: [...(mergedVariants[varIdx].images ?? []), ...(incomingVar.images ?? [])].filter((image, index, all) => all.findIndex((candidate) => candidate.imageUrl === image.imageUrl) === index),
           };
         } else {
           mergedVariants.push(incomingVar);
@@ -416,18 +497,127 @@ export const localCatalogRepo: CatalogRepo = {
   },
 
   async adjustVariantStock(productVariantId: string, delta: number) {
-    const store = await readStore();
-    for (const product of store.products) {
-      const variant = product.variants.find(
-        (v) => v.productVariantId === productVariantId
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      for (const product of store.products) {
+        const variant = product.variants.find((v) => v.productVariantId === productVariantId);
+        if (!variant) continue;
+        let record = store.inventory.find((item) => item.productVariantId === productVariantId);
+        if (!record) {
+          record = { warehouseId: "local-default", productVariantId, quantityOnHand: variant.availableStock, quantityReserved: 0, reorderLevel: 5, updatedAt: new Date().toISOString() };
+          store.inventory.push(record);
+        }
+        const previousOnHand = record.quantityOnHand;
+        record.quantityOnHand = Math.max(record.quantityReserved, record.quantityOnHand + delta);
+        record.updatedAt = new Date().toISOString();
+        variant.availableStock = record.quantityOnHand - record.quantityReserved;
+        if (record.quantityOnHand !== previousOnHand) {
+          store.stockMovements.push({ movementId: `mov-${randomUUID().slice(0, 12)}`, warehouseId: record.warehouseId, productVariantId, movementType: delta >= 0 ? "purchase_receipt" : "manual_adjust", deltaOnHand: record.quantityOnHand - previousOnHand, deltaReserved: 0, referenceType: "admin", referenceId: null, notes: null, createdAt: record.updatedAt });
+        }
+        await writeStore(store);
+        return variant.availableStock;
+      }
+      return null;
+    });
+  },
+
+  async adjustVariantStockOnce(adjustmentId, productVariantId, delta) {
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      const priorAdjustment = store.stockAdjustments.find(
+        (adjustment) => adjustment.adjustmentId === adjustmentId
       );
-      if (!variant) continue;
-      const next = Math.max(0, variant.availableStock + delta);
-      variant.availableStock = next;
-      await writeStore(store);
-      return next;
+      if (priorAdjustment) {
+        for (const product of store.products) {
+          const variant = product.variants.find(
+            (item) => item.productVariantId === productVariantId
+          );
+          if (variant) return variant.availableStock;
+        }
+        return null;
+      }
+
+      for (const product of store.products) {
+        const variant = product.variants.find(
+          (item) => item.productVariantId === productVariantId
+        );
+        if (!variant) continue;
+        let record = store.inventory.find((item) => item.productVariantId === productVariantId);
+        if (!record) {
+          record = { warehouseId: "local-default", productVariantId, quantityOnHand: variant.availableStock, quantityReserved: 0, reorderLevel: 5, updatedAt: new Date().toISOString() };
+          store.inventory.push(record);
+        }
+        const previousOnHand = record.quantityOnHand;
+        record.quantityOnHand = Math.max(record.quantityReserved, record.quantityOnHand + delta);
+        record.updatedAt = new Date().toISOString();
+        variant.availableStock = record.quantityOnHand - record.quantityReserved;
+        store.stockAdjustments.push({
+          adjustmentId,
+          productVariantId,
+          delta,
+          createdAt: new Date().toISOString(),
+        });
+        store.stockMovements.push({ movementId: `mov-${randomUUID().slice(0, 12)}`, warehouseId: record.warehouseId, productVariantId, movementType: delta >= 0 ? "purchase_receipt" : "manual_adjust", deltaOnHand: record.quantityOnHand - previousOnHand, deltaReserved: 0, referenceType: "admin", referenceId: null, notes: null, createdAt: record.updatedAt });
+        await writeStore(store);
+        return variant.availableStock;
+      }
+      return null;
+    });
+  },
+
+  async listInventory() {
+    const store = await readStore();
+    const output: Array<InventoryRecord & { productName: string; sku: string; variantLabel: string }> = [];
+    for (const product of store.products) {
+      for (const variant of product.variants) {
+        let record = store.inventory.find((item) => item.productVariantId === variant.productVariantId);
+        if (!record) {
+          record = { warehouseId: "local-default", productVariantId: variant.productVariantId, quantityOnHand: variant.availableStock, quantityReserved: 0, reorderLevel: 5, updatedAt: new Date().toISOString() };
+          store.inventory.push(record);
+        }
+        record.quantityOnHand = Math.max(record.quantityOnHand, record.quantityReserved);
+        output.push({ ...record, productName: product.nameEn, sku: variant.sku, variantLabel: variant.variantLabel });
+      }
     }
-    return null;
+    await writeStore(store);
+    return output;
+  },
+
+  async updateInventory({ productVariantId, deltaOnHand, reorderLevel, movementType, notes }) {
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      const product = store.products.find((item) => item.variants.some((variant) => variant.productVariantId === productVariantId));
+      const variant = product?.variants.find((item) => item.productVariantId === productVariantId);
+      if (!product || !variant) return { error: "Variant not found.", status: 404 };
+      let record = store.inventory.find((item) => item.productVariantId === productVariantId);
+      if (!record) {
+        record = { warehouseId: "local-default", productVariantId, quantityOnHand: variant.availableStock, quantityReserved: 0, reorderLevel: 5, updatedAt: new Date().toISOString() };
+        store.inventory.push(record);
+      }
+      if (!Number.isInteger(deltaOnHand) || (deltaOnHand === 0 && reorderLevel === undefined)) return { error: "Enter a non-zero whole-number stock change or a reorder level.", status: 400 };
+      if (reorderLevel !== undefined && (!Number.isInteger(reorderLevel) || reorderLevel < 0)) return { error: "Reorder level must be a whole number, 0 or more.", status: 400 };
+      if (movementType === "damage_writeoff" && deltaOnHand > 0) return { error: "Damaged stock write-offs must reduce stock.", status: 400 };
+      if (movementType === "purchase_receipt" && deltaOnHand < 0) return { error: "Purchase receipts must add stock.", status: 400 };
+      const nextQuantity = record.quantityOnHand + deltaOnHand;
+      if (nextQuantity < record.quantityReserved) return { error: `Stock cannot go below ${record.quantityReserved} reserved units.`, status: 409 };
+      if (nextQuantity < 0) return { error: "Stock cannot be negative.", status: 400 };
+      record.quantityOnHand = nextQuantity;
+      if (reorderLevel !== undefined) record.reorderLevel = reorderLevel;
+      record.updatedAt = new Date().toISOString();
+      variant.availableStock = Math.max(0, record.quantityOnHand - record.quantityReserved);
+      if (deltaOnHand !== 0) store.stockMovements.push({ movementId: `mov-${randomUUID().slice(0, 12)}`, warehouseId: record.warehouseId, productVariantId, movementType, deltaOnHand, deltaReserved: 0, referenceType: "admin", referenceId: null, notes: notes?.trim() || null, createdAt: record.updatedAt });
+      await writeStore(store);
+      return { quantityOnHand: record.quantityOnHand, quantityReserved: record.quantityReserved, reorderLevel: record.reorderLevel };
+    });
+  },
+
+  async listStockMovements(limit = 100) {
+    const store = await readStore();
+    return store.stockMovements.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit).flatMap((movement) => {
+      const product = store.products.find((item) => item.variants.some((variant) => variant.productVariantId === movement.productVariantId));
+      const variant = product?.variants.find((item) => item.productVariantId === movement.productVariantId);
+      return product && variant ? [{ ...movement, productName: product.nameEn, sku: variant.sku, variantLabel: variant.variantLabel }] : [];
+    });
   },
 };
 

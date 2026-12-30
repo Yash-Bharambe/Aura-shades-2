@@ -3878,5 +3878,609 @@
         }
       ]
     }
-  ]
+  ],
+  "stockAdjustments": [],
+  "inventory": [
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960050",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-dcdddf19",
+      "quantityOnHand": 5,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960049",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960048",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960047",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960046",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960045",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960044",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960043",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960042",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960041",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960040",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960039",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960038",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960037",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960036",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960035",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960034",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960033",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960032",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960031",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960030",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960029",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960028",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960027",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960026",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960025",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960024",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960023",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960022",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960021",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960020",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960019",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960018",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960017",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960016",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960015",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960014",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960013",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960012",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960011",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960010",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960009",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960008",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960007",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960006",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960005",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960004",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960003",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960002",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960001",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952317",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952318",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952319",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952320",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952321",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952323",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2953752",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-c9fa2145",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-68995627",
+      "quantityOnHand": 19,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-63939c30",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-ray-ban",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-evian",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-1a",
+      "quantityOnHand": 28,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-1b",
+      "quantityOnHand": 4,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-1c",
+      "quantityOnHand": 0,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-2a",
+      "quantityOnHand": 42,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-2b",
+      "quantityOnHand": 16,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-3a",
+      "quantityOnHand": 19,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-3b",
+      "quantityOnHand": 12,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-4a",
+      "quantityOnHand": 14,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-4b",
+      "quantityOnHand": 9,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-5a",
+      "quantityOnHand": 22,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-6a",
+      "quantityOnHand": 11,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-6b",
+      "quantityOnHand": 7,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    }
+  ],
+  "stockMovements": []
 }

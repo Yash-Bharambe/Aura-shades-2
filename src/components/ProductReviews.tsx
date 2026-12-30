@@ -95,7 +95,18 @@ export function ProductReviews({ productSlug, locale, messages }: Props) {
             reviews.map((rev) => (
               <div
                 key={rev.reviewId}
-                className="rounded-2xl border border-slate-100 bg-slate-50 p-4"
+                lang={rev.locale}
+                className={`rounded-2xl border border-slate-100 bg-slate-50 p-4 ${
+                  rev.locale === "hi" ? "leading-7" : ""
+                }`}
+                style={
+                  rev.locale === "hi"
+                    ? {
+                        fontFamily:
+                          '"Noto Sans Devanagari", "Nirmala UI", sans-serif',
+                      }
+                    : undefined
+                }
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -138,15 +149,22 @@ export function ProductReviews({ productSlug, locale, messages }: Props) {
                   <span className="font-semibold text-slate-700">
                     {rev.customerName}
                   </span>
-                  {rev.isVerifiedPurchase && (
+                  {rev.isVerifiedPurchase &&
+                    typeof rev.verifiedOrderId === "string" &&
+                    rev.verifiedOrderId.length > 0 && (
                     <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {messages.reviews.verified}
                     </span>
-                  )}
+                    )}
                   <span>•</span>
                   <span>
-                    {new Date(rev.createdAt).toLocaleDateString("en-IN")}
+                    {new Intl.DateTimeFormat("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    }).format(new Date(rev.createdAt))}
                   </span>
                 </div>
               </div>

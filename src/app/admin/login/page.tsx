@@ -1,8 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Glasses } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -34,13 +34,20 @@ export default function AdminLoginPage() {
 
   return (
     <div className="mx-auto mt-16 max-w-sm rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-      <div className="flex items-center gap-2 font-bold text-slate-900">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
-          <Glasses className="h-5 w-5" />
-        </span>
+      <div className="flex flex-col items-start gap-2 font-bold text-slate-900">
+        <Image
+          src="/logo/aurashades-logo.svg"
+          alt="Aura Shades"
+          width={200}
+          height={48}
+          priority
+          className="h-10 w-auto"
+        />
         <div>
-          <h1 className="text-lg leading-tight">Aura Shades Admin</h1>
-          <p className="text-xs font-normal text-slate-500">Single-admin portal</p>
+          <h1 className="text-lg leading-tight">Admin Portal</h1>
+          <p className="text-xs font-normal text-slate-500">
+            Single-admin portal
+          </p>
         </div>
       </div>
 

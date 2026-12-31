@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Glasses } from "lucide-react";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@aurashades.in");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,29 +35,14 @@ export default function AdminLoginPage() {
 
   return (
     <div className="mx-auto mt-16 max-w-sm rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-      <div className="flex flex-col items-start gap-2 font-bold text-slate-900">
-        <Image
-          src="/logo/aurashades-logo.svg"
-          alt="Aura Shades"
-          width={200}
-          height={48}
-          priority
-          className="h-10 w-auto"
-        />
+      <div className="flex items-center gap-2 font-bold text-slate-900">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+          <Glasses className="h-5 w-5" />
+        </span>
         <div>
-          <h1 className="text-lg leading-tight">Admin Portal</h1>
-          <p className="text-xs font-normal text-slate-500">
-            Single-admin portal
-          </p>
+          <h1 className="text-lg leading-tight">Aura Shades Admin</h1>
+          <p className="text-xs font-normal text-slate-500">Single-admin portal</p>
         </div>
-      </div>
-
-      <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-        <strong>Local Dev Credentials:</strong>
-        <br />
-        Email: <code>admin@aurashades.in</code>
-        <br />
-        Password: <code>Admin@1234</code>
       </div>
 
       {error && (
@@ -77,17 +63,23 @@ export default function AdminLoginPage() {
           />
         </label>
 
-        <label className="block text-xs">
-          <span className="mb-1 block font-semibold text-slate-700">Password</span>
-          <input
-            type="password"
+        <div className="block text-xs">
+          <label
+            htmlFor="admin-password"
+            className="mb-1 block font-semibold text-slate-700"
+          >
+            Password
+          </label>
+          <PasswordInput
+            id="admin-password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Admin@1234"
+            showLabel="Show password"
+            hideLabel="Hide password"
             className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 text-sm"
           />
-        </label>
+        </div>
 
         <button
           type="submit"

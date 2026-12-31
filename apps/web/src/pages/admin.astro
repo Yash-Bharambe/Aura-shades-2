@@ -448,7 +448,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             ? `
           <form id="admin-login-form" class="panel" style="margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
             <div class="field" style="flex:1;min-width:180px;"><label for="ae">Admin Email</label><input id="ae" class="input" value="owner@aurashades.in" /></div>
-            <div class="field" style="flex:1;min-width:180px;"><label for="ap">Password</label><input id="ap" type="password" class="input" placeholder="Enter admin password" /></div>
+            <div class="field" style="flex:1;min-width:180px;">
+              <label for="ap">Password</label>
+              <div style="position:relative;">
+                <input id="ap" type="password" class="input" placeholder="Enter admin password" style="padding-right:44px;" />
+                <button id="ap-toggle" type="button" aria-label="Show password" aria-pressed="false" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);padding:4px;cursor:pointer;">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
             <button type="submit" class="btn btn-primary">Sign In to API</button>
           </form>
         `
@@ -475,6 +483,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
 
     function bindEvents(host: HTMLElement) {
+      document.getElementById('ap-toggle')?.addEventListener('click', () => {
+        const input = document.getElementById('ap') as HTMLInputElement | null;
+        const button = document.getElementById('ap-toggle');
+        if (!input || !button) return;
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+        button.setAttribute('aria-pressed', String(visible));
+        button.innerHTML = visible
+          ? '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 18 18"/><path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"/><path d="M9.88 5.09A10.43 10.43 0 0 1 12 4c7 0 11 8 11 8a13.16 13.16 0 0 1-3.22 4.26"/><path d="M6.61 6.61A13.52 13.52 0 0 0 1 12s4 8 11 8a10.34 10.34 0 0 0 5.39-1.61"/></svg>'
+          : '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      });
+
       document.getElementById('admin-logout')?.addEventListener('click', () => {
         clearStaffSession();
         render();

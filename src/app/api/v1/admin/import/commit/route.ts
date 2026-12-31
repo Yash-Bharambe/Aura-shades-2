@@ -15,19 +15,11 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const dataRows = Array.isArray(body.dataRows) ? (body.dataRows as string[][]) : [];
     const mapping = (body.mapping ?? {}) as ColumnMapping;
-    const imagesBySku = body.imagesBySku && typeof body.imagesBySku === "object" ? body.imagesBySku as Record<string, Array<{ url: string; blobPath?: string }>> : {};
 
     const normalized = normalizeImportRows(dataRows, mapping);
     const validProducts: Product[] = normalized
       .filter((r) => !r.skipped && r.errors.length === 0 && r.product !== null)
-      .map((r) => {
-        const product = r.product!;
-        const sku = product.variants[0]?.sku.toUpperCase();
-        const images = Array.isArray(imagesBySku[sku]) ? imagesBySku[sku].slice(0, 5) : [];
-        product.variants[0].images = images.map((image, index) => ({ imageId: `import-${Date.now()}-${index}`, productVariantId: product.variants[0].productVariantId, imageUrl: image.url, blobPath: image.blobPath ?? null, altText: product.nameEn, sortOrder: index + 1, isPrimary: index === 0, mediaType: "image" as const }));
-        product.variants[0].imageUrl = images[0]?.url ?? null;
-        return product;
-      });
+      .map((r) => r.product!);
 
     const { created, updated } = await catalogRepo.upsertManyBySku(validProducts);
     const skippedCount = normalized.filter((r) => r.skipped).length;

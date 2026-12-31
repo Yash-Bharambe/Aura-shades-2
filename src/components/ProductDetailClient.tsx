@@ -1,25 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Check,
   Heart,
   MapPin,
-  ZoomIn,
-  ShieldCheck,
   ShoppingBag,
   Star,
-  Truck,
-  X,
 } from "lucide-react";
 import { SunglassesArtwork } from "@/components/SunglassesArtwork";
 import { useAuth } from "@/lib/auth-context";
 import { useCart } from "@/lib/cart-context";
-import {
-  getProductDisplayName,
-  getVariantImages,
-} from "@/lib/product-presentation";
 import {
   discountPercent,
   formatINR,
@@ -35,14 +26,22 @@ interface Props {
   messages: Messages;
 }
 
+function getProductDetailValue(value: unknown): string | null {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed && trimmed.toLowerCase() !== "n/a" ? trimmed : null;
+  }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
+  return null;
+}
+
 export function ProductDetailClient({ product, locale, messages }: Props) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, items, hydrated, startBuyNow } = useCart();
   const { customer } = useAuth();
   const [wishlisted, setWishlisted] = useState<string[]>([]);
-  const [galleryIndex, setGalleryIndex] = useState(0);
-  const [zoomOpen, setZoomOpen] = useState(false);
-  const touchStartX = useRef<number | null>(null);
 
   const initialVariant =
     product.variants.find((v) => v.isAvailable && v.availableStock > 0) ??
@@ -51,7 +50,6 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
   const [selectedId, setSelectedId] = useState(
     initialVariant.productVariantId
   );
-  const [justAdded, setJustAdded] = useState(false);
   const [pincode, setPincode] = useState("");
   const [checkingDelivery, setCheckingDelivery] = useState(false);
   const [deliveryCheck, setDeliveryCheck] = useState<{
@@ -73,81 +71,84 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
   const variant =
     product.variants.find((v) => v.productVariantId === selectedId) ??
     initialVariant;
-  const galleryImages = getVariantImages(variant);
-  const activeGalleryImage =
-    galleryImages[galleryIndex] ?? galleryImages[0] ?? null;
-  const activeGalleryIndex = activeGalleryImage
-    ? galleryImages.indexOf(activeGalleryImage)
-    : 0;
-  const name = getProductDisplayName(product, variant, locale);
 
   const price = variant.priceOverride ?? product.price;
   const mrp = variant.mrpOverride ?? product.mrp;
   const off = discountPercent(mrp, price);
   const available = variant.isAvailable && variant.availableStock > 0;
+  const alreadyInCart = items.some(
+    (item) => item.productVariantId === variant.productVariantId
+  );
 
+  const name = pickLocalized(locale, product.nameEn, product.nameHi);
   const description = pickLocalized(
     locale,
     product.descriptionEn,
     product.descriptionHi
   );
-
-  useEffect(() => {
-    setGalleryIndex(0);
-  }, [variant.productVariantId]);
-
-  useEffect(() => {
-    if (!zoomOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setZoomOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [zoomOpen]);
-
-  const galleryPositionLabel =
-    galleryImages.length > 1
-      ? formatTemplate(messages.product.galleryImage, {
-          current: activeGalleryIndex + 1,
-          total: galleryImages.length,
-        })
-      : "";
-  const lensBadge = product.polarized
-    ? messages.product.polarizedBadge
-    : /uv\s*400/i.test(product.lensStyle)
-      ? messages.product.uv400Badge
-      : formatTemplate(messages.product.lensBadge, {
-          style: product.lensStyle,
-        });
-
-  const renderGalleryImage = (
-    className: string,
-    imageFit = "object-cover"
-  ) =>
-    activeGalleryImage ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={activeGalleryImage.imageUrl}
-        alt={activeGalleryImage.altText?.trim() || name}
-        className={`${className} ${imageFit}`}
-      />
-    ) : (
-      <div className={`${className} flex items-center justify-center p-5 sm:p-8`}>
-        <SunglassesArtwork
-          frameType={product.frameType}
-          frameHex={variant.frameHex}
-          lensHex={variant.lensHex}
-          className="h-full w-full"
-        />
-      </div>
-    );
+  const frameType = getProductDetailValue(product.frameType);
+  const gender = getProductDetailValue(product.gender);
+  const gstRate = getProductDetailValue(product.gstRate);
+  const details = [
+    { label: messages.product.brand, value: getProductDetailValue(product.brand) },
+    {
+      label: messages.product.frameType,
+      value: getProductDetailValue(
+        frameType
+          ? messages.enums.frame_type[product.frameType] ?? frameType
+          : null
+      ),
+    },
+    {
+      label: messages.product.gender,
+      value: getProductDetailValue(
+        gender ? messages.enums.gender[product.gender] ?? gender : null
+      ),
+    },
+    { label: messages.product.material, value: getProductDetailValue(product.material) },
+    { label: messages.product.lensStyle, value: getProductDetailValue(product.lensStyle) },
+    { label: messages.product.rimType, value: getProductDetailValue(product.rimType) },
+    { label: messages.product.sku, value: getProductDetailValue(variant.sku) },
+    {
+      label: messages.product.frameColour,
+      value: getProductDetailValue(
+        pickLocalized(locale, variant.frameColorEn, variant.frameColorHi)
+      ),
+    },
+    {
+      label: messages.product.lensColour,
+      value: getProductDetailValue(
+        pickLocalized(locale, variant.lensColorEn, variant.lensColorHi)
+      ),
+    },
+    {
+      label: messages.product.modelNumber,
+      value: getProductDetailValue(variant.modelNum),
+    },
+    {
+      label: messages.product.polarizedBadge,
+      value: getProductDetailValue(
+        typeof product.polarized === "boolean"
+          ? product.polarized
+            ? messages.product.yes
+            : messages.product.no
+          : product.polarized
+      ),
+    },
+    { label: messages.product.hsn, value: getProductDetailValue(product.hsnCode) },
+    {
+      label: messages.product.gstRate,
+      value: gstRate ? `${gstRate}%` : null,
+    },
+  ].filter((detail): detail is { label: string; value: string } => detail.value !== null);
+  const productDescription = getProductDetailValue(description);
 
   const buildCartPayload = () => ({
     productVariantId: variant.productVariantId,
     productId: product.productId,
     slug: product.slug,
     sku: variant.sku,
-    nameEn: getProductDisplayName(product, variant, "en"),
+    nameEn: product.nameEn,
     nameHi: product.nameHi,
     variantLabel: variant.variantLabel,
     frameColorEn: variant.frameColorEn,
@@ -163,16 +164,18 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
   });
 
   const handleAddToCart = () => {
-    if (!available) return;
+    if (alreadyInCart) {
+      router.push(`/${locale}/cart`);
+      return;
+    }
+    if (!available || !hydrated) return;
     addItem(buildCartPayload(), 1);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1800);
   };
 
   const handleBuyNow = () => {
     if (!available) return;
-    addItem(buildCartPayload(), 1);
-    router.push(`/${locale}/cart`);
+    startBuyNow(buildCartPayload(), 1);
+    router.push(`/${locale}/checkout?mode=buy-now`);
   };
 
   const handleCheckDelivery = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -246,81 +249,35 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
     <>
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-10">
         <div>
-          <div
-            className="relative aspect-square overflow-hidden rounded-2xl border border-[#e5d9cc] bg-[#f2ede5]"
-            onTouchStart={(event) => {
-              touchStartX.current = event.touches[0]?.clientX ?? null;
-            }}
-            onTouchEnd={(event) => {
-              const startX = touchStartX.current;
-              touchStartX.current = null;
-              if (startX === null || galleryImages.length < 2) return;
-              const deltaX = startX - (event.changedTouches[0]?.clientX ?? startX);
-              if (Math.abs(deltaX) > 40) {
-                setGalleryIndex(
-                  (current) =>
-                    (current + (deltaX > 0 ? 1 : -1) + galleryImages.length) %
-                    galleryImages.length
-                );
-              }
-            }}
-          >
-            {renderGalleryImage("h-full w-full object-cover")}
-            {galleryImages.length > 1 && (
-              <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-slate-700 shadow-sm">
-                {galleryPositionLabel}
-              </span>
-            )}
-            <span className="absolute left-3 bottom-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">
-              {lensBadge}
-            </span>
-            {galleryImages.length > 1 && (
-              <div
-                role="group"
-                className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-slate-900/55 px-2.5 py-2"
-                aria-label={messages.product.galleryViews}
-              >
-                {galleryImages.map((image, index) => (
-                  <button
-                    key={image.imageId}
-                    type="button"
-                    onClick={() => setGalleryIndex(index)}
-                    aria-label={formatTemplate(
-                      messages.product.selectGalleryImage,
-                      {
-                        position: index + 1,
-                        alt: image.altText?.trim() || name,
-                      }
-                    )}
-                    aria-pressed={activeGalleryIndex === index}
-                    className={`h-2 rounded-full transition-all ${
-                      activeGalleryIndex === index
-                        ? "w-5 bg-white"
-                        : "w-2 bg-white/60 hover:bg-white"
-                    }`}
-                  />
-                ))}
+          <div className="relative aspect-square overflow-hidden rounded-2xl border border-[#e5d9cc] bg-[#f2ede5]">
+            {variant.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={variant.imageUrl}
+                alt={name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center p-5 sm:p-8">
+                <SunglassesArtwork
+                  frameType={product.frameType}
+                  frameHex={variant.frameHex}
+                  lensHex={variant.lensHex}
+                  className="h-full w-full"
+                />
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => setZoomOpen(true)}
-              aria-label={messages.product.zoomImage}
-              className="absolute right-3 bottom-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-sm transition hover:bg-white"
-            >
-              <ZoomIn className="h-4 w-4" />
-            </button>
+            {product.polarized && (
+              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm">
+                {messages.product.polarizedBadge}
+              </span>
+            )}
           </div>
-
-          <p className="sr-only" aria-live="polite">
-            {galleryImages.length > 1 ? galleryPositionLabel : ""}
-          </p>
 
           {product.variants.length > 1 && (
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
               {product.variants.map((item) => {
                 const isSelected = item.productVariantId === variant.productVariantId;
-                const itemImage = getVariantImages(item)[0];
                 return (
                   <button
                     key={item.productVariantId}
@@ -337,11 +294,11 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
                         : "border-transparent hover:border-slate-300"
                     } ${!item.isAvailable || item.availableStock <= 0 ? "opacity-50" : ""}`}
                   >
-                    {itemImage ? (
+                    {item.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={itemImage.imageUrl}
-                        alt={itemImage.altText ?? ""}
+                        src={item.imageUrl}
+                        alt=""
                         className="h-full w-full rounded-lg object-cover"
                       />
                     ) : (
@@ -364,22 +321,12 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
             <div>
               <p className="text-xs font-medium text-slate-500">
                 {messages.enums.frame_type[product.frameType]} · {product.lensStyle} ·{" "}
-                {messages.enums.size[variant.size ?? product.size]}{" "}
+                {messages.enums.size[product.size]}{" "}
                 {messages.enums.gender[product.gender]}
               </p>
               <h1 className="mt-2 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
                 {name}
               </h1>
-              <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-slate-500">
-                {variant.modelNum && (
-                  <span>
-                    {messages.product.model}: {variant.modelNum}
-                  </span>
-                )}
-                <span>
-                  {messages.product.sku}: {variant.sku}
-                </span>
-              </p>
             </div>
             <button
               type="button"
@@ -433,14 +380,6 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
             <p className="mt-1 text-xs text-slate-500">
               {messages.product.inclGst}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <span className="rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800">
-                {messages.trust.prepaid}
-              </span>
-              <span className="rounded-md bg-orange-50 px-2 py-1 text-[11px] font-semibold text-orange-800">
-                {messages.trust.cod}
-              </span>
-            </div>
           </div>
 
           <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
@@ -504,81 +443,35 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
             <span className="text-slate-600">{variant.variantLabel}</span>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-3 text-xs text-slate-700">
-            <div className="flex items-center gap-2">
-              <Truck className="h-4 w-4 shrink-0 text-slate-900" />
-              <span>{messages.trust.cod}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-slate-900" />
-              <span>{messages.trust.returns}</span>
-            </div>
-          </div>
-
           <details className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
             <summary className="cursor-pointer text-sm font-bold text-slate-900">
               {messages.product.specsTitle}
             </summary>
-            <p className="mt-3 text-sm leading-relaxed text-slate-700">
-              {description}
-            </p>
-            <dl className="mt-4 grid grid-cols-2 gap-y-2.5 text-xs sm:text-sm">
-              <dt className="text-slate-500">{messages.product.size}</dt>
-              <dd className="font-medium text-slate-900">
-                {messages.enums.size[product.size]}
-              </dd>
-              <dt className="text-slate-500">{messages.product.material}</dt>
-              <dd className="font-medium text-slate-900">{product.material}</dd>
-              <dt className="text-slate-500">{messages.product.lensStyle}</dt>
-              <dd className="font-medium text-slate-900">{product.lensStyle}</dd>
-              <dt className="text-slate-500">{messages.product.rimType}</dt>
-              <dd className="font-medium text-slate-900">{product.rimType}</dd>
-              <dt className="text-slate-500">{messages.product.hsn}</dt>
-              <dd className="font-medium text-slate-900">{product.hsnCode}</dd>
-              <dt className="text-slate-500">{messages.product.gstRate}</dt>
-              <dd className="font-medium text-slate-900">{product.gstRate}%</dd>
-            </dl>
+            {productDescription && (
+              <p className="mt-3 text-sm leading-relaxed text-slate-700">
+                {productDescription}
+              </p>
+            )}
+            {details.length > 0 && (
+              <dl className="mt-4 grid grid-cols-2 gap-y-2.5 text-xs sm:text-sm">
+                {details.map((detail) => (
+                  <div key={detail.label} className="contents">
+                    <dt className="text-slate-500">{detail.label}</dt>
+                    <dd className="font-medium text-slate-900">{detail.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </details>
         </div>
       </div>
 
-      {zoomOpen && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 p-4"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setZoomOpen(false);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={messages.product.zoomImage}
-            className="relative flex w-full max-w-3xl items-center justify-center rounded-2xl bg-[#f2ede5] p-3 shadow-2xl"
-          >
-            <button
-              type="button"
-              onClick={() => setZoomOpen(false)}
-              aria-label={messages.product.closeZoom}
-              className="absolute right-5 top-5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-sm hover:bg-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div
-              className="relative aspect-square shrink-0"
-              style={{ width: "min(82vh, 100%)" }}
-            >
-              {renderGalleryImage("h-full w-full rounded-xl", "object-contain")}
-            </div>
-          </div>
-        </div>
-      )}
-
       <div
         role="region"
         aria-label={messages.product.quickPurchase}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 py-3">
           <div className="hidden min-w-0 md:block">
             <p className="truncate text-sm font-semibold text-slate-900">
               {name}
@@ -587,35 +480,34 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
               {formatINR(price, locale)}
             </p>
           </div>
-          <div className="grid w-full grid-cols-2 gap-2 md:ml-auto md:max-w-[380px]">
+          <div className="flex w-full items-center justify-center gap-2 md:ml-auto md:max-w-[380px]">
             <button
               type="button"
-              disabled={!available}
+              disabled={
+                (!alreadyInCart && !available) ||
+                (!alreadyInCart && !hydrated)
+              }
               onClick={handleAddToCart}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-3 text-xs font-bold text-slate-900 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+              className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-3 text-xs font-bold text-slate-900 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
             >
-              {justAdded ? (
-                <>
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>{messages.product.addedToCart}</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="h-4 w-4 shrink-0" />
-                  <span>{messages.product.addToCart}</span>
-                </>
-              )}
+              <ShoppingBag className="h-4 w-4 shrink-0" />
+              <span>
+                {alreadyInCart
+                  ? messages.product.viewCart
+                  : messages.product.addToCart}
+              </span>
             </button>
             <button
               type="button"
               disabled={!available}
               onClick={handleBuyNow}
-              className="inline-flex h-12 items-center justify-center rounded-full bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+              className="inline-flex h-12 min-w-0 flex-1 items-center justify-center rounded-full bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
             >
               {messages.product.buyNow}
             </button>
           </div>
         </div>
+        <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)]" />
       </div>
     </>
   );

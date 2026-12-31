@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { ArrowLeft, ShoppingBag, Trash2 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { ShoppingBag, Trash2 } from "lucide-react";
 import { SunglassesArtwork } from "@/components/SunglassesArtwork";
 import { useAuth } from "@/lib/auth-context";
 import { useCart } from "@/lib/cart-context";
@@ -12,10 +12,11 @@ import type { CartItem } from "@/lib/types";
 
 export default function AccountWishlistPage() {
   const params = useParams<{ locale: string }>();
+  const router = useRouter();
   const locale = normalizeLocale(params?.locale);
   const messages = getMessages(locale);
   const { customer, loading } = useAuth();
-  const { addItem } = useCart();
+  const { addItem, items: cartItems, hydrated, startBuyNow } = useCart();
 
   const [items, setItems] = useState<Omit<CartItem, "quantity">[]>([]);
   const [fetching, setFetching] = useState(true);
@@ -43,6 +44,19 @@ export default function AccountWishlistPage() {
     await load();
   };
 
+  const handleAddToCart = (item: Omit<CartItem, "quantity">) => {
+    if (cartItems.some((cartItem) => cartItem.productVariantId === item.productVariantId)) {
+      router.push(`/${locale}/cart`);
+      return;
+    }
+    addItem(item, 1);
+  };
+
+  const handleBuyNow = (item: Omit<CartItem, "quantity">) => {
+    startBuyNow(item, 1);
+    router.push(`/${locale}/checkout?mode=buy-now`);
+  };
+
   if (loading || fetching) {
     return <p className="text-sm text-slate-500">Loading wishlist...</p>;
   }
@@ -65,14 +79,6 @@ export default function AccountWishlistPage() {
 
   return (
     <div className="space-y-5">
-      <Link
-        href={`/${locale}/account`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span>{messages.account.title}</span>
-      </Link>
-
       <h1 className="text-2xl font-bold text-slate-900">
         {messages.account.wishlist}
       </h1>
@@ -109,25 +115,48 @@ export default function AccountWishlistPage() {
                 {formatINR(item.unitPrice, locale)}
               </p>
 
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={
+                    !hydrated ||
+                    (!cartItems.some(
+                      (cartItem) =>
+                        cartItem.productVariantId === item.productVariantId
+                    ) &&
+                      item.maxStock <= 0)
+                  }
+                  onClick={() => handleAddToCart(item)}
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl bg-amber-400 px-2 text-[11px] font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-40 sm:text-xs"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  <span>
+                    {cartItems.some(
+                      (cartItem) =>
+                        cartItem.productVariantId === item.productVariantId
+                    )
+                      ? messages.product.viewCart
+                      : messages.product.addToCart}
+                  </span>
+                </button>
                 <button
                   type="button"
                   disabled={item.maxStock <= 0}
-                  onClick={() => addItem(item, 1)}
-                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-40"
+                  onClick={() => handleBuyNow(item)}
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-slate-900 px-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-40"
                 >
-                  <ShoppingBag className="h-3.5 w-3.5" />
-                  <span>{messages.product.addToCart}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(item.productVariantId)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                  aria-label={messages.account.delete}
-                >
-                  <Trash2 className="h-4 w-4" />
+                  {messages.product.buyNow}
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => handleRemove(item.productVariantId)}
+                className="mt-2 inline-flex min-h-[36px] w-full items-center justify-center gap-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                aria-label={messages.account.delete}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>{messages.account.delete}</span>
+              </button>
             </div>
           ))}
         </div>

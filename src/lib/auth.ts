@@ -3,6 +3,27 @@ import { NextResponse } from "next/server";
 import { usersRepo, type CustomerRecord } from "@/lib/repos/users";
 
 export const SESSION_COOKIE_NAME = "aura_session";
+export const PASSWORD_RESET_COOKIE_NAME = "aura_password_reset";
+
+export function setPasswordResetCookie(res: NextResponse, token: string): void {
+  res.cookies.set(PASSWORD_RESET_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: "/api/v1/auth/password-reset",
+    maxAge: 10 * 60,
+  });
+}
+
+export function clearPasswordResetCookie(res: NextResponse): void {
+  res.cookies.set(PASSWORD_RESET_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: "/api/v1/auth/password-reset",
+    maxAge: 0,
+  });
+}
 
 export function toPublicCustomer(c: CustomerRecord) {
   return {
@@ -10,6 +31,8 @@ export function toPublicCustomer(c: CustomerRecord) {
     name: c.name,
     mobile: c.mobile,
     email: c.email,
+    mobileVerified: Boolean(c.mobileVerifiedAt),
+    emailVerified: Boolean(c.emailVerifiedAt),
     whatsappOptIn: c.whatsappOptIn,
     createdAt: c.createdAt,
   };

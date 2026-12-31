@@ -43,17 +43,13 @@ export async function POST(req: NextRequest) {
 
     // Server determines verified-purchase badge (SRS FR-REV-02)
     const customerOrders = await ordersRepo.listByCustomer(customer.customerId);
-    const verifiedOrder = customerOrders
-      .filter(
-        (order) =>
-          order.orderStatus === "delivered" &&
-          order.items.some((item) =>
-            product.variants.some(
-              (variant) => variant.productVariantId === item.productVariantId
-            )
-          )
-      )
-      .sort((a, b) => b.placedAt.localeCompare(a.placedAt))[0];
+    const isVerifiedPurchase = customerOrders.some(
+      (o) =>
+        (o.orderStatus === "delivered" || o.orderStatus === "confirmed") &&
+        o.items.some((item) =>
+          product.variants.some((v) => v.productVariantId === item.productVariantId)
+        )
+    );
 
     const outcome = await usersRepo.addReview({
       productId: product.productId,
@@ -64,8 +60,7 @@ export async function POST(req: NextRequest) {
       title,
       comment,
       locale,
-      isVerifiedPurchase: Boolean(verifiedOrder),
-      verifiedOrderId: verifiedOrder?.orderId ?? null,
+      isVerifiedPurchase,
     });
 
     if (!outcome.ok) {

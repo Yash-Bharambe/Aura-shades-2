@@ -52,9 +52,17 @@ export const mockShippingProvider: ShippingProvider = {
 };
 
 export const mockOtpProvider: OtpProvider = {
-  async sendOtp(target: string, code: string, locale: "en" | "hi") {
+  async sendOtp(
+    target: string,
+    code: string,
+    locale: "en" | "hi",
+    channel = "mobile"
+  ) {
+    if (String(process.env.NODE_ENV) === "production") {
+      throw new Error("Mock OTP delivery is disabled in production.");
+    }
     console.log(
-      `[MOCK OTP][${locale}] Sent 6-digit code ${code} to ${target} (no real SMS sent)`
+      `[MOCK OTP][${channel}][${locale}] Sent 6-digit code ${code} to ${target} (no real message sent)`
     );
   },
 };

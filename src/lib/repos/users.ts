@@ -2,7 +2,6 @@ import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Locale } from "@/lib/types";
-import { getPublishedReviews, summarizePublishedReviews } from "@/lib/reviews";
 
 export interface CustomerRecord {
   customerId: string;
@@ -12,6 +11,7 @@ export interface CustomerRecord {
   passwordHash: string;
   isActive: boolean;
   mobileVerifiedAt: string | null;
+  emailVerifiedAt: string | null;
   whatsappOptIn: boolean;
   createdAt: string;
 }
@@ -25,11 +25,28 @@ export interface SessionRecord {
 
 export interface OtpRecord {
   otpId: string;
+  target?: string;
+  channel?: "mobile" | "email";
   mobile: string;
   code: string;
-  purpose: "signup" | "login";
+  purpose:
+    | "signup"
+    | "login"
+    | "signup_mobile"
+    | "signup_email"
+    | "profile_mobile"
+    | "profile_email"
+    | "password_reset";
   expiresAt: string;
   consumedAt: string | null;
+  verifiedAt?: string;
+  createdAt?: string;
+  attempts?: number;
+  deliverable?: boolean;
+  requesterHash?: string;
+  resetTokenHash?: string;
+  resetTokenExpiresAt?: string;
+  resetTokenConsumedAt?: string;
 }
 
 export interface SavedAddressRecord {
@@ -54,16 +71,6 @@ export interface WishlistRecord {
   createdAt: string;
 }
 
-export type ReviewStatus = "published" | "rejected" | "deleted";
-
-export interface ReviewModerationEvent {
-  eventId: string;
-  action: "rejected" | "restored" | "deleted";
-  actor: string;
-  timestamp: string;
-  reason?: string;
-}
-
 export interface ReviewRecord {
   reviewId: string;
   productId: string;
@@ -75,11 +82,6 @@ export interface ReviewRecord {
   comment: string;
   locale: Locale;
   isVerifiedPurchase: boolean;
-  verifiedOrderId?: string | null;
-  photoUrls?: string[];
-  reviewStatus: ReviewStatus;
-  rejectionReason?: string | null;
-  moderationHistory: ReviewModerationEvent[];
   createdAt: string;
 }
 
@@ -107,84 +109,100 @@ const EMPTY_STORE: UsersFileSchema = {
   otps: [],
   addresses: [],
   wishlists: [],
-  reviews: [],
+  reviews: [
+    {
+      reviewId: "rev-seed-1",
+      productId: "prod-1",
+      productSlug: "classic-gold-aviator",
+      customerId: "seed-user-1",
+      customerName: "Rahul Verma",
+      rating: 5,
+      title: "Great for bike riding!",
+      comment: "Lightweight frame and cuts harsh sunlight easily. Worth the price.",
+      locale: "en",
+      isVerifiedPurchase: true,
+      createdAt: "2026-12-22T09:00:00Z",
+    },
+    {
+      reviewId: "rev-seed-2",
+      productId: "prod-2",
+      productSlug: "urban-matte-wayfarer",
+      customerId: "seed-user-2",
+      customerName: "Ananya Singh",
+      rating: 5,
+      title: "बहुत बढ़िया क्वालिटी",
+      comment: "पोलराइज़्ड लेंस सच में काम करते हैं और लुक बहुत क्लासी है।",
+      locale: "hi",
+      isVerifiedPurchase: true,
+      createdAt: "2026-12-24T11:30:00Z",
+    },
+  ],
   carts: {},
 };
 
-const DEMO_REVIEW_IDS = new Set(["rev-seed-1", "rev-seed-2"]);
-const DEMO_REVIEW_REASON = "Non-genuine demo seed review";
+type OtpChannel = "mobile" | "email";
+type SignupOtpResult =
+  | { ok: true }
+  | { ok: false; code: "OTP_INVALID" };
 
-function normalizeReviewRecord(raw: ReviewRecord): ReviewRecord {
-  const history = Array.isArray(raw.moderationHistory)
-    ? [...raw.moderationHistory]
-    : [];
-  let reviewStatus = raw.reviewStatus ?? "published";
-  let rejectionReason = raw.rejectionReason ?? null;
-  let isVerifiedPurchase = raw.isVerifiedPurchase === true;
-  let verifiedOrderId = raw.verifiedOrderId ?? null;
-  const photoUrls = Array.isArray(raw.photoUrls)
-    ? raw.photoUrls.filter(
-        (url): url is string => typeof url === "string" && url.trim().length > 0
-      )
-    : [];
+type CompleteSignupResult =
+  | { ok: true; customer: CustomerRecord }
+  | {
+      ok: false;
+      code: "OTP_NOT_VERIFIED" | "ALREADY_EXISTS" | "SIGNUP_PENDING";
+    };
 
-  if (DEMO_REVIEW_IDS.has(raw.reviewId)) {
-    reviewStatus = "rejected";
-    rejectionReason = DEMO_REVIEW_REASON;
-    isVerifiedPurchase = false;
-    verifiedOrderId = null;
-    if (
-      !history.some(
-        (event) => event.action === "rejected" && event.actor === "system"
-      )
-    ) {
-      history.push({
-        eventId: randomUUID(),
-        action: "rejected",
-        actor: "system",
-        timestamp: new Date().toISOString(),
-        reason: DEMO_REVIEW_REASON,
-      });
-    }
-  } else if (isVerifiedPurchase && !verifiedOrderId) {
-    isVerifiedPurchase = false;
+function normalizeOtpTarget(target: string, channel: OtpChannel): string {
+  return channel === "email" ? target.trim().toLowerCase() : target.trim();
+}
+
+let passwordResetMutationQueue: Promise<void> = Promise.resolve();
+
+async function serializePasswordResetMutation<T>(
+  operation: () => Promise<T>
+): Promise<T> {
+  const previous = passwordResetMutationQueue;
+  let release!: () => void;
+  passwordResetMutationQueue = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await previous;
+  try {
+    return await operation();
+  } finally {
+    release();
   }
+}
 
-  return {
-    ...raw,
-    reviewStatus,
-    rejectionReason,
-    isVerifiedPurchase,
-    verifiedOrderId,
-    photoUrls,
-    moderationHistory: history,
-  };
+function otpTarget(otp: OtpRecord): string {
+  return otp.target ?? otp.mobile;
+}
+
+function otpChannel(otp: OtpRecord): OtpChannel {
+  return otp.channel ?? "mobile";
 }
 
 async function readStore(): Promise<UsersFileSchema> {
-  let raw: string;
   try {
-    raw = await fs.readFile(USERS_FILE, "utf8");
+    const raw = await fs.readFile(USERS_FILE, "utf8");
+    const parsed = JSON.parse(raw) as Partial<UsersFileSchema>;
+    return {
+      customers: Array.isArray(parsed.customers)
+        ? parsed.customers.map((customer) => ({
+            ...customer,
+            emailVerifiedAt: customer.emailVerifiedAt ?? null,
+          }))
+        : [],
+      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      otps: Array.isArray(parsed.otps) ? parsed.otps : [],
+      addresses: Array.isArray(parsed.addresses) ? parsed.addresses : [],
+      wishlists: Array.isArray(parsed.wishlists) ? parsed.wishlists : [],
+      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : EMPTY_STORE.reviews,
+      carts: parsed.carts && typeof parsed.carts === "object" ? parsed.carts : {},
+    };
   } catch {
     return structuredClone(EMPTY_STORE);
   }
-  let parsed: Partial<UsersFileSchema>;
-  try {
-    parsed = JSON.parse(raw) as Partial<UsersFileSchema>;
-  } catch {
-    return structuredClone(EMPTY_STORE);
-  }
-
-  const rawReviews = Array.isArray(parsed.reviews) ? parsed.reviews : [];
-  return {
-    customers: Array.isArray(parsed.customers) ? parsed.customers : [],
-    sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-    otps: Array.isArray(parsed.otps) ? parsed.otps : [],
-    addresses: Array.isArray(parsed.addresses) ? parsed.addresses : [],
-    wishlists: Array.isArray(parsed.wishlists) ? parsed.wishlists : [],
-    reviews: rawReviews.map(normalizeReviewRecord),
-    carts: parsed.carts && typeof parsed.carts === "object" ? parsed.carts : {},
-  };
 }
 
 async function writeStore(store: UsersFileSchema): Promise<void> {
@@ -246,6 +264,7 @@ export const usersRepo = {
       passwordHash: hashPassword(input.password),
       isActive: false,
       mobileVerifiedAt: null,
+      emailVerifiedAt: null,
       whatsappOptIn: input.whatsappOptIn,
       createdAt: new Date().toISOString(),
     };
@@ -254,35 +273,32 @@ export const usersRepo = {
     return customer;
   },
 
-  async activateCustomer(customerId: string): Promise<CustomerRecord | null> {
-    const store = await readStore();
-    const idx = store.customers.findIndex((c) => c.customerId === customerId);
-    if (idx === -1) return null;
-    const now = new Date().toISOString();
-    store.customers[idx] = {
-      ...store.customers[idx],
-      isActive: true,
-      mobileVerifiedAt: now,
-    };
-    await writeStore(store);
-    return store.customers[idx];
-  },
-
   // ---- OTPs ----
-  async createOtp(mobile: string, code: string, purpose: "signup" | "login"): Promise<OtpRecord> {
+  async createOtp(
+    target: string,
+    code: string,
+    purpose: OtpRecord["purpose"],
+    channel: OtpChannel = "mobile"
+  ): Promise<OtpRecord> {
     const store = await readStore();
+    const normalizedTarget = normalizeOtpTarget(target, channel);
     const otp: OtpRecord = {
       otpId: randomUUID(),
-      mobile: mobile.trim(),
+      target: normalizedTarget,
+      channel,
+      mobile: channel === "mobile" ? normalizedTarget : "",
       code,
       purpose,
       expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
       consumedAt: null,
     };
-    // Invalidate older unconsumed OTPs for same mobile+purpose
+    // A replacement code also invalidates a prior verification for this target.
     store.otps = store.otps.map((o) =>
-      o.mobile === otp.mobile && o.purpose === purpose && !o.consumedAt
-        ? { ...o, consumedAt: new Date().toISOString() }
+      otpTarget(o) === normalizedTarget &&
+      otpChannel(o) === channel &&
+      o.purpose === purpose &&
+      (!o.consumedAt || o.verifiedAt)
+        ? { ...o, consumedAt: new Date().toISOString(), verifiedAt: undefined }
         : o
     );
     store.otps.push(otp);
@@ -290,21 +306,480 @@ export const usersRepo = {
     return otp;
   },
 
-  async verifyOtp(mobile: string, code: string, purpose: "signup" | "login"): Promise<boolean> {
+  async requestPasswordResetOtp(
+    target: string,
+    code: string,
+    channel: OtpChannel,
+    requesterHash: string
+  ): Promise<{ shouldSend: boolean }> {
+    return serializePasswordResetMutation(async () => {
+      const store = await readStore();
+      const normalizedTarget = normalizeOtpTarget(target, channel);
+      const now = Date.now();
+      const nowIso = new Date(now).toISOString();
+      store.otps = store.otps.filter(
+        (otp) =>
+          otp.purpose !== "password_reset" ||
+          !otp.createdAt ||
+          now - new Date(otp.createdAt).getTime() < 24 * 60 * 60_000
+      );
+      const priorRequests = store.otps.filter((otp) => {
+        if (
+          otp.purpose !== "password_reset" ||
+          otpTarget(otp) !== normalizedTarget ||
+          otpChannel(otp) !== channel ||
+          !otp.createdAt
+        ) {
+          return false;
+        }
+        const createdAt = new Date(otp.createdAt).getTime();
+        return createdAt <= now && now - createdAt < 60 * 60_000;
+      });
+      const priorIpRequests = store.otps.filter((otp) => {
+        if (
+          otp.purpose !== "password_reset" ||
+          otp.requesterHash !== requesterHash ||
+          !otp.createdAt
+        ) {
+          return false;
+        }
+        const createdAt = new Date(otp.createdAt).getTime();
+        return createdAt <= now && now - createdAt < 60 * 60_000;
+      });
+      const latestRequest = priorRequests.reduce<OtpRecord | null>(
+        (latest, otp) =>
+          !latest ||
+          new Date(otp.createdAt ?? 0).getTime() >
+            new Date(latest.createdAt ?? 0).getTime()
+            ? otp
+            : latest,
+        null
+      );
+      const cooldownRemaining = latestRequest?.createdAt
+        ? new Date(latestRequest.createdAt).getTime() + 30_000 - now
+        : 0;
+      if (
+        cooldownRemaining > 0 ||
+        priorRequests.length >= 3 ||
+        priorIpRequests.length >= 10
+      ) {
+        return { shouldSend: false };
+      }
+
+      const customer = store.customers.find(
+        (entry) =>
+          entry.isActive &&
+          (channel === "email"
+            ? entry.email.toLowerCase() === normalizedTarget
+            : entry.mobile === normalizedTarget)
+      );
+      const otp: OtpRecord = {
+        otpId: randomUUID(),
+        target: normalizedTarget,
+        channel,
+        mobile: channel === "mobile" ? normalizedTarget : "",
+        code: hashToken(code),
+        purpose: "password_reset",
+        createdAt: nowIso,
+        expiresAt: new Date(now + 5 * 60_000).toISOString(),
+        consumedAt: null,
+        attempts: 0,
+        deliverable: Boolean(customer),
+        requesterHash,
+      };
+      store.otps = store.otps.map((record) =>
+        record.purpose === "password_reset" &&
+        otpTarget(record) === normalizedTarget &&
+        otpChannel(record) === channel &&
+        !record.consumedAt
+          ? { ...record, consumedAt: nowIso }
+          : record
+      );
+      store.otps.push(otp);
+      await writeStore(store);
+      return { shouldSend: Boolean(customer) };
+    });
+  },
+
+  async verifyPasswordResetOtp(
+    target: string,
+    code: string,
+    channel: OtpChannel
+  ): Promise<{ ok: true; resetToken: string } | { ok: false }> {
+    return serializePasswordResetMutation(async () => {
+      const normalizedTarget = normalizeOtpTarget(target, channel);
+      const normalizedCode = code.trim();
+      if (!/^[0-9]{6}$/.test(normalizedCode)) return { ok: false };
+
+      const store = await readStore();
+      const latestOtp = store.otps
+        .filter(
+          (otp) =>
+            otp.purpose === "password_reset" &&
+            otpTarget(otp) === normalizedTarget &&
+            otpChannel(otp) === channel
+        )
+        .sort(
+          (left, right) =>
+            new Date(right.createdAt ?? 0).getTime() -
+            new Date(left.createdAt ?? 0).getTime()
+        )[0];
+      if (
+        !latestOtp ||
+        latestOtp.consumedAt ||
+        !latestOtp.deliverable ||
+        new Date(latestOtp.expiresAt).getTime() <= Date.now() ||
+        (latestOtp.attempts ?? 0) >= 5
+      ) {
+        return { ok: false };
+      }
+
+      if (hashToken(normalizedCode) !== latestOtp.code) {
+        latestOtp.attempts = (latestOtp.attempts ?? 0) + 1;
+        if (latestOtp.attempts >= 5) {
+          latestOtp.consumedAt = new Date().toISOString();
+        }
+        await writeStore(store);
+        return { ok: false };
+      }
+
+      const customer = store.customers.find(
+        (entry) =>
+          entry.isActive &&
+          (channel === "email"
+            ? entry.email.toLowerCase() === normalizedTarget
+            : entry.mobile === normalizedTarget)
+      );
+      if (!customer) {
+        latestOtp.consumedAt = new Date().toISOString();
+        await writeStore(store);
+        return { ok: false };
+      }
+
+      const now = Date.now();
+      const resetToken = randomBytes(32).toString("hex");
+      latestOtp.consumedAt = new Date(now).toISOString();
+      latestOtp.verifiedAt = latestOtp.consumedAt;
+      latestOtp.resetTokenHash = hashToken(resetToken);
+      latestOtp.resetTokenExpiresAt = new Date(now + 10 * 60_000).toISOString();
+      await writeStore(store);
+      return { ok: true, resetToken };
+    });
+  },
+
+  async completePasswordReset(
+    resetToken: string,
+    password: string
+  ): Promise<boolean> {
+    if (!resetToken) return false;
+    return serializePasswordResetMutation(async () => {
+      const store = await readStore();
+      const now = new Date().toISOString();
+      const tokenHash = hashToken(resetToken);
+      const grant = store.otps.find(
+        (otp) =>
+          otp.purpose === "password_reset" &&
+          otp.resetTokenHash === tokenHash &&
+          !otp.resetTokenConsumedAt &&
+          Boolean(otp.resetTokenExpiresAt) &&
+          new Date(otp.resetTokenExpiresAt ?? 0).getTime() > Date.now()
+      );
+      if (!grant) return false;
+
+      const target = otpTarget(grant);
+      const channel = otpChannel(grant);
+      const customerIndex = store.customers.findIndex(
+        (customer) =>
+          customer.isActive &&
+          (channel === "email"
+            ? customer.email.toLowerCase() === target
+            : customer.mobile === target)
+      );
+      if (customerIndex === -1) return false;
+
+      const customer = store.customers[customerIndex];
+      store.customers[customerIndex] = {
+        ...customer,
+        passwordHash: hashPassword(password),
+      };
+      store.sessions = store.sessions.filter(
+        (session) => session.customerId !== customer.customerId
+      );
+      store.otps = store.otps.map((otp) =>
+        otp.purpose === "password_reset" &&
+        ((otpChannel(otp) === "email" &&
+          otpTarget(otp) === customer.email.toLowerCase()) ||
+          (otpChannel(otp) === "mobile" && otpTarget(otp) === customer.mobile))
+          ? {
+              ...otp,
+              consumedAt: otp.consumedAt ?? now,
+              resetTokenConsumedAt: now,
+            }
+          : otp
+      );
+      await writeStore(store);
+      return true;
+    });
+  },
+
+  async verifyProfileOtp(
+    target: string,
+    code: string,
+    channel: "email" | "mobile"
+  ): Promise<boolean> {
     const store = await readStore();
-    const now = Date.now();
-    const idx = store.otps.findIndex(
-      (o) =>
-        o.mobile === mobile.trim() &&
-        o.purpose === purpose &&
-        !o.consumedAt &&
-        new Date(o.expiresAt).getTime() > now &&
-        o.code === code.trim()
+    const normalizedTarget = normalizeOtpTarget(target, channel);
+    const purpose = channel === "email" ? "profile_email" : "profile_mobile";
+    return store.otps.some(
+      (otp) =>
+        otpTarget(otp) === normalizedTarget &&
+        otpChannel(otp) === channel &&
+        otp.purpose === purpose &&
+        !otp.consumedAt &&
+        new Date(otp.expiresAt).getTime() > Date.now() &&
+        otp.code === code.trim()
     );
-    if (idx === -1) return false;
-    store.otps[idx].consumedAt = new Date().toISOString();
+  },
+
+  async verifySignupOtp(
+    target: string,
+    code: string,
+    channel: OtpChannel
+  ): Promise<SignupOtpResult> {
+    const store = await readStore();
+    const normalizedTarget = normalizeOtpTarget(target, channel);
+    const purpose = channel === "mobile" ? "signup_mobile" : "signup_email";
+    const otpIndex = store.otps.findIndex(
+      (otp) =>
+        otpTarget(otp) === normalizedTarget &&
+        otpChannel(otp) === channel &&
+        otp.purpose === purpose &&
+        !otp.consumedAt &&
+        new Date(otp.expiresAt).getTime() > Date.now() &&
+        otp.code === code.trim()
+    );
+    if (otpIndex === -1) return { ok: false, code: "OTP_INVALID" };
+
+    const now = new Date().toISOString();
+    store.otps[otpIndex].consumedAt = now;
+    store.otps[otpIndex].verifiedAt = now;
+
+    const customerIndex = store.customers.findIndex(
+      (customer) =>
+        !customer.isActive &&
+        (channel === "mobile"
+          ? customer.mobile === normalizedTarget
+          : customer.email.toLowerCase() === normalizedTarget)
+    );
+    if (customerIndex !== -1) {
+      const customer = store.customers[customerIndex];
+      store.customers[customerIndex] = {
+        ...customer,
+        mobileVerifiedAt:
+          channel === "mobile" ? now : customer.mobileVerifiedAt,
+        emailVerifiedAt: channel === "email" ? now : customer.emailVerifiedAt,
+      };
+    }
     await writeStore(store);
-    return true;
+
+    return { ok: true };
+  },
+
+  async completeSignup(input: {
+    name: string;
+    mobile: string;
+    email: string;
+    password: string;
+    whatsappOptIn: boolean;
+  }): Promise<CompleteSignupResult> {
+    const store = await readStore();
+    const mobile = input.mobile.trim();
+    const email = input.email.trim().toLowerCase();
+    const existingEmail = store.customers.find(
+      (customer) => customer.email.toLowerCase() === email
+    );
+    const existingMobile = store.customers.find(
+      (customer) => customer.mobile === mobile
+    );
+    if (existingEmail?.isActive || existingMobile?.isActive) {
+      return { ok: false, code: "ALREADY_EXISTS" };
+    }
+
+    const pendingCustomer = existingEmail ?? existingMobile;
+    if (
+      pendingCustomer &&
+      (existingEmail?.customerId !== pendingCustomer.customerId ||
+        existingMobile?.customerId !== pendingCustomer.customerId ||
+        pendingCustomer.email.toLowerCase() !== email ||
+        pendingCustomer.mobile !== mobile)
+    ) {
+      return { ok: false, code: "SIGNUP_PENDING" };
+    }
+
+    const mobileVerifiedAt =
+      store.otps.find(
+        (otp) =>
+          otpTarget(otp) === mobile &&
+          otpChannel(otp) === "mobile" &&
+          otp.purpose === "signup_mobile" &&
+          Boolean(otp.verifiedAt)
+      )?.verifiedAt ?? pendingCustomer?.mobileVerifiedAt ?? undefined;
+    const emailVerifiedAt =
+      store.otps.find(
+        (otp) =>
+          otpTarget(otp) === email &&
+          otpChannel(otp) === "email" &&
+          otp.purpose === "signup_email" &&
+          Boolean(otp.verifiedAt)
+      )?.verifiedAt ?? pendingCustomer?.emailVerifiedAt ?? undefined;
+    if (!mobileVerifiedAt || !emailVerifiedAt) {
+      return { ok: false, code: "OTP_NOT_VERIFIED" };
+    }
+
+    const completedCustomer: CustomerRecord = pendingCustomer
+      ? {
+          ...pendingCustomer,
+          name: input.name.trim(),
+          email,
+          mobile,
+          passwordHash: hashPassword(input.password),
+          isActive: true,
+          mobileVerifiedAt,
+          emailVerifiedAt,
+          whatsappOptIn: input.whatsappOptIn,
+        }
+      : {
+          customerId: randomUUID(),
+          name: input.name.trim(),
+          mobile,
+          email,
+          passwordHash: hashPassword(input.password),
+          isActive: true,
+          mobileVerifiedAt,
+          emailVerifiedAt,
+          whatsappOptIn: input.whatsappOptIn,
+          createdAt: new Date().toISOString(),
+        };
+    if (pendingCustomer) {
+      const customerIndex = store.customers.findIndex(
+        (customer) => customer.customerId === pendingCustomer.customerId
+      );
+      store.customers[customerIndex] = completedCustomer;
+    } else {
+      store.customers.push(completedCustomer);
+    }
+
+    const mobileOtp = store.otps.find(
+      (otp) =>
+        otpTarget(otp) === mobile &&
+        otpChannel(otp) === "mobile" &&
+        otp.purpose === "signup_mobile" &&
+        otp.verifiedAt === mobileVerifiedAt
+    );
+    const emailOtp = store.otps.find(
+      (otp) =>
+        otpTarget(otp) === email &&
+        otpChannel(otp) === "email" &&
+        otp.purpose === "signup_email" &&
+        otp.verifiedAt === emailVerifiedAt
+    );
+    if (mobileOtp) mobileOtp.expiresAt = new Date().toISOString();
+    if (emailOtp) emailOtp.expiresAt = new Date().toISOString();
+    await writeStore(store);
+    return { ok: true, customer: completedCustomer };
+  },
+
+  async updateCustomerProfile(
+    customerId: string,
+    input: {
+      name: string;
+      email: string;
+      mobile: string;
+      emailCode?: string;
+      mobileCode?: string;
+    }
+  ):
+    Promise<
+      | { ok: true; customer: CustomerRecord }
+      | { ok: false; code: "NOT_FOUND" | "EMAIL_TAKEN" | "MOBILE_TAKEN" | "OTP_INVALID" }
+    > {
+    const store = await readStore();
+    const customerIndex = store.customers.findIndex(
+      (customer) => customer.customerId === customerId
+    );
+    if (customerIndex === -1) return { ok: false, code: "NOT_FOUND" };
+
+    const current = store.customers[customerIndex];
+    const email = input.email.trim().toLowerCase();
+    const mobile = input.mobile.trim();
+    const emailChanged = email !== current.email.toLowerCase();
+    const mobileChanged = mobile !== current.mobile;
+
+    if (
+      emailChanged &&
+      store.customers.some(
+        (customer) =>
+          customer.customerId !== customerId &&
+          customer.email.toLowerCase() === email
+      )
+    ) {
+      return { ok: false, code: "EMAIL_TAKEN" };
+    }
+    if (
+      mobileChanged &&
+      store.customers.some(
+        (customer) =>
+          customer.customerId !== customerId && customer.mobile === mobile
+      )
+    ) {
+      return { ok: false, code: "MOBILE_TAKEN" };
+    }
+
+    const findValidOtp = (
+      target: string,
+      code: string | undefined,
+      channel: OtpChannel,
+      purpose: "profile_email" | "profile_mobile"
+    ) =>
+      code
+        ? store.otps.findIndex(
+            (otp) =>
+              otpTarget(otp) === target &&
+              otpChannel(otp) === channel &&
+              otp.purpose === purpose &&
+              !otp.consumedAt &&
+              new Date(otp.expiresAt).getTime() > Date.now() &&
+              otp.code === code.trim()
+          )
+        : -1;
+
+    const emailOtpIndex = emailChanged
+      ? findValidOtp(email, input.emailCode, "email", "profile_email")
+      : -1;
+    if (emailChanged && emailOtpIndex === -1) {
+      return { ok: false, code: "OTP_INVALID" };
+    }
+    const mobileOtpIndex = mobileChanged
+      ? findValidOtp(mobile, input.mobileCode, "mobile", "profile_mobile")
+      : -1;
+    if (mobileChanged && mobileOtpIndex === -1) {
+      return { ok: false, code: "OTP_INVALID" };
+    }
+
+    const now = new Date().toISOString();
+    if (emailOtpIndex !== -1) store.otps[emailOtpIndex].consumedAt = now;
+    if (mobileOtpIndex !== -1) store.otps[mobileOtpIndex].consumedAt = now;
+    const updatedCustomer: CustomerRecord = {
+      ...current,
+      name: input.name.trim(),
+      email,
+      mobile,
+      emailVerifiedAt: emailChanged ? now : current.emailVerifiedAt,
+      mobileVerifiedAt: mobileChanged ? now : current.mobileVerifiedAt,
+    };
+    store.customers[customerIndex] = updatedCustomer;
+    await writeStore(store);
+    return { ok: true, customer: updatedCustomer };
   },
 
   // ---- Sessions ----
@@ -378,8 +853,7 @@ export const usersRepo = {
     input: Omit<SavedAddressRecord, "addressId" | "customerId" | "createdAt">
   ): Promise<SavedAddressRecord> {
     const store = await readStore();
-    const isFirst = !store.addresses.some((a) => a.customerId === customerId);
-    const makeDefault = input.isDefault || isFirst;
+    const makeDefault = input.isDefault;
 
     if (makeDefault) {
       store.addresses = store.addresses.map((a) =>
@@ -459,20 +933,13 @@ export const usersRepo = {
   // ---- Reviews ----
   async listReviewsBySlug(slug: string): Promise<ReviewRecord[]> {
     const store = await readStore();
-    return getPublishedReviews(store.reviews)
+    return store.reviews
       .filter((r) => r.productSlug === slug)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
 
   async addReview(
-    input: Omit<
-      ReviewRecord,
-      | "reviewId"
-      | "createdAt"
-      | "reviewStatus"
-      | "rejectionReason"
-      | "moderationHistory"
-    >
+    input: Omit<ReviewRecord, "reviewId" | "createdAt">
   ): Promise<{ ok: true; review: ReviewRecord } | { ok: false; code: "REVIEW_EXISTS" }> {
     const store = await readStore();
     const exists = store.reviews.some(
@@ -485,9 +952,6 @@ export const usersRepo = {
       ...input,
       reviewId: randomUUID(),
       createdAt: new Date().toISOString(),
-      reviewStatus: "published",
-      rejectionReason: null,
-      moderationHistory: [],
     };
     store.reviews.unshift(review);
     await writeStore(store);
@@ -499,87 +963,11 @@ export const usersRepo = {
     return [...store.reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
 
-  async getPublishedRatingSummaries(): Promise<
-    Record<string, { reviewCount: number; avgRating: number }>
-  > {
+  async adminDeleteReview(reviewId: string): Promise<boolean> {
     const store = await readStore();
-    return summarizePublishedReviews(store.reviews);
-  },
-
-  async moderateReview(
-    reviewId: string,
-    action: "reject" | "restore",
-    actor: string,
-    rejectionReason?: string
-  ): Promise<
-    | { ok: true; review: ReviewRecord }
-    | {
-        ok: false;
-        code: "NOT_FOUND" | "INVALID_TRANSITION" | "REJECTION_REASON_REQUIRED";
-      }
-  > {
-    const store = await readStore();
-    const index = store.reviews.findIndex((review) => review.reviewId === reviewId);
-    if (index === -1) return { ok: false, code: "NOT_FOUND" };
-
-    const review = store.reviews[index];
-    const reason = rejectionReason?.trim() ?? "";
-    if (action === "reject" && !reason) {
-      return { ok: false, code: "REJECTION_REASON_REQUIRED" };
-    }
-    if (
-      (action === "reject" && review.reviewStatus !== "published") ||
-      (action === "restore" &&
-        (review.reviewStatus !== "rejected" ||
-          DEMO_REVIEW_IDS.has(review.reviewId)))
-    ) {
-      return { ok: false, code: "INVALID_TRANSITION" };
-    }
-
-    const timestamp = new Date().toISOString();
-    const event: ReviewModerationEvent = {
-      eventId: randomUUID(),
-      action: action === "reject" ? "rejected" : "restored",
-      actor,
-      timestamp,
-      ...(action === "reject"
-        ? { reason }
-        : review.rejectionReason
-        ? { reason: review.rejectionReason }
-        : {}),
-    };
-    const updated: ReviewRecord = {
-      ...review,
-      reviewStatus: action === "reject" ? "rejected" : "published",
-      rejectionReason: action === "reject" ? reason : null,
-      moderationHistory: [...review.moderationHistory, event],
-    };
-    store.reviews[index] = updated;
-    await writeStore(store);
-    return { ok: true, review: updated };
-  },
-
-  async adminDeleteReview(reviewId: string, actor: string): Promise<boolean> {
-    const store = await readStore();
-    const index = store.reviews.findIndex((review) => review.reviewId === reviewId);
-    if (index === -1 || store.reviews[index].reviewStatus === "deleted") {
-      return false;
-    }
-    const timestamp = new Date().toISOString();
-    const review = store.reviews[index];
-    store.reviews[index] = {
-      ...review,
-      reviewStatus: "deleted",
-      moderationHistory: [
-        ...review.moderationHistory,
-        {
-          eventId: randomUUID(),
-          action: "deleted",
-          actor,
-          timestamp,
-        },
-      ],
-    };
+    const before = store.reviews.length;
+    store.reviews = store.reviews.filter((r) => r.reviewId !== reviewId);
+    if (store.reviews.length === before) return false;
     await writeStore(store);
     return true;
   },

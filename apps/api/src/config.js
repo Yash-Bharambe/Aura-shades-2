@@ -1,13 +1,19 @@
 import 'dotenv/config';
+import { randomBytes } from 'node:crypto';
+
+const configuredAuthSecret = process.env.AUTH_SECRET?.trim();
+if (process.env.NODE_ENV === 'production' && !configuredAuthSecret) {
+  throw new Error('AUTH_SECRET must be configured in production.');
+}
 
 export const config = {
   port: Number(process.env.PORT || 4000),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:4321',
-  authSecret: process.env.AUTH_SECRET || 'dev-only-secret-change-in-prod',
+  authSecret: configuredAuthSecret || randomBytes(32).toString('hex'),
 
   admin: {
-    email: process.env.ADMIN_EMAIL || 'owner@aurashades.in',
-    password: process.env.ADMIN_PASSWORD || 'change-me-admin',
+    email: process.env.ADMIN_EMAIL?.trim() || '',
+    password: process.env.ADMIN_PASSWORD || '',
   },
 
   pricing: {

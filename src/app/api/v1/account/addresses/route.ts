@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       city,
       state,
       pincode,
-      isDefault: Boolean(body.isDefault),
+      isDefault: body.isDefault === true,
     });
 
     return NextResponse.json({ address }, { status: 201 });

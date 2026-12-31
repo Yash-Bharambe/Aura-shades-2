@@ -9,11 +9,16 @@
   }
 }
 
+.signup-form,
+.signup-form * {
+  box-sizing: border-box;
+}
+
 @keyframes trust-marquee {
-  0% {
-    transform: translateX(0%);
+  from {
+    transform: translateX(0);
   }
-  100% {
+  to {
     transform: translateX(-50%);
   }
 }
@@ -24,17 +29,23 @@
   animation: trust-marquee 26s linear infinite;
 }
 
-.trust-marquee:hover .trust-marquee-track,
-.trust-marquee:active .trust-marquee-track,
-.trust-marquee:focus-within .trust-marquee-track {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .trust-marquee-track {
     animation: none;
     flex-wrap: wrap;
     width: auto;
     justify-content: center;
+  }
+
+  .trust-marquee-group {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .trust-marquee-group[aria-hidden="true"] {
+    display: none;
   }
 }

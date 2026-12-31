@@ -18,9 +18,9 @@ See [PROJECT_PLAN.md](./PROJECT_PLAN.md) for the full architecture, integration 
 # 1. Install workspace dependencies
 npm install
 
-# 2. Copy environment templates
+# 2. Copy environment templates, then set the required admin values
+cp .env.example .env.local
 cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env
 
 # 3. Run the Node API (http://localhost:4000)
 npm run dev:api
@@ -35,7 +35,12 @@ npm run build:web   # Outputs static site to apps/web/dist
 npm run start:api   # Starts Node API on PORT (default 4000)
 ```
 
-## Default Demo Credentials (change in `.env`)
-- **Owner (Admin):** `owner@aurashades.in` / `change-me-admin`
+## Admin Authentication
+
+Admin login is disabled until credentials are configured. Set `ADMIN_EMAIL`,
+`ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` in the Next.js app's `.env.local`.
+For the standalone API, set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `AUTH_SECRET`
+in `apps/api/.env`. Use unique, strong secrets and do not commit environment
+files. Templates are provided in `.env.example` and `apps/api/.env.example`.
 
 > When third-party keys (`RAZORPAY_*`, `SHIPROCKET_*`, `SMS_*`, `WHATSAPP_*`, `AZURE_*`) are blank, all integrations run safely in local mock mode.

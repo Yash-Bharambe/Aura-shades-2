@@ -5,15 +5,10 @@ import { useRouter } from "next/navigation";
 import { SunglassesArtwork } from "@/components/SunglassesArtwork";
 import { useCart } from "@/lib/cart-context";
 import {
-  discountPercent,
   formatINR,
-  formatTemplate,
+  pickLocalized,
   type Messages,
 } from "@/lib/i18n";
-import {
-  getProductDisplayName,
-  getVariantImages,
-} from "@/lib/product-presentation";
 import type { Locale, Product } from "@/lib/types";
 
 interface ProductCardProps {
@@ -35,7 +30,7 @@ function cleanDisplayTitle(raw: string): string {
 
 export function ProductCard({ product, locale, messages }: ProductCardProps) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { startBuyNow } = useCart();
 
   const defaultVariant =
     product.variants.find((v) => v.isAvailable && v.availableStock > 0) ??
@@ -43,14 +38,8 @@ export function ProductCard({ product, locale, messages }: ProductCardProps) {
 
   const price = defaultVariant?.priceOverride ?? product.price;
   const mrp = defaultVariant?.mrpOverride ?? product.mrp;
-  const productImage = defaultVariant
-    ? getVariantImages(defaultVariant)[0]
-    : undefined;
-  const off = discountPercent(mrp, price);
   const name = cleanDisplayTitle(
-    defaultVariant
-      ? getProductDisplayName(product, defaultVariant, locale)
-      : product.nameEn
+    pickLocalized(locale, product.nameEn, product.nameHi)
   );
   const inStock = Boolean(
     defaultVariant && defaultVariant.isAvailable && defaultVariant.availableStock > 0
@@ -60,54 +49,38 @@ export function ProductCard({ product, locale, messages }: ProductCardProps) {
     e.preventDefault();
     e.stopPropagation();
     if (!inStock || !defaultVariant) return;
-    addItem(
-      {
-        productVariantId: defaultVariant.productVariantId,
-        productId: product.productId,
-        slug: product.slug,
-        sku: defaultVariant.sku,
-        nameEn: cleanDisplayTitle(
-          getProductDisplayName(product, defaultVariant, "en")
-        ),
-        nameHi: product.nameHi,
-        variantLabel: defaultVariant.variantLabel,
-        frameColorEn: defaultVariant.frameColorEn,
-        frameColorHi: defaultVariant.frameColorHi,
-        lensColorEn: defaultVariant.lensColorEn,
-        lensColorHi: defaultVariant.lensColorHi,
-        frameHex: defaultVariant.frameHex,
-        lensHex: defaultVariant.lensHex,
-        frameType: product.frameType,
-        unitPrice: price,
-        unitMrp: mrp,
-        maxStock: defaultVariant.availableStock,
-      },
-      1
-    );
-    router.push(`/${locale}/checkout`);
+    startBuyNow({
+      productVariantId: defaultVariant.productVariantId,
+      productId: product.productId,
+      slug: product.slug,
+      sku: defaultVariant.sku,
+      nameEn: cleanDisplayTitle(product.nameEn),
+      nameHi: product.nameHi,
+      variantLabel: defaultVariant.variantLabel,
+      frameColorEn: defaultVariant.frameColorEn,
+      frameColorHi: defaultVariant.frameColorHi,
+      lensColorEn: defaultVariant.lensColorEn,
+      lensColorHi: defaultVariant.lensColorHi,
+      frameHex: defaultVariant.frameHex,
+      lensHex: defaultVariant.lensHex,
+      frameType: product.frameType,
+      unitPrice: price,
+      unitMrp: mrp,
+      maxStock: defaultVariant.availableStock,
+    });
+    router.push(`/${locale}/checkout?mode=buy-now`);
   };
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-md">
+    <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-md">
       <Link
         href={`/${locale}/products/${product.slug}`}
-        className="relative block aspect-square w-full overflow-hidden bg-slate-50"
+        className="block aspect-square w-full overflow-hidden bg-slate-50"
       >
-        {off > 0 && (
-          <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
-            {formatTemplate(messages.product.off, { percent: off })}
-          </span>
-        )}
-        {product.polarized && (
-          <span className="absolute right-2.5 top-2.5 z-10 rounded-full bg-slate-900/90 px-2 py-0.5 text-[10px] font-semibold text-white">
-            {messages.product.polarizedBadge}
-          </span>
-        )}
-
-        {productImage ? (
+        {defaultVariant?.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={productImage.imageUrl}
+            src={defaultVariant.imageUrl}
             alt={name}
             className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
           />
@@ -125,16 +98,16 @@ export function ProductCard({ product, locale, messages }: ProductCardProps) {
 
       <div className="flex flex-1 flex-col p-3">
         <Link href={`/${locale}/products/${product.slug}`} className="block">
-          <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-slate-900 sm:text-base">
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-slate-900 sm:text-base">
             {name}
           </h3>
 
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-base font-bold text-slate-900">
+          <div className="mt-1 flex min-h-6 flex-nowrap items-baseline gap-2">
+            <span className="shrink-0 whitespace-nowrap text-base font-bold text-slate-900">
               {formatINR(price, locale)}
             </span>
             {mrp > price && (
-              <span className="text-xs text-slate-400 line-through">
+              <span className="shrink-0 whitespace-nowrap text-xs text-slate-400 line-through">
                 {formatINR(mrp, locale)}
               </span>
             )}
@@ -145,7 +118,7 @@ export function ProductCard({ product, locale, messages }: ProductCardProps) {
           type="button"
           disabled={!inStock}
           onClick={handleBuyNow}
-          className="mt-3 inline-flex min-h-[40px] w-full items-center justify-center rounded-lg bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+          className="mt-auto inline-flex min-h-[40px] w-full items-center justify-center rounded-lg bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
         >
           {inStock ? messages.product.buyNow : messages.product.outOfStock}
         </button>

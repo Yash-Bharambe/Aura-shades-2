@@ -8,6 +8,8 @@ export interface PublicCustomer {
   name: string;
   mobile: string;
   email: string;
+  mobileVerified: boolean;
+  emailVerified: boolean;
   whatsappOptIn: boolean;
   createdAt: string;
 }

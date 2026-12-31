@@ -39,6 +39,9 @@ router.post('/staff/login', (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
 
+  if (!config.admin.email || !config.admin.password) {
+    return res.status(503).json({ ok: false, error: 'Admin authentication is not configured' });
+  }
   if (email !== config.admin.email.toLowerCase() || password !== config.admin.password) {
     return res.status(401).json({ ok: false, error: 'Invalid credentials' });
   }

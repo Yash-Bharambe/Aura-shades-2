@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { getMessages, normalizeLocale } from "@/lib/i18n";
 import type { StoredOrder } from "@/lib/repos/orders";
@@ -68,14 +67,6 @@ export default function AccountOrdersPage() {
 
   return (
     <div className="space-y-5">
-      <Link
-        href={`/${locale}/account`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span>{messages.account.title}</span>
-      </Link>
-
       <h1 className="text-2xl font-bold text-slate-900">
         {messages.account.orders}
       </h1>

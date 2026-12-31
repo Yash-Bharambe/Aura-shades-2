@@ -1,22 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   Banknote,
   CheckCircle2,
   CreditCard,
+  Minus,
+  Plus,
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
 import { QuoteSummary } from "@/components/QuoteSummary";
+import { useAuth } from "@/lib/auth-context";
 import { useCart } from "@/lib/cart-context";
 import { INDIAN_STATES_AND_UTS } from "@/lib/checkout/constants";
 import { formatPaiseINR, type QuoteResult } from "@/lib/checkout/money";
 import { formatTemplate, getMessages, normalizeLocale, pickLocalized } from "@/lib/i18n";
+import type { SavedAddressRecord } from "@/lib/repos/users";
 
 type Step = 1 | 2 | 3;
+type AddressLabelKind = "Home" | "Work" | "Custom";
+
+function getAddressLabelSelection(label: string): {
+  kind: AddressLabelKind;
+  customLabel: string;
+} {
+  const normalizedLabel = label.trim();
+  if (normalizedLabel === "Work") return { kind: "Work", customLabel: "" };
+  if (normalizedLabel && normalizedLabel !== "Home") {
+    return { kind: "Custom", customLabel: normalizedLabel };
+  }
+  return { kind: "Home", customLabel: "" };
+}
 
 interface MockRazorpayState {
   orderId: string;
@@ -31,12 +49,28 @@ interface CodOtpState {
   devMockOtp: string;
 }
 
-export default function CheckoutPage() {
+function CheckoutContent() {
   const params = useParams<{ locale: string }>();
   const locale = normalizeLocale(params?.locale);
   const messages = getMessages(locale);
   const router = useRouter();
-  const { items, couponCode, hydrated, clearCart } = useCart();
+  const searchParams = useSearchParams();
+  const {
+    items: cartItems,
+    buyNowItem,
+    couponCode: cartCouponCode,
+    hydrated,
+    updateBuyNowQty,
+    clearBuyNow,
+    clearCart,
+  } = useCart();
+  const { customer } = useAuth();
+  const isBuyNowMode = searchParams.get("mode") === "buy-now";
+  const items = useMemo(
+    () => (isBuyNowMode ? (buyNowItem ? [buyNowItem] : []) : cartItems),
+    [isBuyNowMode, buyNowItem, cartItems]
+  );
+  const couponCode = isBuyNowMode ? null : cartCouponCode;
 
   const [step, setStep] = useState<Step>(1);
   const [address, setAddress] = useState({
@@ -49,6 +83,15 @@ export default function CheckoutPage() {
     state: "Maharashtra",
     pincode: "",
   });
+  const [addressLabelKind, setAddressLabelKind] =
+    useState<AddressLabelKind>("Home");
+  const [customAddressLabel, setCustomAddressLabel] = useState("");
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddressRecord[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [addressBookLoading, setAddressBookLoading] = useState(false);
+  const [addressBookError, setAddressBookError] = useState(false);
+  const [saveAsDefaultAddress, setSaveAsDefaultAddress] = useState(false);
+  const [savingAddress, setSavingAddress] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"prepaid" | "cod">("prepaid");
   const [onlineMethod, setOnlineMethod] = useState<
     "upi" | "credit_card" | "debit_card"
@@ -62,6 +105,79 @@ export default function CheckoutPage() {
   const [mockRazorpay, setMockRazorpay] = useState<MockRazorpayState | null>(null);
   const [codOtp, setCodOtp] = useState<CodOtpState | null>(null);
   const [otpInput, setOtpInput] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!customer) {
+      setSavedAddresses([]);
+      setSelectedAddressId("");
+      setSaveAsDefaultAddress(false);
+      return;
+    }
+
+    setAddressBookLoading(true);
+    setAddressBookError(false);
+    fetch("/api/v1/account/addresses", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Address book request failed.");
+        const data = await response.json();
+        if (cancelled) return;
+        const addresses: SavedAddressRecord[] = data.addresses ?? [];
+        setSavedAddresses(addresses);
+        setSaveAsDefaultAddress(addresses.length === 0);
+        const preferred = addresses.find((item) => item.isDefault) ?? addresses[0];
+        if (preferred) {
+          setSelectedAddressId(preferred.addressId);
+          const labelSelection = getAddressLabelSelection(preferred.label);
+          setAddressLabelKind(labelSelection.kind);
+          setCustomAddressLabel(labelSelection.customLabel);
+          setAddress((current) =>
+            current.line1.trim()
+              ? current
+              : {
+                  ...current,
+                  recipient: preferred.recipient,
+                  mobile: preferred.mobile,
+                  line1: preferred.line1,
+                  line2: preferred.line2 ?? "",
+                  landmark: preferred.landmark ?? "",
+                  city: preferred.city,
+                  state: preferred.state,
+                  pincode: preferred.pincode,
+                }
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAddressBookError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setAddressBookLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [customer]);
+
+  const selectedAddress = savedAddresses.find(
+    (item) => item.addressId === selectedAddressId
+  );
+  const addressLabel =
+    addressLabelKind === "Custom"
+      ? customAddressLabel.trim()
+      : addressLabelKind;
+  const selectedAddressMatches =
+    selectedAddress &&
+    selectedAddress.label === addressLabel &&
+    selectedAddress.recipient === address.recipient &&
+    selectedAddress.mobile === address.mobile &&
+    selectedAddress.line1 === address.line1 &&
+    (selectedAddress.line2 ?? "") === address.line2 &&
+    (selectedAddress.landmark ?? "") === address.landmark &&
+    selectedAddress.city === address.city &&
+    selectedAddress.state === address.state &&
+    selectedAddress.pincode === address.pincode;
 
   useEffect(() => {
     if (!hydrated || items.length === 0) return;
@@ -123,8 +239,12 @@ export default function CheckoutPage() {
     );
   }
 
-  const handleAddressNext = (e: React.FormEvent) => {
+  const handleAddressNext = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!addressLabel) {
+      setError(messages.account.customLabelRequired);
+      return;
+    }
     if (!address.recipient.trim() || address.recipient.trim().length < 2) {
       setError("Enter recipient full name.");
       return;
@@ -145,7 +265,48 @@ export default function CheckoutPage() {
       setError("Enter a valid 6-digit Indian pincode.");
       return;
     }
+    if (customer && addressBookLoading) {
+      setError(messages.checkout.addressBookLoadFailed);
+      return;
+    }
+    if (customer && addressBookError) {
+      setError(messages.checkout.addressBookLoadFailed);
+      return;
+    }
     setError(null);
+    if (customer && !selectedAddressMatches) {
+      setSavingAddress(true);
+      try {
+        const response = await fetch("/api/v1/account/addresses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            label: addressLabel,
+            ...address,
+            isDefault: saveAsDefaultAddress,
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          setError(data?.error?.message ?? messages.checkout.addressBookSaveFailed);
+          return;
+        }
+        const saved: SavedAddressRecord = data.address;
+        setSavedAddresses((current) => [
+          ...(saved.isDefault
+            ? current.map((item) => ({ ...item, isDefault: false }))
+            : current),
+          saved,
+        ]);
+        setSelectedAddressId(saved.addressId);
+        setSaveAsDefaultAddress(false);
+      } catch {
+        setError(messages.checkout.addressBookSaveFailed);
+        return;
+      } finally {
+        setSavingAddress(false);
+      }
+    }
     setStep(2);
   };
 
@@ -223,7 +384,8 @@ export default function CheckoutPage() {
         return;
       }
 
-      clearCart();
+      if (isBuyNowMode) clearBuyNow();
+      else clearCart();
       router.push(`/${locale}/orders/${mockRazorpay.orderId}`);
     } finally {
       setSubmitting(false);
@@ -249,7 +411,8 @@ export default function CheckoutPage() {
         setError(data?.error?.message ?? "Invalid OTP.");
         return;
       }
-      clearCart();
+      if (isBuyNowMode) clearBuyNow();
+      else clearCart();
       router.push(`/${locale}/orders/${codOtp.orderId}`);
     } finally {
       setSubmitting(false);
@@ -299,9 +462,165 @@ export default function CheckoutPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-2">
           {step === 1 && (
             <form onSubmit={handleAddressNext} className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">
-                {messages.checkout.addressTitle}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  {messages.checkout.addressTitle}
+                </h2>
+                <button
+                  type="button"
+                  disabled={!customer?.name.trim() && !customer?.mobile.trim()}
+                  onClick={() => {
+                    if (!customer) return;
+                    const profileMobile = customer.mobile
+                      .replace(/\D/g, "")
+                      .slice(-10);
+                    setAddress((current) => ({
+                      ...current,
+                      recipient: customer.name.trim() || current.recipient,
+                      mobile: profileMobile || current.mobile,
+                    }));
+                  }}
+                  className="min-h-[40px] rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {messages.checkout.useProfileDetails}
+                </button>
+              </div>
+              {(!customer?.name.trim() || !customer?.mobile.trim()) && (
+                <p className="text-xs text-slate-500">
+                  {messages.checkout.profileDetailsUnavailable}
+                </p>
+              )}
+
+              {customer && addressBookLoading && (
+                <p className="text-xs text-slate-500">
+                  {messages.cart.loadingQuote}
+                </p>
+              )}
+              {customer && addressBookError && (
+                <p role="alert" className="text-xs text-rose-700">
+                  {messages.checkout.addressBookLoadFailed}
+                </p>
+              )}
+              {customer && !addressBookLoading && savedAddresses.length > 0 && (
+                <label className="block text-xs">
+                  <span className="mb-1 block font-semibold text-slate-700">
+                    {messages.checkout.savedAddresses}
+                  </span>
+                  <select
+                    value={selectedAddressId}
+                    onChange={(event) => {
+                      const addressId = event.target.value;
+                      setSelectedAddressId(addressId);
+                      setSaveAsDefaultAddress(false);
+                      if (!addressId) {
+                        setAddressLabelKind("Home");
+                        setCustomAddressLabel("");
+                        setAddress((current) => ({
+                          ...current,
+                          recipient: customer.name,
+                          mobile: customer.mobile,
+                          line1: "",
+                          line2: "",
+                          landmark: "",
+                          city: "",
+                          state: "Maharashtra",
+                          pincode: "",
+                        }));
+                        return;
+                      }
+                      const selected = savedAddresses.find(
+                        (item) => item.addressId === addressId
+                      );
+                      if (selected) {
+                        const labelSelection = getAddressLabelSelection(
+                          selected.label
+                        );
+                        setAddressLabelKind(labelSelection.kind);
+                        setCustomAddressLabel(labelSelection.customLabel);
+                        setAddress({
+                          recipient: selected.recipient,
+                          mobile: selected.mobile,
+                          line1: selected.line1,
+                          line2: selected.line2 ?? "",
+                          landmark: selected.landmark ?? "",
+                          city: selected.city,
+                          state: selected.state,
+                          pincode: selected.pincode,
+                        });
+                      }
+                    }}
+                    className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                  >
+                    <option value="">{messages.checkout.enterNewAddress}</option>
+                    {savedAddresses.map((item) => (
+                      <option key={item.addressId} value={item.addressId}>
+                        {item.label} — {item.recipient}, {item.city}
+                        {item.isDefault ? ` (${messages.account.defaultBadge})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-xs">
+                  <span className="mb-1 block font-semibold text-slate-700">
+                    {messages.account.addressLabel}
+                  </span>
+                  <select
+                    value={addressLabelKind}
+                    onChange={(event) => {
+                      const labelKind = event.target.value;
+                      if (
+                        labelKind === "Home" ||
+                        labelKind === "Work" ||
+                        labelKind === "Custom"
+                      ) {
+                        setAddressLabelKind(labelKind);
+                        if (labelKind !== "Custom") {
+                          setCustomAddressLabel("");
+                        }
+                      }
+                    }}
+                    className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                  >
+                    <option value="Home">{messages.account.labelHome}</option>
+                    <option value="Work">{messages.account.labelWork}</option>
+                    <option value="Custom">{messages.account.labelCustom}</option>
+                  </select>
+                </label>
+                {addressLabelKind === "Custom" && (
+                  <label className="block text-xs">
+                    <span className="mb-1 block font-semibold text-slate-700">
+                      {messages.account.labelCustom}
+                    </span>
+                    <input
+                      required
+                      value={customAddressLabel}
+                      onChange={(event) =>
+                        setCustomAddressLabel(event.target.value)
+                      }
+                      placeholder={messages.account.customLabelPlaceholder}
+                      className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm"
+                    />
+                  </label>
+                )}
+              </div>
+              {customer &&
+                !addressBookLoading &&
+                !addressBookError &&
+                !selectedAddressMatches && (
+                  <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={saveAsDefaultAddress}
+                      onChange={(event) =>
+                        setSaveAsDefaultAddress(event.target.checked)
+                      }
+                      className="h-4 w-4 accent-slate-900"
+                    />
+                    <span>{messages.checkout.saveAsDefaultAddress}</span>
+                  </label>
+                )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-xs">
@@ -438,9 +757,13 @@ export default function CheckoutPage() {
 
               <button
                 type="submit"
-                className="min-h-[50px] w-full rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800 sm:w-auto"
+                disabled={savingAddress || addressBookLoading}
+                className="min-h-[50px] w-full rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50 sm:w-auto"
               >
-                {messages.checkout.nextPayment} →
+                {savingAddress
+                  ? messages.checkout.processing
+                  : messages.checkout.nextPayment}{" "}
+                →
               </button>
             </form>
           )}
@@ -625,6 +948,44 @@ export default function CheckoutPage() {
 
         {/* Side Quote Summary */}
         <div className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
+          {isBuyNowMode && buyNowItem && (
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-900">
+                  {pickLocalized(locale, buyNowItem.nameEn, buyNowItem.nameHi)}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {buyNowItem.variantLabel} · ₹{buyNowItem.unitPrice}
+                </p>
+              </div>
+              <div className="inline-flex shrink-0 items-center rounded-lg border border-slate-300">
+                <button
+                  type="button"
+                  disabled={buyNowItem.quantity <= 1}
+                  onClick={() => updateBuyNowQty(buyNowItem.quantity - 1)}
+                  aria-label={messages.checkout.decreaseQuantity}
+                  className="inline-flex h-9 w-9 items-center justify-center text-slate-700 disabled:opacity-30"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span className="w-7 text-center text-sm font-bold text-slate-900">
+                  {buyNowItem.quantity}
+                </span>
+                <button
+                  type="button"
+                  disabled={
+                    buyNowItem.quantity >=
+                    Math.min(100, buyNowItem.maxStock)
+                  }
+                  onClick={() => updateBuyNowQty(buyNowItem.quantity + 1)}
+                  aria-label={messages.checkout.increaseQuantity}
+                  className="inline-flex h-9 w-9 items-center justify-center text-slate-700 disabled:opacity-30"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
           {quote ? (
             <>
               <QuoteSummary
@@ -761,5 +1122,20 @@ export default function CheckoutPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          aria-busy="true"
+          className="min-h-32 rounded-2xl border border-slate-200 bg-white"
+        />
+      }
+    >
+      <CheckoutContent />
+    </Suspense>
   );
 }

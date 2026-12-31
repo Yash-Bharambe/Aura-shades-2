@@ -3,3 +3,9 @@ node_modules/
 *.tsbuildinfo
 .env*
 !.env.example
+data/users.json
+data/orders.json
+apps/api/src/data/store.json
+apps/api/node_modules/
+apps/web/node_modules/
+apps/web/.astro/

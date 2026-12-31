@@ -23,7 +23,7 @@ export function Footer({ locale, messages }: FooterProps) {
 
   return (
     <footer className="mt-12 border-t border-slate-200 bg-slate-950 text-slate-300">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         {/* Brand */}
         <div>
           <Link href={`/${locale}`} className="inline-block rounded-lg bg-white p-1.5">
@@ -39,7 +39,7 @@ export function Footer({ locale, messages }: FooterProps) {
 
         {/* Connect With Us */}
         <div>
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h4 className="text-sm font-semibold uppercase leading-5 tracking-wider text-white">
             {messages.footer.connectWithUs}
           </h4>
           <ul className="mt-3 space-y-2.5 text-sm">
@@ -66,7 +66,7 @@ export function Footer({ locale, messages }: FooterProps) {
 
         {/* Stay Connected */}
         <div>
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h4 className="text-sm font-semibold uppercase leading-5 tracking-wider text-white">
             {messages.footer.stayConnected}
           </h4>
           <div className="mt-3 flex items-center gap-2.5">
@@ -106,7 +106,7 @@ export function Footer({ locale, messages }: FooterProps) {
             type="button"
             onClick={() => setInfoOpen((prev) => !prev)}
             aria-expanded={infoOpen}
-            className="flex min-h-[44px] w-full items-center justify-between border-b border-slate-800 text-sm font-semibold uppercase tracking-wider text-white"
+            className="flex min-h-[44px] w-full items-start justify-between p-0 text-sm font-semibold uppercase leading-5 tracking-wider text-white lg:min-h-0"
           >
             <span>{messages.footer.information}</span>
             {infoOpen ? (

@@ -32,43 +32,24 @@ export default async function HomePage({
           />
           <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-slate-950/25" />
 
-          <div className="relative mx-auto flex min-h-[380px] max-w-6xl flex-col justify-center px-4 py-14 sm:min-h-[460px] sm:py-20">
-            <span className="w-fit rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-sm">
-              {messages.home.bannerEyebrow}
-            </span>
-            <h1 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
+          <div className="relative mx-auto flex min-h-[380px] max-w-6xl flex-col justify-start px-4 pb-14 pt-12 sm:min-h-[460px] sm:pb-20 sm:pt-16">
+            <h1 className="max-w-2xl text-3xl font-extrabold leading-tight drop-shadow-sm sm:text-5xl">
               {pickLocalized(locale, hero.titleEn, hero.titleHi)}
             </h1>
-            <p className="mt-3 max-w-xl text-sm text-slate-200 sm:text-base">
-              {pickLocalized(locale, hero.subtitleEn, hero.subtitleHi)}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href={`/${locale}/products`}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-amber-400 px-6 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
-              >
-                <span>
-                  {pickLocalized(locale, hero.ctaLabelEn, hero.ctaLabelHi)}
-                </span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
           </div>
         </section>
       )}
 
       {/* Featured products */}
       <section id="featured" className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-              {messages.home.featured}
-            </h2>
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-slate-900 sm:text-3xl">
+            {messages.home.featured}
+          </h2>
 
           <Link
             href={`/${locale}/products`}
-            className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline"
           >
             <span>{messages.home.viewAll}</span>
             <ArrowRight className="h-4 w-4" />

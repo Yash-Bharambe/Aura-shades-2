@@ -26,7 +26,12 @@ export interface ShippingProvider {
 }
 
 export interface OtpProvider {
-  sendOtp(target: string, code: string, locale: "en" | "hi"): Promise<void>;
+  sendOtp(
+    target: string,
+    code: string,
+    locale: "en" | "hi",
+    channel?: "mobile" | "email"
+  ): Promise<void>;
 }
 
 export interface UploadProvider {

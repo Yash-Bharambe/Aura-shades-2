@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
 import { mockPaymentProvider } from "@/lib/adapters/mock";
-import { ordersRepo, type OrderAuditEvent } from "@/lib/repos/orders";
+import { ordersRepo } from "@/lib/repos/orders";
 
 export async function POST(
   req: NextRequest,
@@ -21,20 +20,6 @@ export async function POST(
 
     if (order.orderStatus === "confirmed" && order.paymentStatus === "paid") {
       return NextResponse.json({ order });
-    }
-    if (
-      order.orderStatus !== "pending_payment" ||
-      order.paymentMethod !== "prepaid"
-    ) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_PAYMENT_STATE",
-            message: "Payment cannot be recorded for this order state.",
-          },
-        },
-        { status: 409 }
-      );
     }
 
     const valid = await mockPaymentProvider.verifyCallback({
@@ -59,40 +44,16 @@ export async function POST(
       body.method === "credit_card" || body.method === "debit_card"
         ? body.method
         : "upi";
-    const capturedAt = new Date().toISOString();
-    const paymentEvent: OrderAuditEvent = {
-      eventId: randomUUID(),
-      timestamp: capturedAt,
-      action: "payment_captured",
-      note: `Mock Razorpay capture · ${String(body.razorpayPaymentId)}`,
-      actor: "system",
-    };
 
-    const update = await ordersRepo.updateIfUnchanged(order.orderId, order.updatedAt, {
+    const updated = await ordersRepo.update(order.orderId, {
       orderStatus: "confirmed",
       paymentStatus: "paid",
       paymentMethodDetail: methodDetail,
       gatewayPaymentId: String(body.razorpayPaymentId),
       expiresAt: null,
-      statusHistory: [...(order.statusHistory ?? []), paymentEvent],
     });
-    if (update.status !== "updated") {
-      const latest = await ordersRepo.findById(order.orderId);
-      if (latest?.orderStatus === "confirmed" && latest.paymentStatus === "paid") {
-        return NextResponse.json({ order: latest });
-      }
-      return NextResponse.json(
-        {
-          error: {
-            code: "ORDER_CHANGED",
-            message: "Order changed while payment was being verified.",
-          },
-        },
-        { status: 409 }
-      );
-    }
 
-    return NextResponse.json({ order: update.order });
+    return NextResponse.json({ order: updated });
   } catch {
     return NextResponse.json(
       { error: { code: "VALIDATION_FAILED", message: "Invalid payment payload." } },

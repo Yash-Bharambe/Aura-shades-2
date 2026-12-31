@@ -29,7 +29,6 @@ export interface ProductVariant {
   productVariantId: string;
   productId: string;
   sku: string;
-  size?: "small" | "medium" | "large" | "free";
   variantLabel: string;
   frameColorEn: string;
   frameColorHi: string | null;
@@ -40,21 +39,9 @@ export interface ProductVariant {
   priceOverride: number | null;
   mrpOverride: number | null;
   imageUrl?: string | null;
-  images?: ProductVariantImage[];
   modelNum?: string | null;
   isAvailable: boolean;
   availableStock: number;
-}
-
-export interface ProductVariantImage {
-  imageId: string;
-  productVariantId: string;
-  imageUrl: string;
-  blobPath?: string | null;
-  altText: string | null;
-  sortOrder: number;
-  isPrimary: boolean;
-  mediaType: "image";
 }
 
 export interface RatingSummary {

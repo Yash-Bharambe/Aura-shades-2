@@ -156,4 +156,63 @@ describe("catalog stock operations", () => {
     });
     expect(JSON.parse(storage.contents).inventory[0].quantityReserved).toBe(1);
   });
+
+  it("only exposes active banners inside their configured schedule", async () => {
+    seedCatalog();
+    storage.contents = JSON.stringify({
+      ...JSON.parse(storage.contents),
+      banners: [
+        {
+          bannerId: "future",
+          titleEn: "Future",
+          sortOrder: 1,
+          isActive: true,
+          startsAt: "2099-01-01T00:00:00.000Z",
+          endsAt: null,
+        },
+        {
+          bannerId: "visible",
+          titleEn: "Visible",
+          sortOrder: 2,
+          isActive: true,
+          startsAt: null,
+          endsAt: "2099-01-01T00:00:00.000Z",
+        },
+        {
+          bannerId: "disabled",
+          titleEn: "Disabled",
+          sortOrder: 3,
+          isActive: false,
+          startsAt: null,
+          endsAt: null,
+        },
+      ],
+    });
+
+    await expect(catalogRepo.getBanners()).resolves.toMatchObject([
+      { bannerId: "visible" },
+    ]);
+  });
+
+  it("keeps category slugs unique and immutable after creation", async () => {
+    seedCatalog();
+    const category = {
+      categoryId: "cat-first",
+      slug: "first",
+      nameEn: "First",
+      nameHi: null,
+      sortOrder: 1,
+      isActive: true,
+    };
+    await catalogRepo.saveCategory(category);
+    await expect(
+      catalogRepo.saveCategory({
+        ...category,
+        categoryId: "cat-duplicate",
+      })
+    ).rejects.toThrow("DUPLICATE_SLUG");
+    await expect(
+      catalogRepo.saveCategory({ ...category, slug: "changed" })
+    ).rejects.toThrow("CATEGORY_SLUG_IMMUTABLE");
+  });
 });

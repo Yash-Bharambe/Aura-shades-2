@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { catalogRepo } from "@/lib/repos/catalog";
-import { expirePendingOrders } from "@/lib/repos/order-stock";
+import { expireOrdersAndReleaseCoupons } from "@/lib/repos/order-coupon-lifecycle";
 import { ordersRepo } from "@/lib/repos/orders";
 
 const IST_OFFSET_MS = 330 * 60_000;
@@ -13,7 +13,7 @@ function num(value: string) { const result = Number(value); return Number.isFini
 export async function GET(req: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
-  await expirePendingOrders();
+  await expireOrdersAndReleaseCoupons();
   const now = Date.now();
   const range = req.nextUrl.searchParams.get("range") ?? "7d";
   const dayStart = istDayStartMs(now);

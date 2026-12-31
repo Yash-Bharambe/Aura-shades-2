@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentCustomer } from "@/lib/auth";
-import { expirePendingOrders } from "@/lib/repos/order-stock";
+import { expireOrdersAndReleaseCoupons } from "@/lib/repos/order-coupon-lifecycle";
 import { ordersRepo } from "@/lib/repos/orders";
 
 export async function GET() {
@@ -11,7 +11,7 @@ export async function GET() {
       { status: 401 }
     );
   }
-  await expirePendingOrders();
+  await expireOrdersAndReleaseCoupons();
   const orders = await ordersRepo.listByCustomer(customer.customerId);
   return NextResponse.json({ orders });
 }

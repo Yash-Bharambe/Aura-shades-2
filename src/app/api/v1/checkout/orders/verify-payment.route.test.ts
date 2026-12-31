@@ -5,6 +5,7 @@ import type { StoredOrder } from "@/lib/repos/orders";
 const mocks = vi.hoisted(() => ({
   verifyCallback: vi.fn(),
   releaseOrderReservation: vi.fn(),
+  releaseCoupon: vi.fn(),
   findById: vi.fn(),
   updateIfUnchanged: vi.fn(),
   order: null as StoredOrder | null,
@@ -23,6 +24,10 @@ vi.mock("@/lib/repos/orders", () => ({
     findById: mocks.findById,
     updateIfUnchanged: mocks.updateIfUnchanged,
   },
+}));
+
+vi.mock("@/lib/repos/coupons", () => ({
+  couponRepo: { releaseForOrder: mocks.releaseCoupon },
 }));
 
 import { POST } from "./[id]/verify-payment/route";
@@ -88,6 +93,7 @@ describe("late prepaid payment", () => {
     mocks.order = makeOrder();
     mocks.verifyCallback.mockReset().mockResolvedValue(true);
     mocks.releaseOrderReservation.mockReset().mockResolvedValue(undefined);
+    mocks.releaseCoupon.mockReset().mockResolvedValue(true);
     mocks.findById.mockImplementation(async () => mocks.order);
     mocks.updateIfUnchanged.mockImplementation(
       async (_id: string, expected: string, patch: Partial<StoredOrder>) => {
@@ -121,6 +127,7 @@ describe("late prepaid payment", () => {
       "late_payment_captured_refund_required"
     );
     expect(mocks.releaseOrderReservation).toHaveBeenCalledTimes(1);
+    expect(mocks.releaseCoupon).toHaveBeenCalledWith("order-1");
   });
 
   it("keeps failed signature callbacks from changing payment or releasing stock", async () => {
@@ -133,5 +140,6 @@ describe("late prepaid payment", () => {
     expect(response.status).toBe(400);
     expect(mocks.order?.paymentStatus).toBe("pending");
     expect(mocks.releaseOrderReservation).not.toHaveBeenCalled();
+    expect(mocks.releaseCoupon).not.toHaveBeenCalled();
   });
 });

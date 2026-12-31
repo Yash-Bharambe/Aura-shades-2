@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   findById: vi.fn(),
   update: vi.fn(),
   updateIfUnchanged: vi.fn(),
+  claimCoupons: vi.fn(),
+  releaseCoupons: vi.fn(),
   createPaymentOrder: vi.fn(),
   sequence: 0,
   order: null as Record<string, unknown> | null,
@@ -34,6 +36,20 @@ vi.mock("@/lib/repos/orders", () => ({
     findById: mocks.findById,
     update: mocks.update,
     updateIfUnchanged: mocks.updateIfUnchanged,
+  },
+}));
+
+vi.mock("@/lib/repos/order-coupon-lifecycle", () => ({
+  expireOrdersAndReleaseCoupons: vi.fn(),
+}));
+
+vi.mock("@/lib/repos/coupons", () => ({
+  CouponRepoError: class CouponRepoError extends Error {
+    code = "COUPON_LIMIT_REACHED";
+  },
+  couponRepo: {
+    claimForOrder: mocks.claimCoupons,
+    releaseForOrder: mocks.releaseCoupons,
   },
 }));
 
@@ -99,6 +115,8 @@ describe("checkout reservation gate", () => {
     mocks.order = null;
     mocks.getCurrentCustomer.mockResolvedValue(null);
     mocks.buildServerQuote.mockResolvedValue({ ok: true, quote, promoCoupon: null });
+    mocks.claimCoupons.mockReset().mockResolvedValue([]);
+    mocks.releaseCoupons.mockReset().mockResolvedValue(false);
     mocks.expirePendingOrders.mockResolvedValue({ expired: 0, resumed: 0 });
     mocks.reserveOrderItems.mockReset().mockImplementation(
       async (order: Record<string, unknown>) => order
@@ -147,5 +165,42 @@ describe("checkout reservation gate", () => {
     expect(secondResponse.status).toBe(409);
     expect((await secondResponse.json()).error.code).toBe("INSUFFICIENT_STOCK");
     expect(mocks.reserveOrderItems).toHaveBeenCalledTimes(2);
+  });
+
+  it("claims both manual and automatic prepaid coupons for the order", async () => {
+    mocks.buildServerQuote.mockResolvedValue({
+      ok: true,
+      quote: {
+        ...quote,
+        promoDiscountInclusivePaise: 1000,
+        prepaidDiscountInclusivePaise: 500,
+      },
+      promoCoupon: { couponId: "promo-1", code: "SAVE10" },
+      prepaidCoupon: { couponId: "auto-1", code: "PREPAID5" },
+    });
+
+    const response = await POST(request());
+    const data = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(mocks.claimCoupons).toHaveBeenCalledWith(
+      "order-1",
+      "guest:9876543210",
+      ["promo-1", "auto-1"]
+    );
+    expect(data.order.couponApplications).toEqual([
+      {
+        couponId: "promo-1",
+        code: "SAVE10",
+        kind: "promo",
+        discountAmount: "10.00",
+      },
+      {
+        couponId: "auto-1",
+        code: "PREPAID5",
+        kind: "auto_prepaid",
+        discountAmount: "5.00",
+      },
+    ]);
   });
 });

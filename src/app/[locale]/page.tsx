@@ -12,21 +12,33 @@ export default async function HomePage({
   const locale = normalizeLocale((await params).locale);
   const messages = getMessages(locale);
 
-  const [banners, featuredProducts] = await Promise.all([
+  const [banners, categories, featuredProducts] = await Promise.all([
     catalogRepo.getBanners(),
+    catalogRepo.getCategories(),
     catalogRepo.getFeaturedProducts(),
   ]);
 
   const hero = banners[0];
+  const heroImage =
+    locale === "hi"
+      ? hero?.imageUrlHi || hero?.imageUrl || "/images/hero-banner.jpg"
+      : hero?.imageUrl || "/images/hero-banner.jpg";
+  const heroLink =
+    hero?.linkUrl.startsWith("/") && !hero.linkUrl.startsWith("//")
+      ? `/${locale}${hero.linkUrl}`
+      : `/${locale}/products`;
 
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Full-Width Borderless Hero */}
       {hero && (
-        <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden bg-slate-950 text-white sm:-mt-8">
+        <section
+          className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden text-white sm:-mt-8"
+          style={{ backgroundColor: hero.accentHex }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/hero-banner.jpg"
+            src={heroImage}
             alt={pickLocalized(locale, hero.titleEn, hero.titleHi)}
             className="absolute inset-0 h-full w-full object-cover object-center opacity-55"
           />
@@ -44,7 +56,7 @@ export default async function HomePage({
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                href={`/${locale}/products`}
+                href={heroLink}
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-amber-400 px-6 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
               >
                 <span>
@@ -53,6 +65,30 @@ export default async function HomePage({
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
+            <div aria-hidden="true" className="absolute bottom-5 right-6 flex gap-2 opacity-70">
+              <span className="h-8 w-8 rounded-full" style={{ backgroundColor: hero.frameHex }} />
+              <span className="h-8 w-8 rounded-full" style={{ backgroundColor: hero.lensHex }} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {categories.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+            {locale === "hi" ? "श्रेणी के अनुसार खरीदें" : "Shop by category"}
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {categories.map((category) => (
+              <Link
+                key={category.categoryId}
+                href={`/${locale}/products?category=${encodeURIComponent(category.slug)}`}
+                className="flex min-h-20 items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-bold text-slate-800 shadow-sm transition hover:border-amber-400 hover:shadow-md"
+              >
+                <span>{pickLocalized(locale, category.nameEn, category.nameHi)}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-amber-600" />
+              </Link>
+            ))}
           </div>
         </section>
       )}

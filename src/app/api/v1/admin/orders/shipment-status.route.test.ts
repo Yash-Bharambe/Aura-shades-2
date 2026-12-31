@@ -5,6 +5,7 @@ import type { StoredOrder } from "@/lib/repos/orders";
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
   commitOrderReservation: vi.fn(),
+  consumeCoupons: vi.fn(),
   findById: vi.fn(),
   updateIfUnchanged: vi.fn(),
   order: null as StoredOrder | null,
@@ -23,6 +24,10 @@ vi.mock("@/lib/repos/orders", () => ({
     findById: mocks.findById,
     updateIfUnchanged: mocks.updateIfUnchanged,
   },
+}));
+
+vi.mock("@/lib/repos/coupons", () => ({
+  couponRepo: { consumeForOrder: mocks.consumeCoupons },
 }));
 
 import { POST } from "./[id]/shipment-status/route";
@@ -85,6 +90,7 @@ describe("mock courier pickup", () => {
   beforeEach(() => {
     mocks.requireAdmin.mockResolvedValue(null);
     mocks.commitOrderReservation.mockReset().mockResolvedValue(undefined);
+    mocks.consumeCoupons.mockReset().mockResolvedValue(true);
     mocks.order = makeOrder();
     mocks.findById.mockImplementation(async () => mocks.order);
     mocks.updateIfUnchanged.mockImplementation(
@@ -114,8 +120,9 @@ describe("mock courier pickup", () => {
     const second = await POST(request("2026-12-30T00:00:00.001Z"), {
       params: Promise.resolve({ id: "order-1" }),
     });
-    expect(second.status).toBe(409);
+    expect(second.status).toBe(200);
     expect(mocks.commitOrderReservation).toHaveBeenCalledTimes(1);
+    expect(mocks.consumeCoupons).toHaveBeenCalledTimes(2);
   });
 
   it("does not commit stock when a cancelled or pre-pickup order is submitted", async () => {

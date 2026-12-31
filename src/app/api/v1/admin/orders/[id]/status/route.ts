@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { expirePendingOrders, restockOrderItemsOnce } from "@/lib/repos/order-stock";
+import { restockOrderItemsOnce } from "@/lib/repos/order-stock";
+import { expireOrdersAndReleaseCoupons } from "@/lib/repos/order-coupon-lifecycle";
+import { couponRepo } from "@/lib/repos/coupons";
 import { ordersRepo, type OrderAuditEvent, type StoredOrder } from "@/lib/repos/orders";
 
 const ALLOWED: Record<string, StoredOrder["orderStatus"][]> = {
@@ -52,7 +54,7 @@ export async function POST(
 ) {
   const denied = await requireAdmin();
   if (denied) return denied;
-  await expirePendingOrders();
+  await expireOrdersAndReleaseCoupons();
 
   const { id } = await context.params;
   let body: Record<string, unknown>;
@@ -114,6 +116,7 @@ export async function POST(
       return conflict("Another staff member changed this order. Refresh and retry.");
     }
     try {
+      await couponRepo.releaseForOrder(order.orderId);
       const updated = await completeCancellationRestock(order);
       if (!updated) {
         return conflict("Order changed while inventory was being restocked.");
@@ -284,6 +287,26 @@ export async function POST(
   }
   if (result.status === "conflict") {
     return conflict("Another staff member changed this order. Refresh and retry.");
+  }
+
+  if (nextStatus === "cancelled") {
+    try {
+      await couponRepo.releaseForOrder(result.order.orderId);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "COUPON_RELEASE_PENDING",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Coupon release needs an admin retry.",
+          },
+          order: result.order,
+        },
+        { status: 503 }
+      );
+    }
   }
 
   if (result.order.restockStatus === "pending") {

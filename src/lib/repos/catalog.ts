@@ -7,7 +7,11 @@ import type { Banner, CatalogQuery, Category, Product, ProductVariant } from "@/
 
 export interface CatalogRepo {
   getBanners(): Promise<Banner[]>;
+  listBanners(): Promise<Banner[]>;
+  saveBanner(banner: Banner): Promise<Banner>;
   getCategories(): Promise<Category[]>;
+  listCategories(): Promise<Category[]>;
+  saveCategory(category: Category): Promise<Category>;
   getFeaturedProducts(): Promise<Product[]>;
   listProducts(query: CatalogQuery): Promise<Product[]>;
   listAllProducts(): Promise<Product[]>;
@@ -212,7 +216,12 @@ async function readStore(): Promise<CatalogFileSchema> {
       throw error;
     }
     return {
-      banners: SEED_BANNERS,
+      banners: SEED_BANNERS.map((banner) => ({
+        ...banner,
+        imageUrl: banner.imageUrl ?? "/images/hero-banner.jpg",
+        startsAt: null,
+        endsAt: null,
+      })),
       categories: SEED_CATEGORIES,
       products: SEED_PRODUCTS.map(normalizeProduct),
       stockAdjustments: [],
@@ -226,7 +235,14 @@ async function readStore(): Promise<CatalogFileSchema> {
     throw new Error("Catalog data must contain a products array.");
   };
   const store: CatalogFileSchema = {
-    banners: Array.isArray(parsed.banners) ? parsed.banners : SEED_BANNERS,
+    banners: (Array.isArray(parsed.banners) ? parsed.banners : SEED_BANNERS).map(
+      (banner) => ({
+        ...banner,
+        imageUrl: banner.imageUrl ?? "/images/hero-banner.jpg",
+        startsAt: banner.startsAt ?? null,
+        endsAt: banner.endsAt ?? null,
+      })
+    ),
     categories: Array.isArray(parsed.categories)
       ? parsed.categories
       : SEED_CATEGORIES,
@@ -546,9 +562,38 @@ async function withPublishedRatingSummaries(
 export const localCatalogRepo: CatalogRepo = {
   async getBanners() {
     const store = await readStore();
+    const now = Date.now();
     return store.banners
-      .filter((b) => b.isActive)
+      .filter(
+        (banner) =>
+          banner.isActive &&
+          (!banner.startsAt || Date.parse(banner.startsAt) <= now) &&
+          (!banner.endsAt || Date.parse(banner.endsAt) > now)
+      )
       .sort((a, b) => a.sortOrder - b.sortOrder);
+  },
+
+  async listBanners() {
+    const store = await readStore();
+    return [...store.banners].sort((a, b) => a.sortOrder - b.sortOrder);
+  },
+
+  async saveBanner(banner: Banner) {
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      const normalized = {
+        ...banner,
+        startsAt: banner.startsAt ?? null,
+        endsAt: banner.endsAt ?? null,
+      };
+      const index = store.banners.findIndex(
+        (candidate) => candidate.bannerId === banner.bannerId
+      );
+      if (index < 0) store.banners.push(normalized);
+      else store.banners[index] = normalized;
+      await writeStore(store);
+      return normalized;
+    });
   },
 
   async getCategories() {
@@ -556,6 +601,38 @@ export const localCatalogRepo: CatalogRepo = {
     return store.categories
       .filter((c) => c.isActive)
       .sort((a, b) => a.sortOrder - b.sortOrder);
+  },
+
+  async listCategories() {
+    const store = await readStore();
+    return [...store.categories].sort((a, b) => a.sortOrder - b.sortOrder);
+  },
+
+  async saveCategory(category: Category) {
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      const normalizedSlug = category.slug.trim().toLowerCase();
+      const duplicate = store.categories.find(
+        (candidate) =>
+          candidate.slug.toLowerCase() === normalizedSlug &&
+          candidate.categoryId !== category.categoryId
+      );
+      if (duplicate) throw new Error("DUPLICATE_SLUG");
+      const existing = store.categories.find(
+        (candidate) => candidate.categoryId === category.categoryId
+      );
+      if (existing && existing.slug !== normalizedSlug) {
+        throw new Error("CATEGORY_SLUG_IMMUTABLE");
+      }
+      const normalized = { ...category, slug: normalizedSlug };
+      const index = store.categories.findIndex(
+        (candidate) => candidate.categoryId === category.categoryId
+      );
+      if (index < 0) store.categories.push(normalized);
+      else store.categories[index] = normalized;
+      await writeStore(store);
+      return normalized;
+    });
   },
 
   async getFeaturedProducts() {

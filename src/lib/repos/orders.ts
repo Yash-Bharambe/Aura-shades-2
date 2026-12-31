@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Locale } from "@/lib/types";
+import type { CouponApplicationSnapshot } from "@/lib/checkout/coupons";
 
 export interface ShippingAddressSnapshot {
   recipient: string;
@@ -88,6 +89,7 @@ export interface StoredOrder {
   gatewayOrderId: string | null;
   gatewayPaymentId: string | null;
   couponCodeSnapshot: string | null;
+  couponApplications?: CouponApplicationSnapshot[];
   prepaidDiscountAmount: string;
   subtotalAmount: string;
   discountAmount: string;

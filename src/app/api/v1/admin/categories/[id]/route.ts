@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-auth";
+import { validateCategory } from "@/lib/admin/merchandising-validation";
+import { catalogRepo } from "@/lib/repos/catalog";
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  const { id } = await context.params;
+  const existing = (await catalogRepo.listCategories()).find(
+    (category) => category.categoryId === id
+  );
+  if (!existing) {
+    return NextResponse.json(
+      { error: { code: "NOT_FOUND", message: "Category not found." } },
+      { status: 404 }
+    );
+  }
+  try {
+    const body = await req.json();
+    const input = body?.category ?? {};
+    if (input.slug !== undefined && input.slug !== existing.slug) {
+      return NextResponse.json(
+        { error: { code: "VALIDATION_FAILED", message: "Category slugs cannot be changed." } },
+        { status: 400 }
+      );
+    }
+    const parsed = validateCategory(
+      { ...existing, ...input, slug: existing.slug },
+      existing.categoryId
+    );
+    if (!parsed.ok) {
+      return NextResponse.json(
+        { error: { code: "VALIDATION_FAILED", message: parsed.message } },
+        { status: 400 }
+      );
+    }
+    const category = await catalogRepo.saveCategory(parsed.value);
+    return NextResponse.json({ category });
+  } catch (error) {
+    const invalidJson = error instanceof SyntaxError;
+    return NextResponse.json(
+      {
+        error: {
+          code: invalidJson ? "VALIDATION_FAILED" : "INTERNAL",
+          message: invalidJson ? "Invalid request body." : "Could not update category.",
+        },
+      },
+      { status: invalidJson ? 400 : 500 }
+    );
+  }
+}

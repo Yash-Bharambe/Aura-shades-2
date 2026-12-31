@@ -11,6 +11,7 @@ describes the implementation in the repository, not a proposed target design.
 - [Login — `/admin/login`](#login-adminlogin)
 - [Dashboard — `/admin`](#dashboard-admin)
 - [Products — `/admin/products`](#products-adminproducts)
+- [Merchandising — `/admin/merchandising`](#merchandising-adminmerchandising)
 - [Create product — `/admin/products/new`](#create-product-adminproductsnew)
 - [Edit product — `/admin/products/[id]/edit`](#edit-product-adminproductsidedit)
 - [Bulk import — `/admin/import`](#bulk-import-adminimport)
@@ -27,6 +28,7 @@ describes the implementation in the repository, not a proposed target design.
 | Login | `/admin/login` | Admin credentials from environment or development defaults; signed cookie | Login API verifies credentials | Sign in |
 | Dashboard | `/admin` | `ordersRepo` + `catalogRepo`; currently local JSON | Client redirects on API 401; dashboard API calls `requireAdmin()` | Date-range KPIs, queues, top SKUs, recent-order links |
 | Products | `/admin/products` | `catalogRepo` (`data/catalog.json`) | Client redirects on API 401; product APIs call `requireAdmin()` | Search/filter/sort, edit, duplicate, archive/restore, inline variant edits |
+| Merchandising | `/admin/merchandising` | `catalogRepo` (`data/catalog.json`) and `couponRepo` (`data/coupons.json`) | Admin APIs call `requireAdmin()`; client redirects on API 401 | Manage categories, scheduled banners, bilingual promo coupons and automatic prepaid coupon |
 | Create product | `/admin/products/new` | `catalogRepo`; images under `public/uploads/products` | Client checks `/api/v1/admin/auth/me`; save/upload APIs call `requireAdmin()` | Save draft, publish, variant/photo editing |
 | Edit product | `/admin/products/[id]/edit` | `catalogRepo`; images under `public/uploads/products` | Protected product GET and mutations; page redirects on 401 | Edit, save/publish, archive/restore, variant/photo editing |
 | Bulk import | `/admin/import` | Uploaded spreadsheet in request memory; products/images written to local files | Import APIs call `requireAdmin()`; page itself is not server-guarded | Parse, map, preview, upload/assign photos, import by SKU |
@@ -829,6 +831,92 @@ return window to >= 1 day; it coerces the auto-approve value to boolean.
   UI, not active runtime configuration.
 - The repository note says settings move to PostgreSQL in a future step; that
   migration is not present here.
+
+## Merchandising — `/admin/merchandising`
+
+### 1. Overview & Route
+
+- **Route:** `/admin/merchandising`
+- **Purpose:** Manage customer-visible categories and homepage banners, plus
+  coupon definitions consumed by quote and checkout logic.
+- **Auth & Access:** The page redirects to `/admin/login` after an API `401`.
+  Category, banner, and coupon APIs enforce `requireAdmin()` server-side.
+- **Primary Files:** `src/app/admin/merchandising/page.tsx`,
+  `src/components/admin/MerchandisingManager.tsx`,
+  `src/app/api/v1/admin/{categories,banners,coupons}/route.ts`,
+  `src/app/api/v1/admin/{categories,banners,coupons}/[id]/route.ts`,
+  `src/lib/admin/merchandising-validation.ts`,
+  `src/lib/repos/catalog.ts`, `src/lib/repos/coupons.ts`,
+  `src/lib/checkout/coupons.ts`, `src/lib/checkout/quote-service.ts`,
+  `data/catalog.json`, and `data/coupons.json`.
+
+### 2. Layout & Placement Map
+
+- The page starts with the **Merchandising** title and a short description.
+- A horizontal three-tab bar selects **Categories**, **Banners**, or
+  **Coupons**.
+- The main area is a two-column desktop layout: the left panel lists records
+  and has a **New category/banner/coupon** action; the right panel shows the
+  selected record's edit form or a prompt to select/create one.
+- Category rows show English name, slug, Hindi name, active/archive state,
+  and **Edit**.
+- Banner rows show English title, sort order, enabled state, start schedule,
+  and **Edit**.
+- Coupon rows show code, manual/automatic kind, discount amount/type, enabled
+  state, and **Edit**.
+- On narrower viewports the grid collapses to one column; admin remains a
+  desktop-oriented surface.
+
+### 3. Exhaustive Functional Breakdown
+
+| Element | Placement | Behavior / validation | API or data effect |
+|---|---|---|---|
+| Categories / Banners / Coupons tabs | Above the panels | Switches list and editor; does not change the route | Client state only |
+| New category/banner/coupon | Top right of list panel | Opens a blank form for the selected tab | Client state only until save |
+| Category slug | Category form | Lowercase kebab-case; immutable after creation because products store category slugs | `POST /api/v1/admin/categories` |
+| Category English/Hindi names | Category form | English required; Hindi optional | Category record in `data/catalog.json`; active categories feed customer catalog |
+| Category sort order | Category form | Whole number 1–999 | Controls customer category order |
+| Active on storefront | Category form | Off archives without deleting references | Inactive category is omitted from customer category list |
+| Banner English/Hindi title, subtitle, and CTA | Banner form | English title/subtitle/CTA required; Hindi fields optional | Banner record in catalog JSON |
+| Banner store link | Banner form | Must be an internal path beginning with `/`; protocol-relative and newline links are rejected | Homepage CTA links to the locale-prefixed path |
+| Banner image paths | Banner form | English local `/images/` or `/uploads/` path required; Hindi image optional | Homepage chooses Hindi image when available, otherwise English image; legacy records use the existing hero fallback |
+| Banner colors | Banner form | Three six-digit hex values | Accent is the hero background; frame/lens colors render decorative swatches |
+| Banner sort order and active toggle | Banner form | Sort is 1–999; inactive banner is hidden | `GET` customer catalog filters and orders banners |
+| Banner starts/ends at | Banner form | Local date-time inputs; invalid dates or end at/before start are rejected | Stored as ISO timestamps; a banner is visible only during its active window |
+| Coupon code | Coupon form | Uppercase A–Z, 0–9, `_`, `-`; duplicate code rejected | `POST /api/v1/admin/coupons` or `PATCH /api/v1/admin/coupons/:id` |
+| Discount type/value/max | Coupon form | Flat or percentage; value positive; percentage at most 100; max cap only for percentage | Quote service computes integer-paise discount and caps at remaining item total |
+| Minimum order | Coupon form | Nonnegative INR; evaluated against GST-inclusive item total | Quote validation |
+| Total/per-customer limits | Coupon form | Blank means unlimited; otherwise positive whole numbers | JSON repository serializes concurrent claims; reserved and consumed uses count, released uses do not |
+| Coupon English/Hindi descriptions | Coupon form | Both required | Stored in coupon JSON |
+| Coupon start/expiry | Coupon form | ISO timestamps; expiry must be after start | Quote and claim reject inactive windows |
+| Automatic prepaid toggle | Coupon form | Exactly one coupon with `isActive` and `isAutoPrepaid` may be enabled; its code is rejected as a typed promo | Automatic discount applies only to prepaid quote |
+| Active toggle | Coupon form | Enable/disable without deleting historical redemption | Coupon repository |
+| Save category/banner/coupon | Editor form | Disabled while saving; API errors show in an alert; successful save reloads all lists | POST for new records, PATCH for existing records |
+| Retry | Error alert | Reloads all three lists after a fetch failure | GETs all admin resources |
+
+### 4. States & Edge Cases
+
+- Initial load displays **Loading merchandising data...**. Any API/load failure
+  displays an alert with **Retry**. Successful save displays **Changes saved**.
+- Empty lists show a tab-specific empty message. Forms are not shown until
+  **New** or **Edit** is selected.
+- API validation returns `400 VALIDATION_FAILED`; duplicate slugs/codes and
+  active automatic coupon conflicts return `409`; missing records return `404`.
+- Coupon claim limits are enforced again at checkout inside the serialized JSON
+  repository, not trusted from the quote preview. A limit race returns `409
+  COUPON_LIMIT_REACHED`.
+- Coupon claims remain reserved across payment failure until order expiry or
+  cancellation before pickup; pickup consumes them. Local JSON writes are
+  atomic per file and claims are serialized in the current Node process only.
+- Category/banner data is in local catalog JSON; coupon definitions and
+  redemptions are in `data/coupons.json`. No production service is involved.
+- Active categories now appear in the responsive home-page category links as
+  well as product filters. The first active, in-window banner by sort order is
+  the homepage hero.
+- The SRS permits a promo coupon plus automatic prepaid coupon on one order,
+  whereas PostgreSQL v3 has one unique `coupon_redemptions.order_id`. The local
+  model stores both applications; this schema conflict must be resolved before
+  the Step 5 database swap.
 
 ## Shared cross-page rules and implementation gaps
 

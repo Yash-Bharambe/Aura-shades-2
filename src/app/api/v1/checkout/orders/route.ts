@@ -5,8 +5,13 @@ import { getCurrentCustomer } from "@/lib/auth";
 import { APP_SETTINGS } from "@/lib/checkout/constants";
 import { paiseToDecimalString } from "@/lib/checkout/money";
 import { buildServerQuote } from "@/lib/checkout/quote-service";
-import { expirePendingOrders, reserveOrderItems } from "@/lib/repos/order-stock";
+import { reserveOrderItems } from "@/lib/repos/order-stock";
 import { InsufficientStockError } from "@/lib/repos/catalog";
+import { expireOrdersAndReleaseCoupons } from "@/lib/repos/order-coupon-lifecycle";
+import {
+  CouponRepoError,
+  couponRepo,
+} from "@/lib/repos/coupons";
 import {
   ordersRepo,
   type OrderAuditEvent,
@@ -38,7 +43,7 @@ function validateAddress(addr: Partial<ShippingAddressSnapshot>): string | null 
 
 export async function POST(req: NextRequest) {
   try {
-    await expirePendingOrders();
+    await expireOrdersAndReleaseCoupons();
     const body = await req.json();
     const address = (body.address ?? {}) as Partial<ShippingAddressSnapshot>;
     const addrError = validateAddress(address);
@@ -68,7 +73,29 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { quote, promoCoupon } = outcome;
+    const { quote, promoCoupon, prepaidCoupon } = outcome;
+    const couponApplications = [
+      promoCoupon && quote.promoDiscountInclusivePaise > 0
+        ? {
+            couponId: promoCoupon.couponId,
+            code: promoCoupon.code,
+            kind: "promo" as const,
+            discountAmount: paiseToDecimalString(
+              quote.promoDiscountInclusivePaise
+            ),
+          }
+        : null,
+      prepaidCoupon && quote.prepaidDiscountInclusivePaise > 0
+        ? {
+            couponId: prepaidCoupon.couponId,
+            code: prepaidCoupon.code,
+            kind: "auto_prepaid" as const,
+            discountAmount: paiseToDecimalString(
+              quote.prepaidDiscountInclusivePaise
+            ),
+          }
+        : null,
+    ].filter((application) => application !== null);
     const expiresAt = new Date(
       Date.now() + APP_SETTINGS.orderExpiryMinutes * 60_000
     ).toISOString();
@@ -94,6 +121,7 @@ export async function POST(req: NextRequest) {
       gatewayOrderId: null,
       gatewayPaymentId: null,
       couponCodeSnapshot: promoCoupon?.code ?? null,
+      couponApplications,
       prepaidDiscountAmount: paiseToDecimalString(
         quote.prepaidDiscountInclusivePaise
       ),
@@ -136,6 +164,35 @@ export async function POST(req: NextRequest) {
       })),
       expiresAt,
     });
+    try {
+      await couponRepo.claimForOrder(
+        order.orderId,
+        customer?.customerId ?? `guest:${address.mobile!.trim()}`,
+        couponApplications.map((application) => application.couponId)
+      );
+    } catch (error) {
+      if (!(error instanceof CouponRepoError)) throw error;
+      const event: OrderAuditEvent = {
+        eventId: randomUUID(),
+        timestamp: new Date().toISOString(),
+        action: "coupon_claim_failed",
+        fromStatus: "pending_payment",
+        toStatus: "cancelled",
+        note: error.message,
+        actor: "system",
+      };
+      await ordersRepo.updateIfUnchanged(order.orderId, order.updatedAt, {
+        orderStatus: "cancelled",
+        cancelReason: "coupon_claim_failed",
+        expiresAt: null,
+        statusHistory: [...(order.statusHistory ?? []), event],
+      });
+      return NextResponse.json(
+        { error: { code: error.code, message: error.message } },
+        { status: 409 }
+      );
+    }
+
     let reservedOrder: StoredOrder;
     try {
       reservedOrder = await reserveOrderItems(order);
@@ -165,16 +222,47 @@ export async function POST(req: NextRequest) {
             statusHistory: [...(latest.statusHistory ?? []), event],
           }
         );
+        const failedOrder =
+          failed.status === "updated"
+            ? failed.order
+            : await ordersRepo.findById(latest.orderId);
+        if (failed.status === "updated" || failedOrder?.orderStatus === "cancelled") {
+          try {
+            await couponRepo.releaseForOrder(order.orderId);
+          } catch (releaseError) {
+            return NextResponse.json(
+              {
+                error: {
+                  code: "COUPON_RELEASE_PENDING",
+                  message:
+                    releaseError instanceof Error
+                      ? releaseError.message
+                      : "Coupon release needs retry.",
+                },
+                order: failedOrder,
+              },
+              { status: 503 }
+            );
+          }
+        } else {
+          return NextResponse.json(
+            {
+              error: {
+                code: "ORDER_CHANGED",
+                message: "Order changed while stock reservation failed.",
+              },
+              order: failedOrder,
+            },
+            { status: 409 }
+          );
+        }
         return NextResponse.json(
           {
             error: {
               code: "INSUFFICIENT_STOCK",
               message: "An item sold out during checkout. Refresh your cart.",
             },
-            order:
-              failed.status === "updated"
-                ? failed.order
-                : await ordersRepo.findById(latest.orderId),
+            order: failedOrder,
           },
           { status: 409 }
         );

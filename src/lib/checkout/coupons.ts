@@ -2,70 +2,66 @@ export interface CouponDef {
   couponId: string;
   code: string;
   discountType: "percentage" | "flat";
-  discountValue: number; // % (1-100) or INR flat
-  maxDiscountAmount: number | null; // INR cap for percentage coupons
-  minOrderValue: number; // INR against GST-inclusive item total
+  discountValue: number;
+  maxDiscountAmount: number | null;
+  minOrderValue: number;
   isAutoPrepaid: boolean;
   isActive: boolean;
   descriptionEn: string;
   descriptionHi: string;
+  startsAt: string | null;
+  expiresAt: string | null;
+  usageLimitTotal: number | null;
+  usageLimitPerCustomer: number | null;
+  updatedAt: string;
 }
 
-export const SEED_COUPONS: CouponDef[] = [
-  {
-    couponId: "cpn-save100",
-    code: "SAVE100",
-    discountType: "flat",
-    discountValue: 100,
-    maxDiscountAmount: null,
-    minOrderValue: 500,
-    isAutoPrepaid: false,
-    isActive: true,
-    descriptionEn: "Flat ₹100 off on orders ₹500+",
-    descriptionHi: "₹500+ के ऑर्डर पर ₹100 की छूट",
-  },
-  {
-    couponId: "cpn-welcome10",
-    code: "WELCOME10",
-    discountType: "percentage",
-    discountValue: 10,
-    maxDiscountAmount: 200,
-    minOrderValue: 399,
-    isAutoPrepaid: false,
-    isActive: true,
-    descriptionEn: "10% off up to ₹200 on orders ₹399+",
-    descriptionHi: "₹399+ के ऑर्डर पर 10% छूट (अधिकतम ₹200)",
-  },
-  {
-    couponId: "cpn-prepaid5",
-    code: "PREPAID5",
-    discountType: "percentage",
-    discountValue: 5,
-    maxDiscountAmount: null,
-    minOrderValue: 0,
-    isAutoPrepaid: true,
-    isActive: true,
-    descriptionEn: "Extra 5% off on UPI / Card prepaid orders",
-    descriptionHi: "UPI / कार्ड प्रीपेड ऑर्डर पर अतिरिक्त 5% छूट",
-  },
-];
+export interface CouponApplicationSnapshot {
+  couponId: string;
+  code: string;
+  kind: "promo" | "auto_prepaid";
+  discountAmount: string;
+}
 
 export type CouponValidationResult =
   | { ok: true; coupon: CouponDef }
-  | { ok: false; code: "COUPON_INVALID" | "MIN_ORDER_NOT_MET"; message: string; minOrder?: number };
+  | {
+      ok: false;
+      code: "COUPON_INVALID" | "MIN_ORDER_NOT_MET";
+      message: string;
+      minOrder?: number;
+    };
+
+export function isCouponCurrentlyActive(
+  coupon: CouponDef,
+  now = new Date()
+): boolean {
+  const timestamp = now.getTime();
+  return (
+    coupon.isActive &&
+    (!coupon.startsAt || Date.parse(coupon.startsAt) <= timestamp) &&
+    (!coupon.expiresAt || Date.parse(coupon.expiresAt) > timestamp)
+  );
+}
 
 export function validatePromoCoupon(
   rawCode: string,
-  itemTotalInclusiveINR: number
+  itemTotalInclusiveINR: number,
+  coupons: CouponDef[],
+  now = new Date()
 ): CouponValidationResult {
   const code = rawCode.trim().toUpperCase();
   if (!code) {
     return { ok: false, code: "COUPON_INVALID", message: "Enter a coupon code." };
   }
 
-  const coupon = SEED_COUPONS.find((c) => c.code === code && c.isActive);
-  if (!coupon || coupon.isAutoPrepaid) {
-    // SRS FR-CPN-02: auto-prepaid coupon code is rejected if typed manually
+  const coupon = coupons.find(
+    (candidate) =>
+      candidate.code === code &&
+      !candidate.isAutoPrepaid &&
+      isCouponCurrentlyActive(candidate, now)
+  );
+  if (!coupon) {
     return {
       ok: false,
       code: "COUPON_INVALID",
@@ -85,8 +81,15 @@ export function validatePromoCoupon(
   return { ok: true, coupon };
 }
 
-export function getActiveAutoPrepaidCoupon(): CouponDef | null {
-  return SEED_COUPONS.find((c) => c.isAutoPrepaid && c.isActive) ?? null;
+export function getActiveAutoPrepaidCoupon(
+  coupons: CouponDef[],
+  now = new Date()
+): CouponDef | null {
+  return (
+    coupons.find(
+      (coupon) => coupon.isAutoPrepaid && isCouponCurrentlyActive(coupon, now)
+    ) ?? null
+  );
 }
 
 export function computeCouponDiscountPaise(
@@ -99,8 +102,9 @@ export function computeCouponDiscountPaise(
   if (coupon.discountType === "flat") {
     discount = Math.round(coupon.discountValue * 100);
   } else {
-    // Round half up for percentage
-    discount = Math.floor((baseInclusivePaise * coupon.discountValue + 50) / 100);
+    discount = Math.floor(
+      (baseInclusivePaise * coupon.discountValue + 50) / 100
+    );
     if (coupon.maxDiscountAmount !== null) {
       const cap = Math.round(coupon.maxDiscountAmount * 100);
       discount = Math.min(discount, cap);

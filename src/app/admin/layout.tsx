@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Boxes,
+  Layers3,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -17,6 +18,7 @@ import {
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: ShoppingBag },
+  { href: "/admin/merchandising", label: "Merchandising", icon: Layers3 },
   { href: "/admin/import", label: "Bulk Import", icon: FileSpreadsheet },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes },
   { href: "/admin/orders", label: "Orders", icon: Package },

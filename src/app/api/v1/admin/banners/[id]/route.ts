@@ -1,0 +1,48 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-auth";
+import { validateBanner } from "@/lib/admin/merchandising-validation";
+import { catalogRepo } from "@/lib/repos/catalog";
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  const { id } = await context.params;
+  const existing = (await catalogRepo.listBanners()).find(
+    (banner) => banner.bannerId === id
+  );
+  if (!existing) {
+    return NextResponse.json(
+      { error: { code: "NOT_FOUND", message: "Banner not found." } },
+      { status: 404 }
+    );
+  }
+  try {
+    const body = await req.json();
+    const parsed = validateBanner(
+      { ...existing, ...(body?.banner ?? {}) },
+      existing.bannerId
+    );
+    if (!parsed.ok) {
+      return NextResponse.json(
+        { error: { code: "VALIDATION_FAILED", message: parsed.message } },
+        { status: 400 }
+      );
+    }
+    const banner = await catalogRepo.saveBanner(parsed.value);
+    return NextResponse.json({ banner });
+  } catch (error) {
+    const invalidJson = error instanceof SyntaxError;
+    return NextResponse.json(
+      {
+        error: {
+          code: invalidJson ? "VALIDATION_FAILED" : "INTERNAL",
+          message: invalidJson ? "Invalid request body." : "Could not update banner.",
+        },
+      },
+      { status: invalidJson ? 400 : 500 }
+    );
+  }
+}

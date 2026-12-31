@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { commitOrderReservation } from "@/lib/repos/order-stock";
+import { couponRepo } from "@/lib/repos/coupons";
 import {
   ordersRepo,
   type OrderAuditEvent,
@@ -70,6 +71,16 @@ export async function POST(
       { status: 404 }
     );
   }
+  if (
+    body.status === "picked_up" &&
+    ["shipped", "delivered", "returned"].includes(order.orderStatus) &&
+    ["picked_up", "in_transit", "out_for_delivery", "delivered", "rto_initiated", "rto_delivered"].includes(
+      order.shipmentStatus ?? ""
+    )
+  ) {
+    await couponRepo.consumeForOrder(order.orderId);
+    return NextResponse.json({ order });
+  }
   if (order.updatedAt !== expectedUpdatedAt) {
     return NextResponse.json(
       {
@@ -126,6 +137,14 @@ export async function POST(
       statusHistory: [...(order.statusHistory ?? []), event],
     });
     if (update.status !== "updated") {
+      const current = await ordersRepo.findById(order.orderId);
+      if (
+        current?.orderStatus === "shipped" &&
+        current.shipmentStatus === "picked_up"
+      ) {
+        await couponRepo.consumeForOrder(current.orderId);
+        return NextResponse.json({ order: current });
+      }
       return NextResponse.json(
         {
           error: {
@@ -134,6 +153,23 @@ export async function POST(
           },
         },
         { status: 409 }
+      );
+    }
+    try {
+      await couponRepo.consumeForOrder(update.order.orderId);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "COUPON_CONSUME_PENDING",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Pickup was recorded; coupon consumption needs retry.",
+          },
+          order: update.order,
+        },
+        { status: 503 }
       );
     }
     return NextResponse.json({ order: update.order });

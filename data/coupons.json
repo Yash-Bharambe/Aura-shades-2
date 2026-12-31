@@ -1,0 +1,56 @@
+{
+  "coupons": [
+    {
+      "couponId": "cpn-save100",
+      "code": "SAVE100",
+      "discountType": "flat",
+      "discountValue": 100,
+      "maxDiscountAmount": null,
+      "minOrderValue": 500,
+      "isAutoPrepaid": false,
+      "isActive": true,
+      "descriptionEn": "Flat ₹100 off on orders ₹500+",
+      "descriptionHi": "₹500+ के ऑर्डर पर ₹100 की छूट",
+      "startsAt": null,
+      "expiresAt": null,
+      "usageLimitTotal": null,
+      "usageLimitPerCustomer": null,
+      "updatedAt": "2026-12-31T00:00:00.000Z"
+    },
+    {
+      "couponId": "cpn-welcome10",
+      "code": "WELCOME10",
+      "discountType": "percentage",
+      "discountValue": 10,
+      "maxDiscountAmount": 200,
+      "minOrderValue": 399,
+      "isAutoPrepaid": false,
+      "isActive": true,
+      "descriptionEn": "10% off up to ₹200 on orders ₹399+",
+      "descriptionHi": "₹399+ के ऑर्डर पर 10% छूट (अधिकतम ₹200)",
+      "startsAt": null,
+      "expiresAt": null,
+      "usageLimitTotal": null,
+      "usageLimitPerCustomer": null,
+      "updatedAt": "2026-12-31T00:00:00.000Z"
+    },
+    {
+      "couponId": "cpn-prepaid5",
+      "code": "PREPAID5",
+      "discountType": "percentage",
+      "discountValue": 5,
+      "maxDiscountAmount": null,
+      "minOrderValue": 0,
+      "isAutoPrepaid": true,
+      "isActive": true,
+      "descriptionEn": "Extra 5% off on UPI / Card prepaid orders",
+      "descriptionHi": "UPI / कार्ड प्रीपेड ऑर्डर पर अतिरिक्त 5% छूट",
+      "startsAt": null,
+      "expiresAt": null,
+      "usageLimitTotal": null,
+      "usageLimitPerCustomer": null,
+      "updatedAt": "2026-12-31T00:00:00.000Z"
+    }
+  ],
+  "redemptions": []
+}

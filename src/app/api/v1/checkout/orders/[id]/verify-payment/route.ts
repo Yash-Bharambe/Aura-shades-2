@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { mockPaymentProvider } from "@/lib/adapters/mock";
 import { releaseOrderReservation } from "@/lib/repos/order-stock";
+import { couponRepo } from "@/lib/repos/coupons";
 import {
   ordersRepo,
   type OrderAuditEvent,
@@ -24,7 +25,14 @@ async function recordLateCapture(
   orderId: string,
   paymentId: string,
   methodDetail: "upi" | "credit_card" | "debit_card"
-): Promise<{ order: StoredOrder; stockReleaseError?: string } | null> {
+): Promise<
+  | {
+      order: StoredOrder;
+      stockReleaseError?: string;
+      couponReleaseError?: string;
+    }
+  | null
+> {
   let latest = await ordersRepo.findById(orderId);
   if (!latest) return null;
   if (
@@ -58,6 +66,15 @@ async function recordLateCapture(
         return null;
       }
     }
+  }
+  try {
+    await couponRepo.releaseForOrder(orderId);
+  } catch (error) {
+    return {
+      order: latest,
+      couponReleaseError:
+        error instanceof Error ? error.message : "Coupon release is pending.",
+    };
   }
   if (latest.stockReservationStatus !== "legacy_unreserved") {
     try {
@@ -164,6 +181,18 @@ export async function POST(
           { status: 503 }
         );
       }
+      if (lateCapture.couponReleaseError) {
+        return NextResponse.json(
+          {
+            order: lateCapture.order,
+            error: {
+              code: "COUPON_RELEASE_PENDING",
+              message: `Payment captured and flagged for a full refund; ${lateCapture.couponReleaseError}`,
+            },
+          },
+          { status: 503 }
+        );
+      }
       return NextResponse.json({
         order: lateCapture.order,
         warning: "Payment was captured after expiry and is flagged for a full refund.",
@@ -199,6 +228,18 @@ export async function POST(
                 error: {
                   code: "STOCK_RELEASE_PENDING",
                   message: `Payment captured and flagged for a full refund; ${lateCapture.stockReleaseError}`,
+                },
+              },
+              { status: 503 }
+            );
+          }
+          if (lateCapture.couponReleaseError) {
+            return NextResponse.json(
+              {
+                order: lateCapture.order,
+                error: {
+                  code: "COUPON_RELEASE_PENDING",
+                  message: `Payment captured and flagged for a full refund; ${lateCapture.couponReleaseError}`,
                 },
               },
               { status: 503 }

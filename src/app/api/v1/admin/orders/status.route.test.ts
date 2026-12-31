@@ -5,6 +5,7 @@ import type { StoredOrder } from "@/lib/repos/orders";
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
   expirePendingOrders: vi.fn(),
+  releaseCoupons: vi.fn(),
   findById: vi.fn(),
   updateIfUnchanged: vi.fn(),
   restockOrderItemsOnce: vi.fn(),
@@ -18,6 +19,14 @@ vi.mock("@/lib/admin-auth", () => ({
 vi.mock("@/lib/repos/order-stock", () => ({
   expirePendingOrders: mocks.expirePendingOrders,
   restockOrderItemsOnce: mocks.restockOrderItemsOnce,
+}));
+
+vi.mock("@/lib/repos/order-coupon-lifecycle", () => ({
+  expireOrdersAndReleaseCoupons: vi.fn(),
+}));
+
+vi.mock("@/lib/repos/coupons", () => ({
+  couponRepo: { releaseForOrder: mocks.releaseCoupons },
 }));
 
 vi.mock("@/lib/repos/orders", () => ({
@@ -78,6 +87,7 @@ describe("shipment booking status action", () => {
     mocks.order = makePackedOrder();
     mocks.findById.mockImplementation(async () => mocks.order);
     mocks.restockOrderItemsOnce.mockReset();
+    mocks.releaseCoupons.mockReset().mockResolvedValue(false);
     mocks.updateIfUnchanged.mockImplementation(
       async (_id: string, _expected: string, patch: Partial<StoredOrder>) => {
         mocks.order = { ...mocks.order!, ...patch };

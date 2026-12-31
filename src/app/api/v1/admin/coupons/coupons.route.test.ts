@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest, NextResponse } from "next/server";
+
+const mocks = vi.hoisted(() => ({
+  requireAdmin: vi.fn(),
+  list: vi.fn(),
+  save: vi.fn(),
+}));
+
+vi.mock("@/lib/admin-auth", () => ({
+  requireAdmin: mocks.requireAdmin,
+}));
+
+vi.mock("@/lib/repos/coupons", () => ({
+  CouponRepoError: class CouponRepoError extends Error {
+    code = "DUPLICATE_CODE";
+  },
+  couponRepo: {
+    list: mocks.list,
+    save: mocks.save,
+  },
+}));
+
+import { GET, POST } from "./route";
+
+function request(body: unknown) {
+  return new NextRequest("http://localhost/api/v1/admin/coupons", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("admin coupon API", () => {
+  beforeEach(() => {
+    mocks.requireAdmin.mockReset().mockResolvedValue(null);
+    mocks.list.mockReset().mockResolvedValue([]);
+    mocks.save.mockReset().mockImplementation(async (coupon) => coupon);
+  });
+
+  it("requires admin access for coupon reads", async () => {
+    mocks.requireAdmin.mockResolvedValue(
+      NextResponse.json({ error: { code: "UNAUTHENTICATED" } }, { status: 401 })
+    );
+
+    const response = await GET();
+
+    expect(response.status).toBe(401);
+    expect(mocks.list).not.toHaveBeenCalled();
+  });
+
+  it("validates bilingual fields and persists a valid coupon", async () => {
+    const invalid = await POST(
+      request({
+        coupon: {
+          code: "SAVE10",
+          discountType: "percentage",
+          discountValue: 10,
+          descriptionEn: "Save",
+          descriptionHi: "",
+        },
+      })
+    );
+    expect(invalid.status).toBe(400);
+
+    const valid = await POST(
+      request({
+        coupon: {
+          code: "SAVE10",
+          discountType: "percentage",
+          discountValue: 10,
+          maxDiscountAmount: 100,
+          minOrderValue: 0,
+          descriptionEn: "Save ten percent",
+          descriptionHi: "दस प्रतिशत छूट",
+          usageLimitTotal: 10,
+          usageLimitPerCustomer: 1,
+          startsAt: null,
+          expiresAt: null,
+          isActive: true,
+          isAutoPrepaid: false,
+        },
+      })
+    );
+
+    expect(valid.status).toBe(201);
+    expect(mocks.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        code: "SAVE10",
+        descriptionEn: "Save ten percent",
+        descriptionHi: "दस प्रतिशत छूट",
+        usageLimitTotal: 10,
+        usageLimitPerCustomer: 1,
+      })
+    );
+  });
+});

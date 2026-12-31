@@ -18,11 +18,15 @@ export interface Banner {
   ctaLabelEn: string;
   ctaLabelHi: string | null;
   linkUrl: string;
+  imageUrl?: string | null;
+  imageUrlHi?: string | null;
   accentHex: string;
   frameHex: string;
   lensHex: string;
   sortOrder: number;
   isActive: boolean;
+  startsAt?: string | null;
+  endsAt?: string | null;
 }
 
 export interface ProductVariant {

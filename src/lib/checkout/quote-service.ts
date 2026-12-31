@@ -13,6 +13,7 @@ import {
   type QuoteResult,
 } from "@/lib/checkout/money";
 import { catalogRepo } from "@/lib/repos/catalog";
+import { couponRepo } from "@/lib/repos/coupons";
 
 export interface CartItemInput {
   productVariantId: string;
@@ -137,6 +138,8 @@ export async function buildServerQuote(
     (sum, l) => sum + l.unitPricePaise * l.quantity,
     0
   );
+  const coupons = await couponRepo.list();
+  const now = new Date();
 
   // Promo coupon
   let promoCoupon: CouponDef | null = null;
@@ -144,7 +147,9 @@ export async function buildServerQuote(
   if (params.couponCode && params.couponCode.trim()) {
     const validated = validatePromoCoupon(
       params.couponCode,
-      itemTotalInclusivePaise / 100
+      itemTotalInclusivePaise / 100,
+      coupons,
+      now
     );
     if (!validated.ok) {
       return {
@@ -165,7 +170,7 @@ export async function buildServerQuote(
   let prepaidCoupon: CouponDef | null = null;
   let prepaidDiscountPaise = 0;
   if (params.paymentMethod === "prepaid") {
-    prepaidCoupon = getActiveAutoPrepaidCoupon();
+    prepaidCoupon = getActiveAutoPrepaidCoupon(coupons, now);
     if (prepaidCoupon) {
       const remainingPaise = Math.max(
         0,

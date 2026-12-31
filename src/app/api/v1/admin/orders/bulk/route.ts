@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { expirePendingOrders, restockOrderItemsOnce } from "@/lib/repos/order-stock";
+import { restockOrderItemsOnce } from "@/lib/repos/order-stock";
+import { expireOrdersAndReleaseCoupons } from "@/lib/repos/order-coupon-lifecycle";
+import { couponRepo } from "@/lib/repos/coupons";
 import { ordersRepo, type OrderAuditEvent, type StoredOrder } from "@/lib/repos/orders";
 
 type BulkAction = "confirm" | "pack" | "ship" | "cancel";
@@ -47,7 +49,7 @@ async function completeCancelRestock(order: StoredOrder): Promise<StoredOrder> {
 export async function POST(req: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
-  await expirePendingOrders();
+  await expireOrdersAndReleaseCoupons();
 
   let body: Record<string, unknown>;
   try {
@@ -137,6 +139,7 @@ export async function POST(req: NextRequest) {
         continue;
       }
       try {
+        await couponRepo.releaseForOrder(order.orderId);
         const updated = await completeCancelRestock(order);
         updatedOrders.push(updated);
         results.push({
@@ -277,6 +280,21 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "cancel") {
+      try {
+        await couponRepo.releaseForOrder(update.order.orderId);
+      } catch (error) {
+        updatedOrders.push(update.order);
+        results.push({
+          orderId: id,
+          orderNumber: order.orderNumber,
+          success: false,
+          message:
+            error instanceof Error
+              ? `Cancelled; coupon release pending: ${error.message}`
+              : "Cancelled; coupon release pending.",
+        });
+        continue;
+      }
       if (update.order.stockReservationStatus === "legacy_unreserved") {
         updatedOrders.push(update.order);
         results.push({

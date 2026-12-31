@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { expirePendingOrders } from "@/lib/repos/order-stock";
+import { expireOrdersAndReleaseCoupons } from "@/lib/repos/order-coupon-lifecycle";
 import { ordersRepo, type OrderAuditEvent } from "@/lib/repos/orders";
 
 export async function POST(
@@ -17,7 +17,7 @@ export async function POST(
       { status: 400 }
     );
   }
-  await expirePendingOrders();
+  await expireOrdersAndReleaseCoupons();
   const order = await ordersRepo.findById(id);
 
   if (!order) {

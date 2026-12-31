@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getCurrentCustomer } from "@/lib/auth";
 import { releaseOrderReservation } from "@/lib/repos/order-stock";
-import { ordersRepo } from "@/lib/repos/orders";
+import { couponRepo } from "@/lib/repos/coupons";
+import { ordersRepo, type StoredOrder } from "@/lib/repos/orders";
 
 export async function POST(
   _req: NextRequest,
@@ -64,9 +65,9 @@ export async function POST(
       { status: 409 }
     );
   }
+  let released: StoredOrder;
   try {
-    const released = await releaseOrderReservation(update.order);
-    return NextResponse.json({ order: released });
+    released = await releaseOrderReservation(update.order);
   } catch (error) {
     return NextResponse.json(
       {
@@ -82,4 +83,22 @@ export async function POST(
       { status: 503 }
     );
   }
+  try {
+    await couponRepo.releaseForOrder(update.order.orderId);
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "COUPON_RELEASE_PENDING",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Order cancelled; coupon release needs an admin retry.",
+        },
+        order: released,
+      },
+      { status: 503 }
+    );
+  }
+  return NextResponse.json({ order: released });
 }

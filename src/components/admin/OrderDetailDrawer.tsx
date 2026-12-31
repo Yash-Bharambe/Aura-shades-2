@@ -18,7 +18,10 @@ import {
   getOrderStatusLabel,
   getPaymentStatusClasses,
 } from "@/lib/admin/order-utils";
-import type { ShipmentStatus, StoredOrder } from "@/lib/repos/orders";
+import type {
+  ShipmentActionStatus,
+  StoredOrder,
+} from "@/lib/repos/orders";
 
 interface OrderDetailDrawerProps {
   order: StoredOrder | null;
@@ -35,11 +38,12 @@ interface OrderDetailDrawerProps {
   ) => Promise<void>;
   onReturnInspection: (
     orderId: string,
-    result: "restock" | "do_not_restock"
+    result: "restock" | "do_not_restock",
+    confirmLegacyRestock: boolean
   ) => Promise<void>;
   onUpdateShipmentStatus: (
     order: StoredOrder,
-    status: ShipmentStatus,
+    status: ShipmentActionStatus,
     note?: string
   ) => Promise<void>;
   onAction: (
@@ -112,9 +116,20 @@ export function OrderDetailDrawer({
   const handleReturnInspection = async (
     result: "restock" | "do_not_restock"
   ) => {
+    const confirmLegacyRestock =
+      result === "restock" &&
+      order.stockReservationStatus === "legacy_unreserved";
+    if (
+      confirmLegacyRestock &&
+      !window.confirm(
+        "This legacy order never reserved stock. Restocking may duplicate inventory. Continue?"
+      )
+    ) {
+      return;
+    }
     setInspectingReturn(true);
     try {
-      await onReturnInspection(order.orderId, result);
+      await onReturnInspection(order.orderId, result, confirmLegacyRestock);
     } finally {
       setInspectingReturn(false);
     }
@@ -126,10 +141,17 @@ export function OrderDetailDrawer({
       event.action.includes("refund") ||
       event.action.includes("cod_verification")
   );
-  const shipmentStatus = order.shipmentStatus ?? "booked";
-  const shipmentActions: Array<[ShipmentStatus, string]> =
-    shipmentStatus === "booked"
-      ? [["in_transit", "Mark picked up / in transit"]]
+  const shipmentStatus = order.shipmentStatus ?? "pending";
+  const shipmentActions: Array<[ShipmentActionStatus, string]> =
+    shipmentStatus === "packed"
+      ? [["picked_up", "Simulate courier pickup"]]
+      : shipmentStatus === "picked_up"
+      ? [["in_transit", "Mark in transit"]]
+      : order.shipmentException?.type === "ndr"
+      ? [
+          ["in_transit", "Schedule re-attempt"],
+          ["rto_initiated", "Start RTO"],
+        ]
       : shipmentStatus === "in_transit"
       ? [
           ["out_for_delivery", "Out for delivery"],
@@ -139,11 +161,6 @@ export function OrderDetailDrawer({
       ? [
           ["delivered", "Mark delivered"],
           ["ndr", "Report NDR"],
-        ]
-      : shipmentStatus === "ndr"
-      ? [
-          ["in_transit", "Schedule re-attempt"],
-          ["rto_initiated", "Start RTO"],
         ]
       : shipmentStatus === "rto_initiated"
       ? [["rto_delivered", "Mark RTO received"]]
@@ -254,7 +271,8 @@ export function OrderDetailDrawer({
                 Mark packed
               </button>
             )}
-            {order.orderStatus === "packed" && (
+            {order.orderStatus === "packed" &&
+              order.shipmentStatus !== "packed" && (
               <button
                 type="button"
                 onClick={() => onAction(order, "ship")}
@@ -264,6 +282,19 @@ export function OrderDetailDrawer({
                 <span>Ship order</span>
               </button>
             )}
+            {order.orderStatus === "packed" &&
+              shipmentActions
+                .filter(([status]) => status === "picked_up")
+                .map(([status, label]) => (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => void onUpdateShipmentStatus(order, status)}
+                    className="min-h-[36px] rounded-lg bg-emerald-700 px-3 text-xs font-bold text-white hover:bg-emerald-600"
+                  >
+                    {label}
+                  </button>
+                ))}
             {order.orderStatus === "shipped" &&
               ["in_transit", "out_for_delivery"].includes(shipmentStatus) && (
                 <label className="w-full text-xs font-semibold text-slate-700">
@@ -537,10 +568,11 @@ export function OrderDetailDrawer({
               <p className="mt-1 font-mono text-slate-700">
                 AWB: {order.awbNumber || "—"}
               </p>
-              {order.orderStatus === "shipped" && (
+              {order.awbNumber && (
                 <p className="mt-1 text-slate-700">
                   Shipment status:{" "}
                   <strong>{shipmentStatus.replace(/_/g, " ")}</strong>
+                  {order.shipmentException?.type === "ndr" ? " · NDR" : ""}
                 </p>
               )}
               {order.trackingUrl && (

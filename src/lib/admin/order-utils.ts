@@ -96,7 +96,7 @@ export function getOrderAnomalies(order: StoredOrder): AnomalyInfo[] {
     });
   }
 
-  if (order.shipmentStatus === "ndr") {
+  if (order.shipmentException?.type === "ndr") {
     anomalies.push({
       flag: "ndr",
       label: "Delivery exception (NDR)",
@@ -163,8 +163,8 @@ export function isOrderNeedsAction(order: StoredOrder): boolean {
     return order.returnInspection?.status !== "completed";
   }
   return (
-    order.shipmentStatus === "ndr" ||
-    order.shipmentStatus === "booked" ||
+    order.shipmentException?.type === "ndr" ||
+    order.shipmentStatus === "packed" ||
     getOrderAnomalies(order).some((anomaly) => anomaly.severity !== "info")
   );
 }
@@ -188,7 +188,8 @@ export function matchesOrderQueueTab(
     case "in_transit":
       return (
         order.orderStatus === "shipped" &&
-        (order.shipmentStatus === "in_transit" ||
+        (order.shipmentStatus === "picked_up" ||
+          order.shipmentStatus === "in_transit" ||
           order.shipmentStatus === "out_for_delivery" ||
           order.shipmentStatus === undefined)
       );
@@ -197,7 +198,7 @@ export function matchesOrderQueueTab(
     case "rto_returns":
       return (
         order.orderStatus === "returned" ||
-        order.shipmentStatus === "ndr" ||
+        order.shipmentException?.type === "ndr" ||
         order.shipmentStatus === "rto_initiated" ||
         order.shipmentStatus === "rto_delivered"
       );

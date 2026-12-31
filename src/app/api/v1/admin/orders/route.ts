@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getVariantImages } from "@/lib/product-presentation";
 import { catalogRepo } from "@/lib/repos/catalog";
+import { expirePendingOrders } from "@/lib/repos/order-stock";
 import { ordersRepo } from "@/lib/repos/orders";
 
 export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
 
+  await expirePendingOrders();
   const [orders, products] = await Promise.all([
     ordersRepo.listAll(),
     catalogRepo.listAllProducts(),

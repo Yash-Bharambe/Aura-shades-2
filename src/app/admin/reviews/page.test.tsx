@@ -38,7 +38,7 @@ function makeReview(
     isVerifiedPurchase: false,
     verifiedOrderId: null,
     photoUrls: [],
-    reviewStatus: "published",
+    reviewStatus: "approved",
     rejectionReason: null,
     moderationHistory: [],
     createdAt: "2026-12-29T10:00:00.000Z",
@@ -58,17 +58,17 @@ function listResponse(reviews: AdminReview[]) {
     reviews,
     counts: {
       all: reviews.length,
-      published: reviews.filter((review) => review.reviewStatus === "published")
+      published: reviews.filter((review) => review.reviewStatus === "approved" && !review.deletedAt)
         .length,
       rejected: reviews.filter((review) => review.reviewStatus === "rejected")
         .length,
     },
     averageRating:
-      reviews.filter((review) => review.reviewStatus === "published").length > 0
+      reviews.filter((review) => review.reviewStatus === "approved" && !review.deletedAt).length > 0
         ? reviews
-            .filter((review) => review.reviewStatus === "published")
+            .filter((review) => review.reviewStatus === "approved" && !review.deletedAt)
             .reduce((sum, review) => sum + review.rating, 0) /
-          reviews.filter((review) => review.reviewStatus === "published").length
+          reviews.filter((review) => review.reviewStatus === "approved" && !review.deletedAt).length
         : 0,
   };
 }
@@ -167,7 +167,14 @@ describe("admin Reviews page", () => {
 
     fetchMock.mockResolvedValueOnce(response({ ok: true }));
     fetchMock.mockResolvedValueOnce(
-      response(listResponse([makeReview({ reviewStatus: "deleted" })]))
+      response(
+        listResponse([
+          makeReview({
+            reviewStatus: "approved",
+            deletedAt: "2026-12-30T12:00:00.000Z",
+          }),
+        ])
+      )
     );
     fireEvent.click(
       screen.getByRole("button", {

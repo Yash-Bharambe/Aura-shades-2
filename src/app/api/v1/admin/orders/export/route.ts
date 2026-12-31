@@ -5,6 +5,7 @@ import {
   isOrderQueueTab,
   matchesOrderQueueTab,
 } from "@/lib/admin/order-utils";
+import { expirePendingOrders } from "@/lib/repos/order-stock";
 import { ordersRepo } from "@/lib/repos/orders";
 
 function csvCell(val: unknown): string {
@@ -19,6 +20,7 @@ function csvCell(val: unknown): string {
 export async function GET(req: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
+  await expirePendingOrders();
 
   const sp = req.nextUrl.searchParams;
   const allOrders = await ordersRepo.listAll();

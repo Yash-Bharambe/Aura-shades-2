@@ -1,27 +1,30 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { ordersRepo, type OrderAuditEvent, type ShipmentStatus } from "@/lib/repos/orders";
+import { commitOrderReservation } from "@/lib/repos/order-stock";
+import {
+  ordersRepo,
+  type OrderAuditEvent,
+  type ShipmentActionStatus,
+  type ShipmentStatus,
+} from "@/lib/repos/orders";
 
-const NEXT: Record<ShipmentStatus, ShipmentStatus[]> = {
-  booked: ["in_transit"],
-  in_transit: ["out_for_delivery", "ndr"],
-  out_for_delivery: ["delivered", "ndr"],
-  ndr: ["in_transit", "rto_initiated"],
-  rto_initiated: ["rto_delivered"],
-  rto_delivered: [],
-  delivered: [],
-};
-
-const VALID_STATUSES = new Set<ShipmentStatus>([
-  "booked",
+const VALID_ACTIONS = new Set<ShipmentActionStatus>([
+  "picked_up",
   "in_transit",
   "out_for_delivery",
   "ndr",
+  "delivered",
   "rto_initiated",
   "rto_delivered",
-  "delivered",
 ]);
+
+function invalidTransition(message: string) {
+  return NextResponse.json(
+    { error: { code: "INVALID_STATE_TRANSITION", message } },
+    { status: 409 }
+  );
+}
 
 export async function POST(
   req: NextRequest,
@@ -46,7 +49,7 @@ export async function POST(
     typeof body.expectedUpdatedAt === "string" ? body.expectedUpdatedAt : "";
   if (
     typeof next !== "string" ||
-    !VALID_STATUSES.has(next as ShipmentStatus) ||
+    !VALID_ACTIONS.has(next as ShipmentActionStatus) ||
     !expectedUpdatedAt
   ) {
     return NextResponse.json(
@@ -60,22 +63,11 @@ export async function POST(
     );
   }
 
-  const order = await ordersRepo.findById(id);
+  let order = await ordersRepo.findById(id);
   if (!order) {
     return NextResponse.json(
       { error: { code: "NOT_FOUND", message: "Order not found." } },
       { status: 404 }
-    );
-  }
-  if (order.orderStatus !== "shipped" || !order.awbNumber) {
-    return NextResponse.json(
-      {
-        error: {
-          code: "INVALID_STATE_TRANSITION",
-          message: "A booked shipment with an AWB is required.",
-        },
-      },
-      { status: 409 }
     );
   }
   if (order.updatedAt !== expectedUpdatedAt) {
@@ -89,22 +81,93 @@ export async function POST(
       { status: 409 }
     );
   }
-
-  const current = order.shipmentStatus ?? "booked";
-  if (!NEXT[current].includes(next as ShipmentStatus)) {
-    return NextResponse.json(
-      {
-        error: {
-          code: "INVALID_STATE_TRANSITION",
-          message: `Cannot move shipment from ${current} to ${next}.`,
-        },
-      },
-      { status: 409 }
-    );
+  if (!order.awbNumber || !order.courierName) {
+    return invalidTransition("Book the Shiprocket shipment before updating it.");
   }
 
+  const action = next as ShipmentActionStatus;
+  if (action === "picked_up") {
+    if (
+      order.orderStatus !== "packed" ||
+      order.shipmentStatus !== "packed"
+    ) {
+      return invalidTransition("Only a booked shipment can be marked picked up.");
+    }
+    try {
+      await commitOrderReservation(order);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "STOCK_COMMIT_PENDING",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Pickup was not recorded because stock commit failed.",
+          },
+        },
+        { status: 503 }
+      );
+    }
+    order = (await ordersRepo.findById(id))!;
+    const timestamp = new Date().toISOString();
+    const event: OrderAuditEvent = {
+      eventId: randomUUID(),
+      timestamp,
+      action: "courier_pickup_simulated",
+      fromStatus: "packed",
+      toStatus: "shipped",
+      note: "Mock Shiprocket pickup recorded; reserved stock committed.",
+      actor: "admin",
+    };
+    const update = await ordersRepo.updateIfUnchanged(order.orderId, order.updatedAt, {
+      orderStatus: "shipped",
+      shipmentStatus: "picked_up",
+      statusHistory: [...(order.statusHistory ?? []), event],
+    });
+    if (update.status !== "updated") {
+      return NextResponse.json(
+        {
+          error: {
+            code: "ORDER_CHANGED",
+            message: "Stock was committed; refresh the order to resume pickup.",
+          },
+        },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json({ order: update.order });
+  }
+
+  if (order.orderStatus !== "shipped") {
+    return invalidTransition("Courier pickup must be recorded before tracking updates.");
+  }
+
+  const current = order.shipmentStatus ?? "picked_up";
   const note = String(body.note ?? "").trim();
-  if (next === "ndr" && !note) {
+  const hasNdr = order.shipmentException?.type === "ndr";
+  const allowed =
+    action === "ndr"
+      ? !hasNdr && ["in_transit", "out_for_delivery"].includes(current)
+      : hasNdr
+      ? action === "in_transit" || action === "rto_initiated"
+      : ({
+          picked_up: ["in_transit"],
+          in_transit: ["out_for_delivery"],
+          out_for_delivery: ["delivered"],
+          rto_initiated: ["rto_delivered"],
+          delivered: [],
+          rto_delivered: [],
+          cancelled: [],
+          pending: [],
+          packed: [],
+        } satisfies Record<ShipmentStatus, ShipmentActionStatus[]>)[
+          current
+        ].some((status) => status === action);
+  if (!allowed) {
+    return invalidTransition(`Cannot move shipment from ${current} to ${action}.`);
+  }
+  if (action === "ndr" && !note) {
     return NextResponse.json(
       {
         error: {
@@ -117,29 +180,29 @@ export async function POST(
   }
 
   const timestamp = new Date().toISOString();
+  const isNdr = action === "ndr";
+  const nextShipmentStatus: ShipmentStatus = isNdr
+    ? current
+    : (action as ShipmentStatus);
   const event: OrderAuditEvent = {
     eventId: randomUUID(),
     timestamp,
-    action: `shipment_status_${next}`,
+    action: isNdr ? "shipment_ndr_reported" : `shipment_status_${action}`,
     fromStatus: current,
-    toStatus: next,
-    note:
-      next === "ndr"
-        ? note
-        : undefined,
+    toStatus: isNdr ? "ndr_exception" : action,
+    note: isNdr ? note : undefined,
     actor: "admin",
   };
   const patch: Parameters<typeof ordersRepo.updateIfUnchanged>[2] = {
-    shipmentStatus: next as ShipmentStatus,
+    shipmentStatus: nextShipmentStatus,
+    shipmentException: isNdr ? { type: "ndr", note, reportedAt: timestamp } : null,
     statusHistory: [...(order.statusHistory ?? []), event],
   };
-  if (next === "delivered") {
+  if (action === "delivered") {
     patch.orderStatus = "delivered";
     if (order.paymentMethod === "cod") patch.paymentStatus = "paid";
   }
-  if (next === "rto_delivered") {
-    patch.orderStatus = "returned";
-  }
+  if (action === "rto_delivered") patch.orderStatus = "returned";
 
   const update = await ordersRepo.updateIfUnchanged(
     order.orderId,

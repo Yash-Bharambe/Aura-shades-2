@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
+import { expirePendingOrders, restockOrderItemsOnce } from "@/lib/repos/order-stock";
 import { ordersRepo, type OrderAuditEvent, type StoredOrder } from "@/lib/repos/orders";
-import { restockOrderItemsOnce } from "@/lib/repos/order-stock";
 
 type BulkAction = "confirm" | "pack" | "ship" | "cancel";
 
@@ -23,7 +23,10 @@ async function completeCancelRestock(order: StoredOrder): Promise<StoredOrder> {
     eventId: randomUUID(),
     timestamp,
     action: "cancel_restock_completed",
-    note: "Cancelled order items restocked.",
+    note:
+      order.stockReservationStatus === "legacy_unreserved"
+        ? "Legacy unreserved order cancelled; stock was unchanged."
+        : "Cancelled order reservation released.",
     actor: "admin",
   };
   const update = await ordersRepo.updateIfUnchanged(
@@ -44,6 +47,7 @@ async function completeCancelRestock(order: StoredOrder): Promise<StoredOrder> {
 export async function POST(req: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
+  await expirePendingOrders();
 
   let body: Record<string, unknown>;
   try {
@@ -196,7 +200,7 @@ export async function POST(req: NextRequest) {
           patch.awbNumber = awbNumber;
           patch.trackingUrl =
             String(bookingRecord.trackingUrl ?? "").trim() || null;
-          patch.shipmentStatus = "booked";
+          patch.shipmentStatus = "packed";
         }
       }
     } else if (action === "cancel") {
@@ -218,7 +222,7 @@ export async function POST(req: NextRequest) {
     }
 
     const timestamp = new Date().toISOString();
-    patch.orderStatus = nextStatus;
+    patch.orderStatus = action === "ship" ? "packed" : nextStatus;
     if (action === "cancel") {
       patch.cancelReason = cancelReason;
       if (
@@ -231,19 +235,25 @@ export async function POST(req: NextRequest) {
         patch.refundReviewRequired = true;
         patch.refundStatus = "pending";
       }
-      patch.restockStatus = "pending";
+      if (order.stockReservationStatus !== "legacy_unreserved") {
+        patch.restockStatus = "pending";
+      }
     }
     const event: OrderAuditEvent = {
       eventId: randomUUID(),
       timestamp,
       action: `bulk_${action}`,
       fromStatus: order.orderStatus,
-      toStatus: nextStatus,
+      toStatus: action === "ship" ? "packed" : nextStatus,
       note:
         action === "cancel"
-          ? `Bulk cancel · Reason: ${cancelReason} · Restock queued`
+          ? `Bulk cancel · Reason: ${cancelReason} · ${
+              order.stockReservationStatus === "legacy_unreserved"
+                ? "legacy stock unchanged"
+                : "reserved stock release queued"
+            }`
           : action === "ship"
-          ? `Local mock shipment booking · ${String(patch.courierName)} · AWB ${String(patch.awbNumber)}`
+          ? `Shiprocket shipment booked; stock remains reserved until pickup · AWB ${String(patch.awbNumber)}`
           : `Bulk ${action}`,
       actor: "admin",
     };
@@ -267,6 +277,16 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "cancel") {
+      if (update.order.stockReservationStatus === "legacy_unreserved") {
+        updatedOrders.push(update.order);
+        results.push({
+          orderId: id,
+          orderNumber: order.orderNumber,
+          success: true,
+          message: "Cancelled; no legacy stock reservation existed, so inventory was unchanged.",
+        });
+        continue;
+      }
       try {
         const updated = await completeCancelRestock(update.order);
         updatedOrders.push(updated);
@@ -294,7 +314,7 @@ export async function POST(req: NextRequest) {
         orderId: id,
         orderNumber: order.orderNumber,
         success: true,
-        message: `Moved to ${nextStatus}.`,
+        message: action === "ship" ? "Shipment booked; stock remains reserved." : `Moved to ${nextStatus}.`,
       });
     }
   }

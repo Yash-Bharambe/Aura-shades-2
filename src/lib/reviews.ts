@@ -3,7 +3,9 @@ import type { ReviewRecord } from "@/lib/repos/users";
 export function getPublishedReviews(
   reviews: ReviewRecord[]
 ): ReviewRecord[] {
-  return reviews.filter((review) => review.reviewStatus === "published");
+  return reviews.filter(
+    (review) => review.reviewStatus === "approved" && !review.deletedAt
+  );
 }
 
 export function summarizePublishedReviews(

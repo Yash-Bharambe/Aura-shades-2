@@ -1,4 +1,4 @@
-import type { ReviewRecord, ReviewStatus } from "@/lib/repos/users";
+import type { ReviewRecord } from "@/lib/repos/users";
 
 export type ReviewQueueTab = "all" | "published" | "rejected";
 export type ReviewSort = "newest" | "oldest";
@@ -39,6 +39,19 @@ export function isVerifiedReview(
     typeof review.verifiedOrderId === "string" &&
     review.verifiedOrderId.length > 0
   );
+}
+
+export function isPublishedReview(review: ReviewRecord): boolean {
+  return review.reviewStatus === "approved" && !review.deletedAt;
+}
+
+export function isDeletedReview(review: ReviewRecord): boolean {
+  return Boolean(review.deletedAt);
+}
+
+export function getAdminReviewStatusLabel(review: ReviewRecord): string {
+  if (isDeletedReview(review)) return "deleted";
+  return review.reviewStatus === "approved" ? "published" : review.reviewStatus;
 }
 
 export function getReviewISTDate(iso: string): string {
@@ -85,8 +98,9 @@ export function filterAdminReviews(
   const query = filters.query.trim().toLocaleLowerCase();
   const filtered = reviews.filter((review) => {
     if (
-      filters.tab !== "all" &&
-      review.reviewStatus !== (filters.tab as ReviewStatus)
+      (filters.tab === "published" && !isPublishedReview(review)) ||
+      (filters.tab === "rejected" &&
+        (review.reviewStatus !== "rejected" || isDeletedReview(review)))
     ) {
       return false;
     }

@@ -6,6 +6,7 @@ import {
 } from "@/lib/product-presentation";
 import { catalogRepo } from "@/lib/repos/catalog";
 import { usersRepo } from "@/lib/repos/users";
+import { isPublishedReview, isDeletedReview } from "@/lib/admin/reviews";
 
 export async function GET() {
   const denied = await requireAdmin();
@@ -34,9 +35,7 @@ export async function GET() {
       productThumbnail: thumbnail ?? null,
     };
   });
-  const published = reviews.filter(
-    (review) => review.reviewStatus === "published"
-  );
+  const published = reviews.filter(isPublishedReview);
 
   return NextResponse.json({
     reviews: adminReviews,
@@ -44,7 +43,7 @@ export async function GET() {
       all: reviews.length,
       published: published.length,
       rejected: reviews.filter((review) => review.reviewStatus === "rejected")
-        .length,
+        .filter((review) => !isDeletedReview(review)).length,
     },
     averageRating:
       published.length > 0

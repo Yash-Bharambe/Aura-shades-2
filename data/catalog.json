@@ -135,7 +135,7 @@
             }
           ],
           "isAvailable": true,
-          "availableStock": 20
+          "availableStock": 27
         },
         {
           "productVariantId": "var-dcdddf19",
@@ -3884,10 +3884,10 @@
     {
       "warehouseId": "local-default",
       "productVariantId": "var-sg-2960050",
-      "quantityOnHand": 20,
+      "quantityOnHand": 27,
       "quantityReserved": 0,
       "reorderLevel": 5,
-      "updatedAt": "2026-12-30T10:45:38.699Z"
+      "updatedAt": "2026-12-31T05:37:53.114Z"
     },
     {
       "warehouseId": "local-default",
@@ -4482,5 +4482,19 @@
       "updatedAt": "2026-12-30T10:45:38.699Z"
     }
   ],
-  "stockMovements": []
+  "stockMovements": [
+    {
+      "movementId": "mov-58770a9f-d0f",
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960050",
+      "movementType": "purchase_receipt",
+      "deltaOnHand": 7,
+      "deltaReserved": 0,
+      "referenceType": "admin",
+      "referenceId": null,
+      "notes": null,
+      "createdAt": "2026-12-31T05:37:53.114Z"
+    }
+  ],
+  "stockOperations": []
 }

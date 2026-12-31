@@ -28,7 +28,10 @@ import {
   ORDER_QUEUE_TABS,
   type OrderQueueTab,
 } from "@/lib/admin/order-utils";
-import type { ShipmentStatus, StoredOrder } from "@/lib/repos/orders";
+import type {
+  ShipmentActionStatus,
+  StoredOrder,
+} from "@/lib/repos/orders";
 
 const PAGE_SIZE = 25;
 
@@ -452,7 +455,7 @@ export default function AdminOrdersPage() {
 
   const handleShipmentStatus = async (
     order: StoredOrder,
-    shipmentStatus: ShipmentStatus,
+    shipmentStatus: ShipmentActionStatus,
     note?: string
   ) => {
     try {
@@ -570,7 +573,8 @@ export default function AdminOrdersPage() {
 
   const handleReturnInspection = async (
     orderId: string,
-    result: "restock" | "do_not_restock"
+    result: "restock" | "do_not_restock",
+    confirmLegacyRestock: boolean
   ) => {
     const order = orders.find((item) => item.orderId === orderId);
     if (!order) return;
@@ -580,7 +584,11 @@ export default function AdminOrdersPage() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ result, expectedUpdatedAt: order.updatedAt }),
+          body: JSON.stringify({
+            result,
+            expectedUpdatedAt: order.updatedAt,
+            confirmLegacyRestock,
+          }),
         }
       );
       const data = await res.json();

@@ -5,7 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star, X } from "lucide-react";
 import {
+  getAdminReviewStatusLabel,
   getReviewISTDate,
+  isDeletedReview,
+  isPublishedReview,
   isSafeReviewPhotoUrl,
   isVerifiedReview,
   type AdminReview,
@@ -141,14 +144,15 @@ export function ReviewDetailPanel({
               </div>
               <span
                 className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
-                  review.reviewStatus === "published"
+                  isPublishedReview(review)
                     ? "bg-emerald-100 text-emerald-800"
-                    : review.reviewStatus === "rejected"
+                    : review.reviewStatus === "rejected" &&
+                        !isDeletedReview(review)
                     ? "bg-rose-100 text-rose-800"
                     : "bg-slate-200 text-slate-700"
                 }`}
               >
-                {review.reviewStatus}
+                {getAdminReviewStatusLabel(review)}
               </span>
             </div>
           </section>

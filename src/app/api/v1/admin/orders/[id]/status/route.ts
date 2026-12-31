@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
+import { expirePendingOrders, restockOrderItemsOnce } from "@/lib/repos/order-stock";
 import { ordersRepo, type OrderAuditEvent, type StoredOrder } from "@/lib/repos/orders";
-import { restockOrderItemsOnce } from "@/lib/repos/order-stock";
 
 const ALLOWED: Record<string, StoredOrder["orderStatus"][]> = {
   pending_payment: ["confirmed", "cancelled"],
@@ -28,7 +28,10 @@ async function completeCancellationRestock(order: StoredOrder) {
     eventId: randomUUID(),
     timestamp: new Date().toISOString(),
     action: "cancel_restock_completed",
-    note: "Cancelled order items restocked.",
+    note:
+      order.stockReservationStatus === "legacy_unreserved"
+        ? "Legacy unreserved order cancelled; stock was unchanged."
+        : "Cancelled order reservation released.",
     actor: "admin",
   };
   const result = await ordersRepo.updateIfUnchanged(
@@ -49,6 +52,7 @@ export async function POST(
 ) {
   const denied = await requireAdmin();
   if (denied) return denied;
+  await expirePendingOrders();
 
   const { id } = await context.params;
   let body: Record<string, unknown>;
@@ -172,7 +176,20 @@ export async function POST(
     );
   }
 
-  const patch: Partial<StoredOrder> = { orderStatus: nextStatus };
+  const bookingShipment = nextStatus === "shipped";
+  if (
+    bookingShipment &&
+    (order.orderStatus !== "packed" || order.awbNumber || order.shipmentStatus)
+  ) {
+    return conflict(
+      "This order must be packed and not already booked before creating a shipment.",
+      "INVALID_STATE_TRANSITION"
+    );
+  }
+
+  const patch: Partial<StoredOrder> = {
+    orderStatus: bookingShipment ? "packed" : nextStatus,
+  };
   let auditNote = String(body.note ?? "").trim() || undefined;
 
   if (nextStatus === "shipped") {
@@ -203,9 +220,9 @@ export async function POST(
     patch.courierName = "Shiprocket";
     patch.awbNumber = awbNumber;
     patch.trackingUrl = String(body.trackingUrl ?? "").trim() || null;
-    patch.shipmentStatus = "booked";
+    patch.shipmentStatus = "packed";
     patch.notifyCustomerOnShip = Boolean(body.notifyCustomer);
-    auditNote = `Shipment booked in local workflow · ${courierName} · AWB ${awbNumber}`;
+    auditNote = `Shiprocket shipment booked; stock remains reserved until pickup · AWB ${awbNumber}`;
   }
 
   if (nextStatus === "delivered" && order.paymentMethod === "cod") {
@@ -229,11 +246,15 @@ export async function POST(
       patch.refundReviewRequired = true;
       patch.refundStatus = "pending";
     }
-    patch.restockStatus = "pending";
+    if (order.stockReservationStatus !== "legacy_unreserved") {
+      patch.restockStatus = "pending";
+    }
     auditNote = [
       `Reason: ${patch.cancelReason}`,
       patch.refundStatus ? "Refund task opened" : null,
-      "Restock queued",
+      order.stockReservationStatus === "legacy_unreserved"
+        ? "Legacy order had no reservation; stock unchanged"
+        : "Reserved stock release queued",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -242,9 +263,9 @@ export async function POST(
   const event: OrderAuditEvent = {
     eventId: randomUUID(),
     timestamp: new Date().toISOString(),
-    action: `status_${nextStatus}`,
+    action: bookingShipment ? "shipment_booked" : `status_${nextStatus}`,
     fromStatus: order.orderStatus,
-    toStatus: nextStatus,
+    toStatus: bookingShipment ? "packed" : nextStatus,
     note: auditNote,
     actor: "admin",
   };

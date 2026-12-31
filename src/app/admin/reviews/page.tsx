@@ -19,9 +19,12 @@ import {
 import { ReviewDetailPanel } from "@/components/admin/ReviewDetailPanel";
 import {
   filterAdminReviews,
+  getAdminReviewStatusLabel,
   getReviewISTDate,
   isReviewQueueTab,
   isReviewSort,
+  isDeletedReview,
+  isPublishedReview,
   isSafeReviewPhotoUrl,
   isVerifiedReview,
   type AdminReview,
@@ -703,14 +706,15 @@ function AdminReviewsContent() {
                       <div className="flex shrink-0 items-center justify-between gap-2 sm:flex-col sm:items-end">
                         <span
                           className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
-                            review.reviewStatus === "published"
+                            isPublishedReview(review)
                               ? "bg-emerald-100 text-emerald-800"
-                              : review.reviewStatus === "rejected"
+                              : review.reviewStatus === "rejected" &&
+                                  !isDeletedReview(review)
                               ? "bg-rose-100 text-rose-800"
                               : "bg-slate-200 text-slate-700"
                           }`}
                         >
-                          {review.reviewStatus}
+                          {getAdminReviewStatusLabel(review)}
                         </span>
                         <div className="flex items-center gap-1">
                           <button
@@ -720,7 +724,7 @@ function AdminReviewsContent() {
                           >
                             View
                           </button>
-                          {review.reviewStatus === "published" && (
+                          {isPublishedReview(review) && (
                             <button
                               type="button"
                               onClick={() => {
@@ -734,6 +738,7 @@ function AdminReviewsContent() {
                             </button>
                           )}
                           {review.reviewStatus === "rejected" &&
+                            !isDeletedReview(review) &&
                             !review.reviewId.startsWith("rev-seed-") && (
                               <button
                                 type="button"
@@ -749,7 +754,7 @@ function AdminReviewsContent() {
                                 Restore
                               </button>
                             )}
-                          {review.reviewStatus !== "deleted" && (
+                          {!isDeletedReview(review) && (
                             <div className="relative">
                             <button
                               type="button"

@@ -54,7 +54,7 @@ export interface WishlistRecord {
   createdAt: string;
 }
 
-export type ReviewStatus = "published" | "rejected" | "deleted";
+export type ReviewStatus = "pending" | "approved" | "rejected";
 
 export interface ReviewModerationEvent {
   eventId: string;
@@ -78,6 +78,8 @@ export interface ReviewRecord {
   verifiedOrderId?: string | null;
   photoUrls?: string[];
   reviewStatus: ReviewStatus;
+  deletedAt?: string | null;
+  deletedBy?: string | null;
   rejectionReason?: string | null;
   moderationHistory: ReviewModerationEvent[];
   createdAt: string;
@@ -118,7 +120,21 @@ function normalizeReviewRecord(raw: ReviewRecord): ReviewRecord {
   const history = Array.isArray(raw.moderationHistory)
     ? [...raw.moderationHistory]
     : [];
-  let reviewStatus = raw.reviewStatus ?? "published";
+  const legacyStatus = raw.reviewStatus as string | undefined;
+  let reviewStatus: ReviewStatus =
+    legacyStatus === "published" ? "approved" :
+    legacyStatus === "deleted" ? "rejected" :
+    legacyStatus === "pending" || legacyStatus === "rejected" ? legacyStatus :
+    "approved";
+  let deletedAt = raw.deletedAt ?? null;
+  let deletedBy = raw.deletedBy ?? null;
+  if (legacyStatus === "deleted") {
+    const deletedEvent = [...history]
+      .reverse()
+      .find((event) => event.action === "deleted");
+    deletedAt = deletedEvent?.timestamp ?? raw.createdAt;
+    deletedBy = deletedEvent?.actor ?? "unknown";
+  }
   let rejectionReason = raw.rejectionReason ?? null;
   let isVerifiedPurchase = raw.isVerifiedPurchase === true;
   let verifiedOrderId = raw.verifiedOrderId ?? null;
@@ -153,6 +169,8 @@ function normalizeReviewRecord(raw: ReviewRecord): ReviewRecord {
   return {
     ...raw,
     reviewStatus,
+    deletedAt,
+    deletedBy,
     rejectionReason,
     isVerifiedPurchase,
     verifiedOrderId,
@@ -485,7 +503,9 @@ export const usersRepo = {
       ...input,
       reviewId: randomUUID(),
       createdAt: new Date().toISOString(),
-      reviewStatus: "published",
+      reviewStatus: "approved",
+      deletedAt: null,
+      deletedBy: null,
       rejectionReason: null,
       moderationHistory: [],
     };
@@ -528,9 +548,11 @@ export const usersRepo = {
       return { ok: false, code: "REJECTION_REASON_REQUIRED" };
     }
     if (
-      (action === "reject" && review.reviewStatus !== "published") ||
+      (action === "reject" &&
+        (review.reviewStatus !== "approved" || Boolean(review.deletedAt))) ||
       (action === "restore" &&
         (review.reviewStatus !== "rejected" ||
+          Boolean(review.deletedAt) ||
           DEMO_REVIEW_IDS.has(review.reviewId)))
     ) {
       return { ok: false, code: "INVALID_TRANSITION" };
@@ -550,7 +572,7 @@ export const usersRepo = {
     };
     const updated: ReviewRecord = {
       ...review,
-      reviewStatus: action === "reject" ? "rejected" : "published",
+      reviewStatus: action === "reject" ? "rejected" : "approved",
       rejectionReason: action === "reject" ? reason : null,
       moderationHistory: [...review.moderationHistory, event],
     };
@@ -562,14 +584,15 @@ export const usersRepo = {
   async adminDeleteReview(reviewId: string, actor: string): Promise<boolean> {
     const store = await readStore();
     const index = store.reviews.findIndex((review) => review.reviewId === reviewId);
-    if (index === -1 || store.reviews[index].reviewStatus === "deleted") {
+    if (index === -1 || store.reviews[index].deletedAt) {
       return false;
     }
     const timestamp = new Date().toISOString();
     const review = store.reviews[index];
     store.reviews[index] = {
       ...review,
-      reviewStatus: "deleted",
+      deletedAt: timestamp,
+      deletedBy: actor,
       moderationHistory: [
         ...review.moderationHistory,
         {

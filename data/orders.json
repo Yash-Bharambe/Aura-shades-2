@@ -4,10 +4,10 @@
     {
       "customerId": "9e78b7fb-331a-45d4-9991-c02a92607b9f",
       "orderType": "standard",
-      "orderStatus": "pending_payment",
+      "orderStatus": "cancelled",
       "paymentMethod": "prepaid",
       "paymentMethodDetail": "upi",
-      "paymentStatus": "pending",
+      "paymentStatus": "failed",
       "gateway": "razorpay",
       "gatewayOrderId": "order_mock_69b62347c2",
       "gatewayPaymentId": null,
@@ -69,7 +69,20 @@
       "orderId": "69b62347-c23d-4e64-8c82-4876341b2f00",
       "orderNumber": "AS-100004",
       "placedAt": "2026-12-30T07:01:18.373Z",
-      "updatedAt": "2026-12-30T07:01:18.397Z"
+      "updatedAt": "2026-12-30T07:01:18.397Z",
+      "stockReservationStatus": "legacy_unreserved",
+      "cancelReason": "checkout_expired",
+      "statusHistory": [
+        {
+          "eventId": "migration-expiry:69b62347-c23d-4e64-8c82-4876341b2f00",
+          "timestamp": "2026-12-31T08:12:32.260Z",
+          "action": "order_expired",
+          "fromStatus": "pending_payment",
+          "toStatus": "cancelled",
+          "note": "Expired unpaid legacy order; no stock was released because it had no reservation.",
+          "actor": "system"
+        }
+      ]
     },
     {
       "customerId": "9e78b7fb-331a-45d4-9991-c02a92607b9f",
@@ -125,7 +138,20 @@
       "orderId": "53d59682-43ef-4837-862f-99658e2b02e4",
       "orderNumber": "AS-100003",
       "placedAt": "2026-12-29T10:06:32.496Z",
-      "updatedAt": "2026-12-29T10:06:52.332Z"
+      "updatedAt": "2026-12-29T10:06:52.332Z",
+      "stockReservationStatus": "legacy_unreserved",
+      "refundReviewRequired": true,
+      "refundStatus": "pending",
+      "statusHistory": [
+        {
+          "eventId": "migration-refund-review:53d59682-43ef-4837-862f-99658e2b02e4",
+          "timestamp": "2026-12-31T08:12:32.260Z",
+          "action": "refund_review_opened",
+          "toStatus": "cancelled",
+          "note": "Captured prepaid payment on a cancelled/returned legacy order; admin must review the full refund.",
+          "actor": "system"
+        }
+      ]
     },
     {
       "customerId": "652606b1-c6b8-4345-af81-dae2b0822e32",
@@ -181,7 +207,8 @@
       "orderId": "4016b45c-3a29-460f-8535-035e5efcb496",
       "orderNumber": "AS-100002",
       "placedAt": "2026-12-29T09:34:42.025Z",
-      "updatedAt": "2026-12-29T09:52:58.394Z"
+      "updatedAt": "2026-12-29T09:52:58.394Z",
+      "stockReservationStatus": "legacy_unreserved"
     },
     {
       "orderType": "standard",
@@ -235,7 +262,8 @@
       "orderId": "0065ace4-c827-4b2a-b0e5-a751f7398ea7",
       "orderNumber": "AS-100001",
       "placedAt": "2026-12-29T09:17:38.466Z",
-      "updatedAt": "2026-12-29T09:53:06.171Z"
+      "updatedAt": "2026-12-29T09:53:06.171Z",
+      "stockReservationStatus": "legacy_unreserved"
     }
   ]
 }

@@ -13,7 +13,11 @@ async function restockInspectedReturn(orderId: string) {
   if (!order?.returnInspection || order.returnInspection.result !== "restock") {
     return order;
   }
-  await restockOrderItemsOnce(order, "return");
+  await restockOrderItemsOnce(
+    order,
+    "return",
+    order.returnInspection.legacyRestockConfirmed === true
+  );
 
   const current = await ordersRepo.findById(orderId);
   if (!current || current.returnInspection?.status !== "pending") return current;
@@ -106,6 +110,22 @@ export async function POST(
       { status: 409 }
     );
   }
+  if (
+    result === "restock" &&
+    order.stockReservationStatus === "legacy_unreserved" &&
+    body.confirmLegacyRestock !== true
+  ) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "LEGACY_UNRESERVED_RESTOCK_CONFIRMATION_REQUIRED",
+          message:
+            "This legacy order never reserved stock. Confirm before restocking to avoid duplicating inventory.",
+        },
+      },
+      { status: 409 }
+    );
+  }
 
   let current = order;
   if (order.returnInspection?.status === "pending") {
@@ -137,6 +157,11 @@ export async function POST(
       status: result === "restock" ? "pending" : "completed",
       inspectedAt: timestamp,
       inspectedBy: "admin",
+      legacyRestockConfirmed:
+        result === "restock" &&
+        order.stockReservationStatus === "legacy_unreserved"
+          ? body.confirmLegacyRestock === true
+          : undefined,
       note: String(body.note ?? "").trim() || undefined,
     };
     const event: OrderAuditEvent = {

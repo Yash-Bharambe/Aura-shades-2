@@ -5,7 +5,14 @@ import { getCurrentCustomer } from "@/lib/auth";
 import { APP_SETTINGS } from "@/lib/checkout/constants";
 import { paiseToDecimalString } from "@/lib/checkout/money";
 import { buildServerQuote } from "@/lib/checkout/quote-service";
-import { ordersRepo, type ShippingAddressSnapshot } from "@/lib/repos/orders";
+import { expirePendingOrders, reserveOrderItems } from "@/lib/repos/order-stock";
+import { InsufficientStockError } from "@/lib/repos/catalog";
+import {
+  ordersRepo,
+  type OrderAuditEvent,
+  type ShippingAddressSnapshot,
+  type StoredOrder,
+} from "@/lib/repos/orders";
 
 function validateAddress(addr: Partial<ShippingAddressSnapshot>): string | null {
   if (!addr.recipient || addr.recipient.trim().length < 2) {
@@ -31,6 +38,7 @@ function validateAddress(addr: Partial<ShippingAddressSnapshot>): string | null 
 
 export async function POST(req: NextRequest) {
   try {
+    await expirePendingOrders();
     const body = await req.json();
     const address = (body.address ?? {}) as Partial<ShippingAddressSnapshot>;
     const addrError = validateAddress(address);
@@ -81,6 +89,7 @@ export async function POST(req: NextRequest) {
       paymentMethod,
       paymentMethodDetail: paymentMethod === "cod" ? "cod" : onlineMethod,
       paymentStatus: "pending",
+      stockReservationStatus: "reservation_pending",
       gateway: paymentMethod === "cod" ? "cod" : "razorpay",
       gatewayOrderId: null,
       gatewayPaymentId: null,
@@ -127,6 +136,60 @@ export async function POST(req: NextRequest) {
       })),
       expiresAt,
     });
+    let reservedOrder: StoredOrder;
+    try {
+      reservedOrder = await reserveOrderItems(order);
+    } catch (error) {
+      if (error instanceof InsufficientStockError) {
+        const latest = await ordersRepo.findById(order.orderId);
+        if (!latest) throw new Error("Order disappeared after stock reservation failed.");
+        const event: OrderAuditEvent = {
+          eventId: randomUUID(),
+          timestamp: new Date().toISOString(),
+          action: "stock_reservation_failed",
+          fromStatus: "pending_payment",
+          toStatus: "cancelled",
+          note: error.message,
+          actor: "system",
+        };
+        const failed = await ordersRepo.updateIfUnchanged(
+          latest.orderId,
+          latest.updatedAt,
+          {
+            orderStatus: "cancelled",
+            paymentStatus:
+              paymentMethod === "prepaid" ? "failed" : "pending",
+            stockReservationStatus: "reservation_failed",
+            cancelReason: "stock_reservation_failed",
+            expiresAt: null,
+            statusHistory: [...(latest.statusHistory ?? []), event],
+          }
+        );
+        return NextResponse.json(
+          {
+            error: {
+              code: "INSUFFICIENT_STOCK",
+              message: "An item sold out during checkout. Refresh your cart.",
+            },
+            order:
+              failed.status === "updated"
+                ? failed.order
+                : await ordersRepo.findById(latest.orderId),
+          },
+          { status: 409 }
+        );
+      }
+      return NextResponse.json(
+        {
+          error: {
+            code: "STOCK_RESERVATION_PENDING",
+            message: "Stock could not be reserved. Do not retry payment; contact support.",
+          },
+          orderId: order.orderId,
+        },
+        { status: 503 }
+      );
+    }
 
     if (paymentMethod === "prepaid") {
       const { providerOrderId } = await mockPaymentProvider.createOrder({
@@ -135,13 +198,13 @@ export async function POST(req: NextRequest) {
         currency: "INR",
       });
 
-      const updated = await ordersRepo.update(order.orderId, {
+      const updated = await ordersRepo.update(reservedOrder.orderId, {
         gatewayOrderId: providerOrderId,
       });
 
       return NextResponse.json(
         {
-          order: updated ?? order,
+          order: updated ?? reservedOrder,
           razorpay: {
             keyId: "rzp_test_mock_key",
             orderId: providerOrderId,
@@ -160,13 +223,14 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        order,
+        order: reservedOrder,
         otpRequired: true,
         devMockOtp: mockCodOtp, // Shown in UI ONLY during Steps 1-4 local MVP
       },
       { status: 201 }
     );
-  } catch {
+  } catch (error) {
+    console.error("Could not create checkout order:", error);
     return NextResponse.json(
       { error: { code: "INTERNAL", message: "Could not create order." } },
       { status: 500 }

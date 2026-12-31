@@ -52,17 +52,28 @@ export interface ReturnInspection {
   status: "pending" | "completed";
   inspectedAt: string;
   inspectedBy: "admin";
+  legacyRestockConfirmed?: boolean;
   note?: string;
 }
 
 export type ShipmentStatus =
-  | "booked"
+  | "pending"
+  | "packed"
+  | "picked_up"
   | "in_transit"
   | "out_for_delivery"
-  | "ndr"
+  | "delivered"
   | "rto_initiated"
   | "rto_delivered"
-  | "delivered";
+  | "cancelled";
+
+export type ShipmentActionStatus = ShipmentStatus | "ndr";
+
+export interface ShipmentException {
+  type: "ndr";
+  note: string;
+  reportedAt: string;
+}
 
 export interface StoredOrder {
   orderId: string;
@@ -96,6 +107,7 @@ export interface StoredOrder {
   awbNumber?: string | null;
   trackingUrl?: string | null;
   shipmentStatus?: ShipmentStatus;
+  shipmentException?: ShipmentException | null;
   notifyCustomerOnShip?: boolean;
   cancelReason?: string | null;
   refundReviewRequired?: boolean;
@@ -104,6 +116,18 @@ export interface StoredOrder {
   returnInspection?: ReturnInspection;
   restockStatus?: "pending" | "completed";
   restockedAt?: string;
+  stockReservationStatus?:
+    | "legacy_unreserved"
+    | "reservation_failed"
+    | "reservation_pending"
+    | "reserved"
+    | "release_pending"
+    | "released"
+    | "commit_pending"
+    | "committed"
+    | "restock_pending"
+    | "restocked";
+  stockOperationId?: string;
   staffNotes?: string;
   statusHistory?: OrderAuditEvent[];
   items: StoredOrderItem[];
@@ -125,6 +149,11 @@ async function readStore(): Promise<OrdersFileSchema> {
     const raw = await fs.readFile(ORDERS_FILE, "utf8");
     const parsed = JSON.parse(raw) as OrdersFileSchema;
     if (Array.isArray(parsed.orders)) {
+      parsed.orders = parsed.orders.map((order) => ({
+        ...order,
+        stockReservationStatus:
+          order.stockReservationStatus ?? "legacy_unreserved",
+      }));
       return parsed;
     }
   } catch {

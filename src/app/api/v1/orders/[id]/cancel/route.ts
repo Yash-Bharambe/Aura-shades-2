@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { getCurrentCustomer } from "@/lib/auth";
+import { releaseOrderReservation } from "@/lib/repos/order-stock";
 import { ordersRepo } from "@/lib/repos/orders";
 
 export async function POST(
@@ -27,8 +29,57 @@ export async function POST(
       { status: 409 }
     );
   }
-  const updated = await ordersRepo.update(order.orderId, {
+  const reason = "customer_request";
+  const update = await ordersRepo.updateIfUnchanged(order.orderId, order.updatedAt, {
     orderStatus: "cancelled",
+    cancelReason: reason,
+    paymentStatus:
+      order.paymentMethod === "prepaid" && order.paymentStatus === "pending"
+        ? "failed"
+        : order.paymentStatus,
+    refundReviewRequired:
+      order.paymentMethod === "prepaid" && order.paymentStatus === "paid"
+        ? true
+        : order.refundReviewRequired,
+    refundStatus:
+      order.paymentMethod === "prepaid" && order.paymentStatus === "paid"
+        ? "pending"
+        : order.refundStatus,
+    statusHistory: [
+      ...(order.statusHistory ?? []),
+      {
+        eventId: randomUUID(),
+        timestamp: new Date().toISOString(),
+        action: "customer_cancelled",
+        fromStatus: order.orderStatus,
+        toStatus: "cancelled",
+        note: reason,
+        actor: "system" as const,
+      },
+    ],
   });
-  return NextResponse.json({ order: updated });
+  if (update.status !== "updated") {
+    return NextResponse.json(
+      { error: { code: "ORDER_CHANGED", message: "Order changed. Refresh and retry." } },
+      { status: 409 }
+    );
+  }
+  try {
+    const released = await releaseOrderReservation(update.order);
+    return NextResponse.json({ order: released });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "STOCK_RELEASE_PENDING",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Order cancelled; stock release needs an admin retry.",
+        },
+        order: update.order,
+      },
+      { status: 503 }
+    );
+  }
 }

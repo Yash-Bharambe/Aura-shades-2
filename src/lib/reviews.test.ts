@@ -26,7 +26,7 @@ function makeReview(
     isVerifiedPurchase: false,
     verifiedOrderId: null,
     photoUrls: [],
-    reviewStatus: "published",
+    reviewStatus: "approved",
     rejectionReason: null,
     moderationHistory: [],
     createdAt: "2026-12-29T10:00:00.000Z",
@@ -47,7 +47,8 @@ describe("published review visibility and ratings", () => {
       makeReview({
         reviewId: "review-4",
         rating: 1,
-        reviewStatus: "deleted",
+        reviewStatus: "approved",
+        deletedAt: "2026-12-29T12:00:00.000Z",
       }),
     ];
 

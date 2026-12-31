@@ -1,12 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Boxes,
   Layers3,
   FileSpreadsheet,
-  Glasses,
   LayoutDashboard,
   LogOut,
   MessageSquare,
@@ -47,9 +47,20 @@ export default function AdminLayout({
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-950 text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <Link href="/admin" className="flex items-center gap-2 font-bold">
-            <Glasses className="h-5 w-5 text-amber-400" />
-            <span>Aura Shades Admin</span>
+          <Link
+            href="/admin"
+            aria-label="Aura Shades Admin home"
+            className="flex items-center gap-2 font-bold"
+          >
+            <Image
+              src="/logo/aurashades-logo-dark-bg.svg"
+              alt="Aura Shades"
+              width={160}
+              height={38}
+              priority
+              className="h-7 w-auto"
+            />
+            <span className="text-sm">Admin</span>
           </Link>
 
           <div className="flex items-center gap-3 text-xs">

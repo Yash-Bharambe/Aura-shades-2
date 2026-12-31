@@ -1,0 +1,41 @@
+{
+  "refunds": [
+    {
+      "refundId": "ref-3cab7b71-8d94-4ed7-9cca-dd81c424174f",
+      "orderId": "53d59682-43ef-4837-862f-99658e2b02e4",
+      "orderNumber": "AS-100003",
+      "gateway": "razorpay",
+      "gatewayRefundId": null,
+      "amountPaise": 53405,
+      "amount": "534.05",
+      "status": "initiated",
+      "reasonCode": "cancelled_order",
+      "note": "Auto-created from refund review task.",
+      "idempotencyKey": "auto-task-53d59682-43ef-4837-862f-99658e2b02e4",
+      "restockItems": false,
+      "approvedAt": null,
+      "processedAt": null,
+      "retriedFromRefundId": null,
+      "createdAt": "2026-12-31T11:34:32.537Z",
+      "updatedAt": "2026-12-31T11:34:32.537Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "auditLogId": "a3569ece-37ef-43af-a28a-0d099700cb0c",
+      "orderId": "53d59682-43ef-4837-862f-99658e2b02e4",
+      "refundId": "ref-3cab7b71-8d94-4ed7-9cca-dd81c424174f",
+      "actorType": "system",
+      "action": "create",
+      "beforeState": null,
+      "afterState": {
+        "status": "initiated",
+        "amount": "534.05",
+        "reasonCode": "cancelled_order"
+      },
+      "note": "Auto-created from refund review task.",
+      "createdAt": "2026-12-31T11:34:32.537Z"
+    }
+  ],
+  "idempotencyKeys": []
+}

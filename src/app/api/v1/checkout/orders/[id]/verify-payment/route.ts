@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mockPaymentProvider } from "@/lib/adapters/mock";
 import { releaseOrderReservation } from "@/lib/repos/order-stock";
 import { couponRepo } from "@/lib/repos/coupons";
+import { inrToPaise, refundRepo } from "@/lib/repos/refunds";
 import {
   ordersRepo,
   type OrderAuditEvent,
@@ -66,6 +67,17 @@ async function recordLateCapture(
         return null;
       }
     }
+  }
+  const fullPaise = inrToPaise(latest.totalAmount);
+  if (fullPaise > 0) {
+    await refundRepo.createRefund({
+      order: latest,
+      amountPaise: fullPaise,
+      reasonCode: "late_capture",
+      note: `Late payment captured (${paymentId}) on cancelled/expired order; full refund initiated.`,
+      idempotencyKey: `late-capture-${latest.orderId}-${paymentId}`,
+      actorType: "system",
+    });
   }
   try {
     await couponRepo.releaseForOrder(orderId);

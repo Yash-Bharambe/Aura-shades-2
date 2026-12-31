@@ -1,23 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { catalogRepo } from "@/lib/repos/catalog";
+import { catalogRepo, type StockMovementType } from "@/lib/repos/catalog";
+
+const MOVEMENT_TYPES: StockMovementType[] = ["opening_stock", "purchase_receipt", "damage_writeoff", "manual_adjust"];
 
 export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
-  const products = await catalogRepo.listAllProducts();
-  const rows = products.flatMap((p) =>
-    p.variants.map((v) => ({
-      productId: p.productId,
-      productName: p.nameEn,
-      productVariantId: v.productVariantId,
-      sku: v.sku,
-      variantLabel: v.variantLabel,
-      availableStock: v.availableStock,
-      isLowStock: v.availableStock <= 10,
-    }))
-  );
-  return NextResponse.json({ rows });
+  const [rows, movements] = await Promise.all([catalogRepo.listInventory(), catalogRepo.listStockMovements()]);
+  return NextResponse.json({ rows: rows.map((row) => ({ ...row, quantityAvailable: row.quantityOnHand - row.quantityReserved, isLowStock: row.quantityOnHand - row.quantityReserved <= row.reorderLevel })), movements });
 }
 
 export async function POST(req: NextRequest) {
@@ -25,26 +16,18 @@ export async function POST(req: NextRequest) {
   if (denied) return denied;
   try {
     const body = await req.json();
-    const productVariantId = String(body.productVariantId ?? "");
-    const delta = Number(body.delta);
-    if (!productVariantId || !Number.isInteger(delta) || delta === 0) {
-      return NextResponse.json(
-        { error: { code: "VALIDATION_FAILED", message: "Variant ID and non-zero integer delta required." } },
-        { status: 400 }
-      );
+    const productVariantId = typeof body.productVariantId === "string" ? body.productVariantId : "";
+    const deltaOnHand = body.deltaOnHand === undefined ? 0 : Number(body.deltaOnHand);
+    const reorderLevel = body.reorderLevel === undefined ? undefined : Number(body.reorderLevel);
+    const movementType = String(body.movementType ?? "manual_adjust") as StockMovementType;
+    const notes = typeof body.notes === "string" ? body.notes.slice(0, 500) : undefined;
+    if (!productVariantId || !Number.isInteger(deltaOnHand) || (reorderLevel !== undefined && !Number.isInteger(reorderLevel)) || !MOVEMENT_TYPES.includes(movementType)) {
+      return NextResponse.json({ error: { code: "VALIDATION_FAILED", message: "A variant, whole-number quantity and valid movement type are required." } }, { status: 400 });
     }
-    const nextStock = await catalogRepo.adjustVariantStock(productVariantId, delta);
-    if (nextStock === null) {
-      return NextResponse.json(
-        { error: { code: "NOT_FOUND", message: "Variant not found." } },
-        { status: 404 }
-      );
-    }
-    return NextResponse.json({ productVariantId, availableStock: nextStock });
+    const result = await catalogRepo.updateInventory({ productVariantId, deltaOnHand, reorderLevel, movementType, notes });
+    if ("error" in result) return NextResponse.json({ error: { code: result.status === 404 ? "NOT_FOUND" : "VALIDATION_FAILED", message: result.error } }, { status: result.status });
+    return NextResponse.json({ productVariantId, ...result });
   } catch {
-    return NextResponse.json(
-      { error: { code: "INTERNAL", message: "Could not adjust stock." } },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: { code: "INTERNAL", message: "Could not update inventory." } }, { status: 500 });
   }
 }

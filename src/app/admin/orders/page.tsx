@@ -6,13 +6,17 @@ import {
   AlertTriangle,
   Copy,
   Download,
+  Eye,
   Printer,
   RotateCcw,
   Search,
   Truck,
   X,
 } from "lucide-react";
-import { OrderDetailDrawer } from "@/components/admin/OrderDetailDrawer";
+import {
+  OrderDetailDrawer,
+  type DrawerTab,
+} from "@/components/admin/OrderDetailDrawer";
 import {
   CANCEL_REASONS,
   filterOrders,
@@ -86,6 +90,8 @@ export default function AdminOrdersPage() {
   // Selection & drawer
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [drawerOrderId, setDrawerOrderId] = useState<string | null>(null);
+  const [drawerInitialTab, setDrawerInitialTab] =
+    useState<DrawerTab>("overview");
 
   // Modals
   const [shipModalOrder, setShipModalOrder] = useState<StoredOrder | null>(null);
@@ -717,10 +723,11 @@ export default function AdminOrdersPage() {
     }
   };
 
-  const openOrder = (orderId: string) => {
+  const openOrder = (orderId: string, tab: DrawerTab = "overview") => {
     const url = new URL(window.location.href);
     url.searchParams.set("order", orderId);
     window.history.pushState(window.history.state, "", `${url.pathname}${url.search}`);
+    setDrawerInitialTab(tab);
     setDrawerOrderId(orderId);
   };
 
@@ -1045,9 +1052,11 @@ export default function AdminOrdersPage() {
                         ? "Book shipment"
                         : order.orderStatus === "shipped"
                         ? "Update delivery"
-                        : order.orderStatus === "cancelled" &&
+                        : (order.orderStatus === "cancelled" ||
+                            order.orderStatus === "returned") &&
                           order.paymentMethod === "prepaid" &&
-                          order.paymentStatus === "paid"
+                          (order.paymentStatus === "paid" ||
+                            order.paymentStatus === "partially_refunded")
                         ? "Review refund"
                         : order.orderStatus === "returned"
                         ? "Inspect return"
@@ -1183,28 +1192,50 @@ export default function AdminOrdersPage() {
                           )}
                         </td>
                         <td className="p-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              openOnly
-                                ? openOrder(order.orderId)
-                                : triggerOrderAction(
-                                    order,
-                                    order.orderStatus === "pending_payment"
-                                      ? "confirm"
-                                      : order.orderStatus === "confirmed"
-                                      ? "pack"
-                                      : "ship"
-                                  )
-                            }
-                            className={`min-h-[34px] rounded-lg px-3 text-xs font-bold ${
-                              actionLabel === "View"
-                                ? "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                                : "bg-slate-950 text-amber-300 hover:bg-slate-800"
-                            }`}
-                          >
-                            {actionLabel}
-                          </button>
+                          {actionLabel === "Review refund" ? (
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openOrder(order.orderId, "overview")}
+                                aria-label="View order"
+                                title="View order"
+                                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#D0C4BE] bg-white text-[#1F1B17] hover:bg-[#FFF8F5]"
+                              >
+                                <Eye className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openOrder(order.orderId, "refunds")}
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#1E1B19] px-3 text-xs font-bold text-white hover:bg-[#332E2A]"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                Review refund
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openOnly
+                                  ? openOrder(order.orderId, "overview")
+                                  : triggerOrderAction(
+                                      order,
+                                      order.orderStatus === "pending_payment"
+                                        ? "confirm"
+                                        : order.orderStatus === "confirmed"
+                                        ? "pack"
+                                        : "ship"
+                                    )
+                              }
+                              className={`min-h-[34px] rounded-lg px-3 text-xs font-bold ${
+                                actionLabel === "View"
+                                  ? "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                                  : "bg-slate-950 text-amber-300 hover:bg-slate-800"
+                              }`}
+                            >
+                              {actionLabel}
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );
@@ -1267,13 +1298,38 @@ export default function AdminOrdersPage() {
                       {getOrderStatusLabel(order.orderStatus)}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openOrder(order.orderId)}
-                    className="min-h-[40px] w-full rounded-xl bg-slate-950 text-xs font-bold text-amber-300"
-                  >
-                    Open order details
-                  </button>
+                  {order.paymentMethod === "prepaid" &&
+                  (order.paymentStatus === "paid" ||
+                    order.paymentStatus === "partially_refunded") &&
+                  (order.orderStatus === "cancelled" ||
+                    order.orderStatus === "returned") ? (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openOrder(order.orderId, "overview")}
+                        aria-label="View order"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#D0C4BE] bg-white text-[#1F1B17]"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openOrder(order.orderId, "refunds")}
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1E1B19] text-xs font-bold text-white"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Review refund
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openOrder(order.orderId, "overview")}
+                      className="min-h-[40px] w-full rounded-xl bg-slate-950 text-xs font-bold text-amber-300"
+                    >
+                      Open order details
+                    </button>
+                  )}
                 </article>
               ))}
             </div>
@@ -1392,8 +1448,15 @@ export default function AdminOrdersPage() {
       {/* 6. Slide-Over Order Detail Drawer */}
       <OrderDetailDrawer
         order={drawerOrder}
+        initialTab={drawerInitialTab}
         variantThumbnails={variantThumbnails}
         onClose={closeOrder}
+        onOrderUpdated={(updated) =>
+          setOrders((curr) =>
+            curr.map((o) => (o.orderId === updated.orderId ? updated : o))
+          )
+        }
+        onToast={pushToast}
         onSaveNotes={handleSaveNotes}
         onCopy={handleCopy}
         onPrintSlip={printPackingSlips}

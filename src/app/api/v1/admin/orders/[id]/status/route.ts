@@ -239,6 +239,9 @@ export async function POST(
 
   if (nextStatus === "cancelled") {
     patch.cancelReason = String(body.cancelReason).trim();
+    if (order.awbNumber || order.shipmentStatus === "packed") {
+      patch.shipmentStatus = "cancelled";
+    }
     if (
       order.paymentMethod === "prepaid" &&
       order.paymentStatus === "pending"

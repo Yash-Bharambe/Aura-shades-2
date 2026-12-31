@@ -238,7 +238,10 @@ export async function POST(
     patch.orderStatus = "delivered";
     if (order.paymentMethod === "cod") patch.paymentStatus = "paid";
   }
-  if (action === "rto_delivered") patch.orderStatus = "returned";
+  if (action === "rto_delivered") {
+    patch.orderStatus = "returned";
+    if (order.paymentMethod === "cod") patch.paymentStatus = "failed";
+  }
 
   const update = await ordersRepo.updateIfUnchanged(
     order.orderId,

@@ -1,0 +1,4499 @@
+{
+  "banners": [
+    {
+      "bannerId": "ban-1",
+      "titleEn": "Clear Vision. Bold Style.",
+      "titleHi": "साफ़ नज़रिया, दमदार स्टाइल।",
+      "subtitleEn": "UV400 & polarized sunglasses starting at ₹399 — Free COD across India.",
+      "subtitleHi": "UV400 और पोलराइज़्ड धूप के चश्मे सिर्फ़ ₹399 से शुरू — पूरे भारत में COD उपलब्ध।",
+      "ctaLabelEn": "Shop Sunglasses",
+      "ctaLabelHi": "अभी खरीदें",
+      "linkUrl": "/products",
+      "accentHex": "#0f172a",
+      "frameHex": "#d97706",
+      "lensHex": "#1e293b",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "bannerId": "ban-2",
+      "titleEn": "Save More on UPI Orders",
+      "titleHi": "UPI ऑर्डर पर ज़्यादा बचत",
+      "subtitleEn": "Flat instant savings on prepaid orders + 7-day easy replacement.",
+      "subtitleHi": "प्रीपेड ऑर्डर पर तुरंत बचत + 7 दिन में आसान रिप्लेसमेंट।",
+      "ctaLabelEn": "Explore Polarized",
+      "ctaLabelHi": "पोलराइज़्ड देखें",
+      "linkUrl": "/products?polarized=true",
+      "accentHex": "#1e3a8a",
+      "frameHex": "#e2e8f0",
+      "lensHex": "#0ea5e9",
+      "sortOrder": 2,
+      "isActive": true
+    }
+  ],
+  "categories": [
+    {
+      "categoryId": "cat-aviator",
+      "slug": "aviators",
+      "nameEn": "Aviators",
+      "nameHi": "एविएटर",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "categoryId": "cat-wayfarer",
+      "slug": "wayfarers",
+      "nameEn": "Wayfarers",
+      "nameHi": "वेफेरर",
+      "sortOrder": 2,
+      "isActive": true
+    },
+    {
+      "categoryId": "cat-polarized",
+      "slug": "polarized",
+      "nameEn": "Polarized",
+      "nameHi": "पोलराइज़्ड",
+      "sortOrder": 3,
+      "isActive": true
+    },
+    {
+      "categoryId": "cat-women",
+      "slug": "retro-women",
+      "nameEn": "Retro & Cat Eye",
+      "nameHi": "रेट्रो और कैट आई",
+      "sortOrder": 4,
+      "isActive": true
+    }
+  ],
+  "products": [
+    {
+      "productId": "imp-sg-2960050",
+      "slug": "fastrack-p399gr3-brw-54-blk-sg-2960050",
+      "status": "active",
+      "nameEn": "Fastrack-test",
+      "nameHi": null,
+      "descriptionEn": "Fastrack Fastrack-P399GR3-BRW-54-BLK sunglasses with Tinted lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Mixed",
+      "lensStyle": "Tinted",
+      "rimType": "Half Rim",
+      "polarized": false,
+      "brand": "Fastrack",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 1899,
+      "mrp": 1899,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960050",
+          "productId": "imp-sg-2960050",
+          "sku": "SG-2960050",
+          "size": "medium",
+          "modelNum": "P399GR3",
+          "variantLabel": "Black / orange",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "orange",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#ea580c",
+          "priceOverride": 1899,
+          "mrpOverride": 1899,
+          "imageUrl": "/uploads/products/1798619664068-dd1549c5.png",
+          "images": [
+            {
+              "imageId": "e3e3d4aa-b83d-43bd-abd9-fd7f1e42eef4",
+              "productVariantId": "var-sg-2960050",
+              "imageUrl": "/uploads/products/1798619664068-dd1549c5.png",
+              "blobPath": "products/1798619664068-dd1549c5.png",
+              "altText": "3c6b83bc-96ee-4628-a4e8-fc32ba633645",
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            },
+            {
+              "imageId": "1fbec9da-e071-4874-bbe1-69a47c17725a",
+              "productVariantId": "var-sg-2960050",
+              "imageUrl": "/uploads/products/1798619664516-05742a45.png",
+              "blobPath": "products/1798619664516-05742a45.png",
+              "altText": "Gemini_Generated_Image_df93570abe1523ba",
+              "sortOrder": 2,
+              "isPrimary": false,
+              "mediaType": "image"
+            }
+          ],
+          "isAvailable": true,
+          "availableStock": 27
+        },
+        {
+          "productVariantId": "var-dcdddf19",
+          "productId": "imp-sg-2960050",
+          "sku": "SG-2960051",
+          "size": "medium",
+          "modelNum": "P399GR3",
+          "variantLabel": "Black / Green",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#15803d",
+          "priceOverride": 1899,
+          "mrpOverride": 1899,
+          "imageUrl": "/uploads/products/1798620019999-601d6033.png",
+          "images": [
+            {
+              "imageId": "b7136ee2-ea31-43ba-8d21-2e050bb1da93",
+              "productVariantId": "var-dcdddf19",
+              "imageUrl": "/uploads/products/1798620019999-601d6033.png",
+              "blobPath": "products/1798620019999-601d6033.png",
+              "altText": "Gemini_Generated_Image_e78bab10dad9f2e4",
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            },
+            {
+              "imageId": "bd479a3d-1402-4ddb-b725-3ffe3861dfad",
+              "productVariantId": "var-dcdddf19",
+              "imageUrl": "/uploads/products/1798620019926-63df373e.png",
+              "blobPath": "products/1798620019926-63df373e.png",
+              "altText": "Gemini_Generated_Image_f675f511ade44153",
+              "sortOrder": 2,
+              "isPrimary": false,
+              "mediaType": "image"
+            }
+          ],
+          "isAvailable": true,
+          "availableStock": 5
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960049",
+      "slug": "gucci-gg0817s-ovs-58-gld-sg-2960049",
+      "status": "active",
+      "nameEn": "Gucci-GG0817S-OVS-58-GLD",
+      "nameHi": null,
+      "descriptionEn": "Gucci Gucci-GG0817S-OVS-58-GLD sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Titanium",
+      "lensStyle": "Gradient",
+      "rimType": "Rimless",
+      "polarized": false,
+      "brand": "Gucci",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 36900,
+      "mrp": 36900,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960049",
+          "productId": "imp-sg-2960049",
+          "sku": "SG-2960049",
+          "modelNum": "GG0817S 001",
+          "variantLabel": "Gold / Pink Gradient",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Pink Gradient",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#e11d48",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960048",
+      "slug": "carrera-2025t-wrp-60-mblk-sg-2960048",
+      "status": "active",
+      "nameEn": "Carrera-2025T-WRP-60-MBLK",
+      "nameHi": null,
+      "descriptionEn": "Carrera Carrera-2025T-WRP-60-MBLK sunglasses with Photochromic lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "men",
+      "frameType": "sport",
+      "size": "medium",
+      "material": "Carbon Fiber",
+      "lensStyle": "Photochromic",
+      "rimType": "Half Rim",
+      "polarized": false,
+      "brand": "Carrera",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 11490,
+      "mrp": 11490,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960048",
+          "productId": "imp-sg-2960048",
+          "sku": "SG-2960048",
+          "modelNum": "2025T/S",
+          "variantLabel": "Matte Black / Amber",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": null,
+          "lensColorEn": "Amber",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960047",
+      "slug": "polaroid-pld8019-rct-48-pnk-sg-2960047",
+      "status": "active",
+      "nameEn": "Polaroid-PLD8019-RCT-48-PNK",
+      "nameHi": null,
+      "descriptionEn": "Polaroid Polaroid-PLD8019-RCT-48-PNK sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "unisex",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Polaroid",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 2490,
+      "mrp": 2490,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960047",
+          "productId": "imp-sg-2960047",
+          "sku": "SG-2960047",
+          "modelNum": "PLD8019/S",
+          "variantLabel": "Pink / Grey",
+          "frameColorEn": "Pink",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#e11d48",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960046",
+      "slug": "polaroid-pld6042-avt-58-rgld-sg-2960046",
+      "status": "active",
+      "nameEn": "Polaroid-PLD6042-AVT-58-RGLD",
+      "nameHi": null,
+      "descriptionEn": "Polaroid Polaroid-PLD6042-AVT-58-RGLD sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators",
+        "retro-women",
+        "polarized"
+      ],
+      "gender": "women",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Stainless Steel",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Polaroid",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 4690,
+      "mrp": 4690,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960046",
+          "productId": "imp-sg-2960046",
+          "sku": "SG-2960046",
+          "modelNum": "PLD6042/S",
+          "variantLabel": "Rose Gold / Pink Mirror",
+          "frameColorEn": "Rose Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Pink Mirror",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#e11d48",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960045",
+      "slug": "oakley-oj9006-wrp-52-blk-sg-2960045",
+      "status": "active",
+      "nameEn": "Oakley-OJ9006-WRP-52-BLK",
+      "nameHi": null,
+      "descriptionEn": "Oakley Oakley-OJ9006-WRP-52-BLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "sport",
+      "size": "medium",
+      "material": "TR90",
+      "lensStyle": "UV400",
+      "rimType": "Half Rim",
+      "polarized": false,
+      "brand": "Oakley",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 7990,
+      "mrp": 7990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960045",
+          "productId": "imp-sg-2960045",
+          "sku": "SG-2960045",
+          "modelNum": "OJ9006-0153",
+          "variantLabel": "Black / Blue Mirror",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Blue Mirror",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#0284c7",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960044",
+      "slug": "oakley-oo9265-rnd-53-mblk-sg-2960044",
+      "status": "active",
+      "nameEn": "Oakley-OO9265-RND-53-MBLK",
+      "nameHi": null,
+      "descriptionEn": "Oakley Oakley-OO9265-RND-53-MBLK sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women",
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "round",
+      "size": "medium",
+      "material": "Carbon Fiber",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Oakley",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 14290,
+      "mrp": 14290,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960044",
+          "productId": "imp-sg-2960044",
+          "sku": "SG-2960044",
+          "modelNum": "OO9265-2153",
+          "variantLabel": "Matte Black / Grey",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960043",
+      "slug": "ray-ban-rb3447-rnd-50-gld-sg-2960043",
+      "status": "active",
+      "nameEn": "Ray-Ban-RB3447-RND-50-GLD",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RB3447-RND-50-GLD sunglasses with Photochromic lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "unisex",
+      "frameType": "round",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Photochromic",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 11990,
+      "mrp": 11990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960043",
+          "productId": "imp-sg-2960043",
+          "sku": "SG-2960043",
+          "modelNum": "RB3447 001",
+          "variantLabel": "Gold / Green",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960042",
+      "slug": "ray-ban-rb3548n-hex-51-gld-sg-2960042",
+      "status": "active",
+      "nameEn": "Ray-Ban-RB3548N-HEX-51-GLD",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RB3548N-HEX-51-GLD sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 9690,
+      "mrp": 9690,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960042",
+          "productId": "imp-sg-2960042",
+          "sku": "SG-2960042",
+          "modelNum": "RB3548N 001",
+          "variantLabel": "Gold / Green",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960041",
+      "slug": "ray-ban-rj9052s-wfr-47-blu-sg-2960041",
+      "status": "active",
+      "nameEn": "Ray-Ban-RJ9052S-WFR-47-BLU",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RJ9052S-WFR-47-BLU sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Nylon",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 4990,
+      "mrp": 4990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960041",
+          "productId": "imp-sg-2960041",
+          "sku": "SG-2960041",
+          "modelNum": "RJ9052S 100",
+          "variantLabel": "Blue / Grey",
+          "frameColorEn": "Blue",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#0284c7",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960040",
+      "slug": "evian-is49025-sqr-55-blk-sg-2960040",
+      "status": "active",
+      "nameEn": "Evian-IS49025-SQR-55-BLK",
+      "nameHi": null,
+      "descriptionEn": "Evian Evian-IS49025-SQR-55-BLK sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Evian",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 1190,
+      "mrp": 1190,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960040",
+          "productId": "imp-sg-2960040",
+          "sku": "SG-2960040",
+          "modelNum": "IS49025",
+          "variantLabel": "Black / Grey",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960039",
+      "slug": "evian-is49012-bfl-56-gld-sg-2960039",
+      "status": "active",
+      "nameEn": "Evian-IS49012-BFL-56-GLD",
+      "nameHi": null,
+      "descriptionEn": "Evian Evian-IS49012-BFL-56-GLD sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Evian",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 1290,
+      "mrp": 1290,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960039",
+          "productId": "imp-sg-2960039",
+          "sku": "SG-2960039",
+          "modelNum": "IS49012",
+          "variantLabel": "Gold / Amber Gradient",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Amber Gradient",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960038",
+      "slug": "tommy-hilfiger-th1822-rnd-50-trn-sg-2960038",
+      "status": "active",
+      "nameEn": "Tommy Hilfiger-TH1822-RND-50-TRN",
+      "nameHi": null,
+      "descriptionEn": "Tommy Hilfiger Tommy Hilfiger-TH1822-RND-50-TRN sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "round",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Tommy Hilfiger",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 7890,
+      "mrp": 7890,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960038",
+          "productId": "imp-sg-2960038",
+          "sku": "SG-2960038",
+          "modelNum": "TH1822/S",
+          "variantLabel": "Transparent / Blue Gradient",
+          "frameColorEn": "Transparent",
+          "frameColorHi": null,
+          "lensColorEn": "Blue Gradient",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#0284c7",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960037",
+      "slug": "tommy-hilfiger-th1710-rct-53-hav-sg-2960037",
+      "status": "active",
+      "nameEn": "Tommy Hilfiger-TH1710-RCT-53-HAV",
+      "nameHi": null,
+      "descriptionEn": "Tommy Hilfiger Tommy Hilfiger-TH1710-RCT-53-HAV sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Tommy Hilfiger",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 8290,
+      "mrp": 8290,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960037",
+          "productId": "imp-sg-2960037",
+          "sku": "SG-2960037",
+          "modelNum": "TH1710/S",
+          "variantLabel": "Havana / Green",
+          "frameColorEn": "Havana",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960036",
+      "slug": "armani-exchange-ax2034s-avt-58-slvr-sg-2960036",
+      "status": "active",
+      "nameEn": "Armani Exchange-AX2034S-AVT-58-SLVR",
+      "nameHi": null,
+      "descriptionEn": "Armani Exchange Armani Exchange-AX2034S-AVT-58-SLVR sunglasses with Mirrored lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators"
+      ],
+      "gender": "men",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Mirrored",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Armani Exchange",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 7490,
+      "mrp": 7490,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960036",
+          "productId": "imp-sg-2960036",
+          "sku": "SG-2960036",
+          "modelNum": "AX2034S 6000",
+          "variantLabel": "Silver / Silver Mirror",
+          "frameColorEn": "Silver",
+          "frameColorHi": null,
+          "lensColorEn": "Silver Mirror",
+          "lensColorHi": null,
+          "frameHex": "#64748b",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960035",
+      "slug": "armani-exchange-ax4080s-sqr-56-mblk-sg-2960035",
+      "status": "active",
+      "nameEn": "Armani Exchange-AX4080S-SQR-56-MBLK",
+      "nameHi": null,
+      "descriptionEn": "Armani Exchange Armani Exchange-AX4080S-SQR-56-MBLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "men",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Nylon",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Armani Exchange",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 6990,
+      "mrp": 6990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960035",
+          "productId": "imp-sg-2960035",
+          "sku": "SG-2960035",
+          "modelNum": "AX4080S 8078",
+          "variantLabel": "Matte Black / Grey",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960034",
+      "slug": "john-jacobs-jj-s13901-geo-52-slvr-sg-2960034",
+      "status": "active",
+      "nameEn": "John Jacobs-JJ-S13901-GEO-52-SLVR",
+      "nameHi": null,
+      "descriptionEn": "John Jacobs John Jacobs-JJ-S13901-GEO-52-SLVR sunglasses with Photochromic lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Titanium",
+      "lensStyle": "Photochromic",
+      "rimType": "Rimless",
+      "polarized": false,
+      "brand": "John Jacobs",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 4999,
+      "mrp": 4999,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960034",
+          "productId": "imp-sg-2960034",
+          "sku": "SG-2960034",
+          "modelNum": "JJ-S13901",
+          "variantLabel": "Silver / Grey",
+          "frameColorEn": "Silver",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#64748b",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960033",
+      "slug": "john-jacobs-jj-s12456-clb-51-trt-sg-2960033",
+      "status": "active",
+      "nameEn": "John Jacobs-JJ-S12456-CLB-51-TRT",
+      "nameHi": null,
+      "descriptionEn": "John Jacobs John Jacobs-JJ-S12456-CLB-51-TRT sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "John Jacobs",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 3999,
+      "mrp": 3999,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960033",
+          "productId": "imp-sg-2960033",
+          "sku": "SG-2960033",
+          "modelNum": "JJ-S12456",
+          "variantLabel": "Tortoise / Brown",
+          "frameColorEn": "Tortoise",
+          "frameColorHi": null,
+          "lensColorEn": "Brown",
+          "lensColorHi": null,
+          "frameHex": "#78350f",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960032",
+      "slug": "vincent-chase-vc-s12890-kds-46-red-sg-2960032",
+      "status": "active",
+      "nameEn": "Vincent Chase-VC-S12890-KDS-46-RED",
+      "nameHi": null,
+      "descriptionEn": "Vincent Chase Vincent Chase-VC-S12890-KDS-46-RED sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "unisex",
+      "frameType": "round",
+      "size": "medium",
+      "material": "TR90",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Vincent Chase",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 899,
+      "mrp": 899,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960032",
+          "productId": "imp-sg-2960032",
+          "sku": "SG-2960032",
+          "modelNum": "VC-S12890",
+          "variantLabel": "Red / Grey",
+          "frameColorEn": "Red",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#9f1239",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960031",
+      "slug": "vincent-chase-vc-s14088-hex-51-gld-sg-2960031",
+      "status": "active",
+      "nameEn": "Vincent Chase-VC-S14088-HEX-51-GLD",
+      "nameHi": null,
+      "descriptionEn": "Vincent Chase Vincent Chase-VC-S14088-HEX-51-GLD sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Stainless Steel",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Vincent Chase",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 1799,
+      "mrp": 1799,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960031",
+          "productId": "imp-sg-2960031",
+          "sku": "SG-2960031",
+          "modelNum": "VC-S14088",
+          "variantLabel": "Gold / Green",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960030",
+      "slug": "vincent-chase-vc-s13112-wfr-54-nvy-sg-2960030",
+      "status": "active",
+      "nameEn": "Vincent Chase-VC-S13112-WFR-54-NVY",
+      "nameHi": null,
+      "descriptionEn": "Vincent Chase Vincent Chase-VC-S13112-WFR-54-NVY sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "TR90",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Vincent Chase",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 1499,
+      "mrp": 1499,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960030",
+          "productId": "imp-sg-2960030",
+          "sku": "SG-2960030",
+          "modelNum": "VC-S13112",
+          "variantLabel": "Navy / Blue",
+          "frameColorEn": "Navy",
+          "frameColorHi": null,
+          "lensColorEn": "Blue",
+          "lensColorHi": null,
+          "frameHex": "#0284c7",
+          "lensHex": "#0284c7",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960029",
+      "slug": "police-splb36-avt-59-cop-sg-2960029",
+      "status": "active",
+      "nameEn": "Police-SPLB36-AVT-59-COP",
+      "nameHi": null,
+      "descriptionEn": "Police Police-SPLB36-AVT-59-COP sunglasses with Mirrored lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators"
+      ],
+      "gender": "men",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Mirrored",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Police",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 10490,
+      "mrp": 10490,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960029",
+          "productId": "imp-sg-2960029",
+          "sku": "SG-2960029",
+          "modelNum": "SPLB36 300B",
+          "variantLabel": "Copper / Blue Mirror",
+          "frameColorEn": "Copper",
+          "frameColorHi": null,
+          "lensColorEn": "Blue Mirror",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#0284c7",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960028",
+      "slug": "police-spl996-rct-55-gun-sg-2960028",
+      "status": "active",
+      "nameEn": "Police-SPL996-RCT-55-GUN",
+      "nameHi": null,
+      "descriptionEn": "Police Police-SPL996-RCT-55-GUN sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Titanium",
+      "lensStyle": "Polarized",
+      "rimType": "Half Rim",
+      "polarized": true,
+      "brand": "Police",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 11290,
+      "mrp": 11290,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960028",
+          "productId": "imp-sg-2960028",
+          "sku": "SG-2960028",
+          "modelNum": "SPL996 568P",
+          "variantLabel": "Gunmetal / Blue",
+          "frameColorEn": "Gunmetal",
+          "frameColorHi": null,
+          "lensColorEn": "Blue",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#0284c7",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960027",
+      "slug": "idee-s2610-ovs-57-rgld-sg-2960027",
+      "status": "active",
+      "nameEn": "IDEE-S2610-OVS-57-RGLD",
+      "nameHi": null,
+      "descriptionEn": "IDEE IDEE-S2610-OVS-57-RGLD sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "IDEE",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 2990,
+      "mrp": 2990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960027",
+          "productId": "imp-sg-2960027",
+          "sku": "SG-2960027",
+          "modelNum": "S2610-C3",
+          "variantLabel": "Rose Gold / Purple Gradient",
+          "frameColorEn": "Rose Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Purple Gradient",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#374151",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960026",
+      "slug": "idee-s2452-brw-52-gld-sg-2960026",
+      "status": "active",
+      "nameEn": "IDEE-S2452-BRW-52-GLD",
+      "nameHi": null,
+      "descriptionEn": "IDEE IDEE-S2452-BRW-52-GLD sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "men",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "UV400",
+      "rimType": "Half Rim",
+      "polarized": false,
+      "brand": "IDEE",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 2690,
+      "mrp": 2690,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960026",
+          "productId": "imp-sg-2960026",
+          "sku": "SG-2960026",
+          "modelNum": "S2452-C1",
+          "variantLabel": "Gold / Green",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960025",
+      "slug": "burberry-be3116-ovl-54-slvr-sg-2960025",
+      "status": "active",
+      "nameEn": "Burberry-BE3116-OVL-54-SLVR",
+      "nameHi": null,
+      "descriptionEn": "Burberry Burberry-BE3116-OVL-54-SLVR sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "round",
+      "size": "medium",
+      "material": "Stainless Steel",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Burberry",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 17200,
+      "mrp": 17200,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960025",
+          "productId": "imp-sg-2960025",
+          "sku": "SG-2960025",
+          "modelNum": "BE3116 1003",
+          "variantLabel": "Silver / Grey Gradient",
+          "frameColorEn": "Silver",
+          "frameColorHi": null,
+          "lensColorEn": "Grey Gradient",
+          "lensColorHi": null,
+          "frameHex": "#64748b",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960024",
+      "slug": "burberry-be4291-sqr-56-trt-sg-2960024",
+      "status": "active",
+      "nameEn": "Burberry-BE4291-SQR-56-TRT",
+      "nameHi": null,
+      "descriptionEn": "Burberry Burberry-BE4291-SQR-56-TRT sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "unisex",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Burberry",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 18500,
+      "mrp": 18500,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960024",
+          "productId": "imp-sg-2960024",
+          "sku": "SG-2960024",
+          "modelNum": "BE4291 3464",
+          "variantLabel": "Tortoise / Brown",
+          "frameColorEn": "Tortoise",
+          "frameColorHi": null,
+          "lensColorEn": "Brown",
+          "lensColorHi": null,
+          "frameHex": "#78350f",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960023",
+      "slug": "versace-ve4361-rct-53-blk-sg-2960023",
+      "status": "active",
+      "nameEn": "Versace-VE4361-RCT-53-BLK",
+      "nameHi": null,
+      "descriptionEn": "Versace Versace-VE4361-RCT-53-BLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "men",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Versace",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 19800,
+      "mrp": 19800,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960023",
+          "productId": "imp-sg-2960023",
+          "sku": "SG-2960023",
+          "modelNum": "VE4361 GB1",
+          "variantLabel": "Black / Dark Grey",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Dark Grey",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960022",
+      "slug": "versace-ve2199-shd-58-gld-sg-2960022",
+      "status": "active",
+      "nameEn": "Versace-VE2199-SHD-58-GLD",
+      "nameHi": null,
+      "descriptionEn": "Versace Versace-VE2199-SHD-58-GLD sunglasses with Mirrored lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "sport",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Mirrored",
+      "rimType": "Rimless",
+      "polarized": false,
+      "brand": "Versace",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 23500,
+      "mrp": 23500,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960022",
+          "productId": "imp-sg-2960022",
+          "sku": "SG-2960022",
+          "modelNum": "VE2199 1002",
+          "variantLabel": "Gold / Gold Mirror",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Gold Mirror",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#b45309",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960021",
+      "slug": "maui-jim-mj745-cat-54-trt-sg-2960021",
+      "status": "active",
+      "nameEn": "Maui Jim-MJ745-CAT-54-TRT",
+      "nameHi": null,
+      "descriptionEn": "Maui Jim Maui Jim-MJ745-CAT-54-TRT sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women",
+        "polarized"
+      ],
+      "gender": "women",
+      "frameType": "cat_eye",
+      "size": "medium",
+      "material": "Nylon",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Maui Jim",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 25900,
+      "mrp": 25900,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960021",
+          "productId": "imp-sg-2960021",
+          "sku": "SG-2960021",
+          "modelNum": "MJ745-10F",
+          "variantLabel": "Tortoise / Amber",
+          "frameColorEn": "Tortoise",
+          "frameColorHi": null,
+          "lensColorEn": "Amber",
+          "lensColorHi": null,
+          "frameHex": "#78350f",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960020",
+      "slug": "maui-jim-mj407-shd-63-gun-sg-2960020",
+      "status": "active",
+      "nameEn": "Maui Jim-MJ407-SHD-63-GUN",
+      "nameHi": null,
+      "descriptionEn": "Maui Jim Maui Jim-MJ407-SHD-63-GUN sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "sport",
+      "size": "medium",
+      "material": "Titanium",
+      "lensStyle": "Polarized",
+      "rimType": "Rimless",
+      "polarized": true,
+      "brand": "Maui Jim",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 27500,
+      "mrp": 27500,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960020",
+          "productId": "imp-sg-2960020",
+          "sku": "SG-2960020",
+          "modelNum": "MJ407-02",
+          "variantLabel": "Gunmetal / Blue Mirror",
+          "frameColorEn": "Gunmetal",
+          "frameColorHi": null,
+          "lensColorEn": "Blue Mirror",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#0284c7",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960019",
+      "slug": "persol-po3019s-sqr-52-blk-sg-2960019",
+      "status": "active",
+      "nameEn": "Persol-PO3019S-SQR-52-BLK",
+      "nameHi": null,
+      "descriptionEn": "Persol Persol-PO3019S-SQR-52-BLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Persol",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 18900,
+      "mrp": 18900,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960019",
+          "productId": "imp-sg-2960019",
+          "sku": "SG-2960019",
+          "modelNum": "PO3019S 95/31",
+          "variantLabel": "Black / Green",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960018",
+      "slug": "persol-po0714-plt-54-hav-sg-2960018",
+      "status": "active",
+      "nameEn": "Persol-PO0714-PLT-54-HAV",
+      "nameHi": null,
+      "descriptionEn": "Persol Persol-PO0714-PLT-54-HAV sunglasses with Anti-Reflective lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators"
+      ],
+      "gender": "men",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Anti-Reflective",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Persol",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 22900,
+      "mrp": 22900,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960018",
+          "productId": "imp-sg-2960018",
+          "sku": "SG-2960018",
+          "modelNum": "PO0714 24/31",
+          "variantLabel": "Havana / Green",
+          "frameColorEn": "Havana",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960017",
+      "slug": "vogue-vo5356s-bfl-55-trn-sg-2960017",
+      "status": "active",
+      "nameEn": "Vogue-VO5356S-BFL-55-TRN",
+      "nameHi": null,
+      "descriptionEn": "Vogue Vogue-VO5356S-BFL-55-TRN sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Vogue",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 7290,
+      "mrp": 7290,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960017",
+          "productId": "imp-sg-2960017",
+          "sku": "SG-2960017",
+          "modelNum": "VO5356S W656",
+          "variantLabel": "Transparent / Brown",
+          "frameColorEn": "Transparent",
+          "frameColorHi": null,
+          "lensColorEn": "Brown",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960016",
+      "slug": "vogue-vo4173s-hex-53-rgld-sg-2960016",
+      "status": "active",
+      "nameEn": "Vogue-VO4173S-HEX-53-RGLD",
+      "nameHi": null,
+      "descriptionEn": "Vogue Vogue-VO4173S-HEX-53-RGLD sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Vogue",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 6990,
+      "mrp": 6990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960016",
+          "productId": "imp-sg-2960016",
+          "sku": "SG-2960016",
+          "modelNum": "VO4173S 5120",
+          "variantLabel": "Rose Gold / Pink Gradient",
+          "frameColorEn": "Rose Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Pink Gradient",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#e11d48",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960015",
+      "slug": "fastrack-p412pr1-cat-52-pnk-sg-2960015",
+      "status": "active",
+      "nameEn": "Fastrack-P412PR1-CAT-52-PNK",
+      "nameHi": null,
+      "descriptionEn": "Fastrack Fastrack-P412PR1-CAT-52-PNK sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "cat_eye",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Fastrack",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 1499,
+      "mrp": 1499,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960015",
+          "productId": "imp-sg-2960015",
+          "sku": "SG-2960015",
+          "modelNum": "P412PR1",
+          "variantLabel": "Pink / Rose",
+          "frameColorEn": "Pink",
+          "frameColorHi": null,
+          "lensColorEn": "Rose",
+          "lensColorHi": null,
+          "frameHex": "#e11d48",
+          "lensHex": "#e11d48",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960014",
+      "slug": "fastrack-m224br2-avt-58-brn-sg-2960014",
+      "status": "active",
+      "nameEn": "Fastrack-M224BR2-AVT-58-BRN",
+      "nameHi": null,
+      "descriptionEn": "Fastrack Fastrack-M224BR2-AVT-58-BRN sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators",
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Fastrack",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 1999,
+      "mrp": 1999,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960014",
+          "productId": "imp-sg-2960014",
+          "sku": "SG-2960014",
+          "modelNum": "M224BR2",
+          "variantLabel": "Brown / Amber",
+          "frameColorEn": "Brown",
+          "frameColorHi": null,
+          "lensColorEn": "Amber",
+          "lensColorHi": null,
+          "frameHex": "#78350f",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960013",
+      "slug": "fastrack-p357gr1-wfr-55-mblk-sg-2960013",
+      "status": "active",
+      "nameEn": "Fastrack-P357GR1-WFR-55-MBLK",
+      "nameHi": null,
+      "descriptionEn": "Fastrack Fastrack-P357GR1-WFR-55-MBLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Fastrack",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 1299,
+      "mrp": 1299,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960013",
+          "productId": "imp-sg-2960013",
+          "sku": "SG-2960013",
+          "modelNum": "P357GR1",
+          "variantLabel": "Matte Black / Green",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960012",
+      "slug": "carrera-champion65-avt-62-gld-sg-2960012",
+      "status": "active",
+      "nameEn": "Carrera-CHAMPION65-AVT-62-GLD",
+      "nameHi": null,
+      "descriptionEn": "Carrera Carrera-CHAMPION65-AVT-62-GLD sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators"
+      ],
+      "gender": "unisex",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "TR90",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Carrera",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 8990,
+      "mrp": 8990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960012",
+          "productId": "imp-sg-2960012",
+          "sku": "SG-2960012",
+          "modelNum": "CHAMPION65",
+          "variantLabel": "Gold / Brown Gradient",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Brown Gradient",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960011",
+      "slug": "carrera-carrera1001-plt-62-blk-sg-2960011",
+      "status": "active",
+      "nameEn": "Carrera-CARRERA1001-PLT-62-BLK",
+      "nameHi": null,
+      "descriptionEn": "Carrera Carrera-CARRERA1001-PLT-62-BLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators"
+      ],
+      "gender": "men",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Carrera",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 9490,
+      "mrp": 9490,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960011",
+          "productId": "imp-sg-2960011",
+          "sku": "SG-2960011",
+          "modelNum": "1001/S 807",
+          "variantLabel": "Black / Dark Grey",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Dark Grey",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960010",
+      "slug": "polaroid-pld4085-cat-54-brg-sg-2960010",
+      "status": "active",
+      "nameEn": "Polaroid-PLD4085-CAT-54-BRG",
+      "nameHi": null,
+      "descriptionEn": "Polaroid Polaroid-PLD4085-CAT-54-BRG sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women",
+        "polarized"
+      ],
+      "gender": "women",
+      "frameType": "cat_eye",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Polaroid",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 3890,
+      "mrp": 3890,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960010",
+          "productId": "imp-sg-2960010",
+          "sku": "SG-2960010",
+          "modelNum": "PLD4085/F/S",
+          "variantLabel": "Burgundy / Purple Gradient",
+          "frameColorEn": "Burgundy",
+          "frameColorHi": null,
+          "lensColorEn": "Purple Gradient",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#374151",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960009",
+      "slug": "polaroid-pld2053-rnd-51-slvr-sg-2960009",
+      "status": "active",
+      "nameEn": "Polaroid-PLD2053-RND-51-SLVR",
+      "nameHi": null,
+      "descriptionEn": "Polaroid Polaroid-PLD2053-RND-51-SLVR sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women",
+        "polarized"
+      ],
+      "gender": "unisex",
+      "frameType": "round",
+      "size": "medium",
+      "material": "Stainless Steel",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Polaroid",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 4290,
+      "mrp": 4290,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960009",
+          "productId": "imp-sg-2960009",
+          "sku": "SG-2960009",
+          "modelNum": "PLD2053/S",
+          "variantLabel": "Silver / Grey",
+          "frameColorEn": "Silver",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#64748b",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960008",
+      "slug": "tom-ford-ft0711-geo-53-rgld-sg-2960008",
+      "status": "active",
+      "nameEn": "Tom Ford-FT0711-GEO-53-RGLD",
+      "nameHi": null,
+      "descriptionEn": "Tom Ford Tom Ford-FT0711-GEO-53-RGLD sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Titanium",
+      "lensStyle": "Gradient",
+      "rimType": "Rimless",
+      "polarized": false,
+      "brand": "Tom Ford",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 38500,
+      "mrp": 38500,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.393Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960008",
+          "productId": "imp-sg-2960008",
+          "sku": "SG-2960008",
+          "modelNum": "FT0711 28P",
+          "variantLabel": "Rose Gold / Amber Gradient",
+          "frameColorEn": "Rose Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Amber Gradient",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960007",
+      "slug": "tom-ford-ft0237-clb-52-hav-sg-2960007",
+      "status": "active",
+      "nameEn": "Tom Ford-FT0237-CLB-52-HAV",
+      "nameHi": null,
+      "descriptionEn": "Tom Ford Tom Ford-FT0237-CLB-52-HAV sunglasses with Anti-Reflective lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "men",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Anti-Reflective",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Tom Ford",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 34500,
+      "mrp": 34500,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960007",
+          "productId": "imp-sg-2960007",
+          "sku": "SG-2960007",
+          "modelNum": "FT0237 52N",
+          "variantLabel": "Havana / Green",
+          "frameColorEn": "Havana",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960006",
+      "slug": "gucci-gg0404s-sqr-54-blk-sg-2960006",
+      "status": "active",
+      "nameEn": "Gucci-GG0404S-SQR-54-BLK",
+      "nameHi": null,
+      "descriptionEn": "Gucci Gucci-GG0404S-SQR-54-BLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "men",
+      "frameType": "square",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Gucci",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 26800,
+      "mrp": 26800,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960006",
+          "productId": "imp-sg-2960006",
+          "sku": "SG-2960006",
+          "modelNum": "GG0404S 001",
+          "variantLabel": "Black / Grey",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Grey",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960005",
+      "slug": "gucci-gg0061s-rnd-56-gld-sg-2960005",
+      "status": "active",
+      "nameEn": "Gucci-GG0061S-RND-56-GLD",
+      "nameHi": null,
+      "descriptionEn": "Gucci Gucci-GG0061S-RND-56-GLD sunglasses with Tinted lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "unisex",
+      "frameType": "round",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Tinted",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Gucci",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 31500,
+      "mrp": 31500,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960005",
+          "productId": "imp-sg-2960005",
+          "sku": "SG-2960005",
+          "modelNum": "GG0061S 002",
+          "variantLabel": "Gold / Green",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960004",
+      "slug": "prada-pr01os-ovs-55-trt-sg-2960004",
+      "status": "active",
+      "nameEn": "Prada-PR01OS-OVS-55-TRT",
+      "nameHi": null,
+      "descriptionEn": "Prada Prada-PR01OS-OVS-55-TRT sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Prada",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 24900,
+      "mrp": 24900,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960004",
+          "productId": "imp-sg-2960004",
+          "sku": "SG-2960004",
+          "modelNum": "PR01OS 2AU6E1",
+          "variantLabel": "Tortoise / Brown Gradient",
+          "frameColorEn": "Tortoise",
+          "frameColorHi": null,
+          "lensColorEn": "Brown Gradient",
+          "lensColorHi": null,
+          "frameHex": "#78350f",
+          "lensHex": "#78350f",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960003",
+      "slug": "prada-pr17ws-cat-49-blk-sg-2960003",
+      "status": "active",
+      "nameEn": "Prada-PR17WS-CAT-49-BLK",
+      "nameHi": null,
+      "descriptionEn": "Prada Prada-PR17WS-CAT-49-BLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "cat_eye",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Prada",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 28500,
+      "mrp": 28500,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960003",
+          "productId": "imp-sg-2960003",
+          "sku": "SG-2960003",
+          "modelNum": "PR17WS 1AB5S0",
+          "variantLabel": "Black / Dark Grey",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Dark Grey",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960002",
+      "slug": "oakley-oo9208-rad-60-wht-sg-2960002",
+      "status": "active",
+      "nameEn": "Oakley-OO9208-RAD-60-WHT",
+      "nameHi": null,
+      "descriptionEn": "Oakley Oakley-OO9208-RAD-60-WHT sunglasses with Mirrored lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "sport",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "Mirrored",
+      "rimType": "Half Rim",
+      "polarized": false,
+      "brand": "Oakley",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 16990,
+      "mrp": 16990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960002",
+          "productId": "imp-sg-2960002",
+          "sku": "SG-2960002",
+          "modelNum": "OO9208-7338",
+          "variantLabel": "White / Red Mirror",
+          "frameColorEn": "White",
+          "frameColorHi": null,
+          "lensColorEn": "Red Mirror",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#9f1239",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2960001",
+      "slug": "oakley-oo9102-hol-57-mblk-sg-2960001",
+      "status": "active",
+      "nameEn": "Oakley-OO9102-HOL-57-MBLK",
+      "nameHi": null,
+      "descriptionEn": "Oakley Oakley-OO9102-HOL-57-MBLK sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "square",
+      "size": "medium",
+      "material": "TR90",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Oakley",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 12490,
+      "mrp": 12490,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2960001",
+          "productId": "imp-sg-2960001",
+          "sku": "SG-2960001",
+          "modelNum": "OO9102-D655",
+          "variantLabel": "Matte Black / Blue Mirror",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": null,
+          "lensColorEn": "Blue Mirror",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#0284c7",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2952317",
+      "slug": "ray-ban-rb3026-w2027-mtl-avt-62-gld-sg-2952317",
+      "status": "active",
+      "nameEn": "Ray-Ban-RB3026 W2027-MTL-AVT-62-GLD",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RB3026 W2027-MTL-AVT-62-GLD sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators"
+      ],
+      "gender": "men",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 7790,
+      "mrp": 7790,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2952317",
+          "productId": "imp-sg-2952317",
+          "sku": "SG-2952317",
+          "modelNum": "RB3026 W2027",
+          "variantLabel": "Gold / Green",
+          "frameColorEn": "Gold",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#b45309",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2952318",
+      "slug": "ray-ban-rb3025-002-32-mtl-avt-62-blk-sg-2952318",
+      "status": "active",
+      "nameEn": "Ray-Ban-RB3025 002/32-MTL-AVT-62-BLK",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RB3025 002/32-MTL-AVT-62-BLK sunglasses with Gradient lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators"
+      ],
+      "gender": "unisex",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Gradient",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 10090,
+      "mrp": 10090,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2952318",
+          "productId": "imp-sg-2952318",
+          "sku": "SG-2952318",
+          "modelNum": "RB3025 002/32",
+          "variantLabel": "Black / Grey Gradient",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Grey Gradient",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2952319",
+      "slug": "ray-ban-rb4340-601-m3-ffr-wfr-50-blk-sg-2952319",
+      "status": "active",
+      "nameEn": "Ray-Ban-RB4340 601/M3-FFR-WFR-50-BLK",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RB4340 601/M3-FFR-WFR-50-BLK sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 15690,
+      "mrp": 15690,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2952319",
+          "productId": "imp-sg-2952319",
+          "sku": "SG-2952319",
+          "modelNum": "RB4340 601/M3",
+          "variantLabel": "Black / Grey Gradient",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Grey Gradient",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2952320",
+      "slug": "ray-ban-rb3025-002-ffr-avt-62-blk-sg-2952320",
+      "status": "active",
+      "nameEn": "Ray-Ban-RB3025 002-FFR-AVT-62-BLK",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RB3025 002-FFR-AVT-62-BLK sunglasses with UV400 lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators"
+      ],
+      "gender": "men",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 9290,
+      "mrp": 9290,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2952320",
+          "productId": "imp-sg-2952320",
+          "sku": "SG-2952320",
+          "modelNum": "RB3025 002",
+          "variantLabel": "Black / Green",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2952321",
+      "slug": "ray-ban-rb3025-004-58-ffr-avt-58-grey-sg-2952321",
+      "status": "active",
+      "nameEn": "Ray-Ban-RB3025 004/58-FFR-AVT-58-GREY",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RB3025 004/58-FFR-AVT-58-GREY sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "aviators",
+        "polarized"
+      ],
+      "gender": "unisex",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 10990,
+      "mrp": 10990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2952321",
+          "productId": "imp-sg-2952321",
+          "sku": "SG-2952321",
+          "modelNum": "RB3025 004/58",
+          "variantLabel": "Gunmetal / Green",
+          "frameColorEn": "Gunmetal",
+          "frameColorHi": null,
+          "lensColorEn": "Green",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#15803d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2952323",
+      "slug": "ray-ban-rb2221-901-m3-ffr-ovl-53-blk-sg-2952323",
+      "status": "active",
+      "nameEn": "Ray-Ban-RB2221 901/M3-FFR-OVL-53-BLK",
+      "nameHi": null,
+      "descriptionEn": "Ray-Ban Ray-Ban-RB2221 901/M3-FFR-OVL-53-BLK sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women",
+        "polarized"
+      ],
+      "gender": "women",
+      "frameType": "round",
+      "size": "medium",
+      "material": "Acetate",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Ray-Ban",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 15690,
+      "mrp": 15690,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2952323",
+          "productId": "imp-sg-2952323",
+          "sku": "SG-2952323",
+          "modelNum": "RB2221 901/M3",
+          "variantLabel": "Black / Grey Gradient",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Grey Gradient",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#64748b",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-sg-2953752",
+      "slug": "evian-is49007-hex-54-slvr-sg-2953752",
+      "status": "active",
+      "nameEn": "Evian-IS49007-HEX-54-SLVR",
+      "nameHi": null,
+      "descriptionEn": "Evian Evian-IS49007-HEX-54-SLVR sunglasses with Polarized lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers",
+        "retro-women",
+        "polarized"
+      ],
+      "gender": "women",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Evian",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 990,
+      "mrp": 990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:27:26.392Z",
+      "variants": [
+        {
+          "productVariantId": "var-sg-2953752",
+          "productId": "imp-sg-2953752",
+          "sku": "SG-2953752",
+          "modelNum": "IS49007",
+          "variantLabel": "Silver / Pink",
+          "frameColorEn": "Silver",
+          "frameColorHi": null,
+          "lensColorEn": "Pink",
+          "lensColorHi": null,
+          "frameHex": "#64748b",
+          "lensHex": "#e11d48",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "prod-fe8adf29",
+      "slug": "test2-we",
+      "status": "active",
+      "nameEn": "test2",
+      "nameHi": null,
+      "descriptionEn": "",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "men",
+      "frameType": "round",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "UV400 Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 599,
+      "mrp": 1299,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T11:14:37.894Z",
+      "variants": [
+        {
+          "productVariantId": "var-c9fa2145",
+          "productId": "prod-fe8adf29",
+          "sku": "WE",
+          "variantLabel": "SAPHIRE / Smoke Grey",
+          "frameColorEn": "SAPHIRE",
+          "frameColorHi": null,
+          "lensColorEn": "Smoke Grey",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#374151",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": "/uploads/1798542854486-cfa8ff43.png",
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": [
+            {
+              "imageId": "legacy-var-c9fa2145",
+              "productVariantId": "var-c9fa2145",
+              "imageUrl": "/uploads/1798542854486-cfa8ff43.png",
+              "blobPath": null,
+              "altText": null,
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "productId": "prod-4eec8763",
+      "slug": "tortoise-wayfarer-png-345fwec4ugg",
+      "status": "active",
+      "nameEn": "Tortoise Wayfarer",
+      "nameHi": null,
+      "descriptionEn": "",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "UV400 Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 599,
+      "mrp": 1299,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T10:15:18.444Z",
+      "variants": [
+        {
+          "productVariantId": "var-68995627",
+          "productId": "prod-4eec8763",
+          "sku": "345FWEC4UGG",
+          "variantLabel": "Matte Black / Smoke Grey",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": null,
+          "lensColorEn": "Smoke Grey",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#374151",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": "/uploads/1798539309700-c1981c99.png",
+          "isAvailable": true,
+          "availableStock": 19,
+          "size": "medium",
+          "images": [
+            {
+              "imageId": "legacy-var-68995627",
+              "productVariantId": "var-68995627",
+              "imageUrl": "/uploads/1798539309700-c1981c99.png",
+              "blobPath": null,
+              "altText": null,
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "productId": "prod-73391357",
+      "slug": "test-345fwec4r",
+      "status": "active",
+      "nameEn": "test",
+      "nameHi": null,
+      "descriptionEn": "",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "UV400 Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 599,
+      "mrp": 1299,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T10:08:11.599Z",
+      "variants": [
+        {
+          "productVariantId": "var-63939c30",
+          "productId": "prod-73391357",
+          "sku": "345FWEC4R",
+          "variantLabel": "Matte Black / Smoke Grey",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": null,
+          "lensColorEn": "Smoke Grey",
+          "lensColorHi": null,
+          "frameHex": "#1f2937",
+          "lensHex": "#374151",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": "/uploads/1798538890120-4aee737c.png",
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": [
+            {
+              "imageId": "legacy-var-63939c30",
+              "productVariantId": "var-63939c30",
+              "imageUrl": "/uploads/1798538890120-4aee737c.png",
+              "blobPath": null,
+              "altText": null,
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "productId": "imp-ray-ban",
+      "slug": "sg-2952323-ray-ban",
+      "status": "active",
+      "nameEn": "SG-2952317",
+      "nameHi": null,
+      "descriptionEn": "RB2221 901/M3 SG-2952323 sunglasses with BLK lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "unisex",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal",
+      "lensStyle": "GOLD GREEN",
+      "rimType": "3P",
+      "polarized": false,
+      "brand": "RB3026 W2027",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 7790,
+      "mrp": 7790,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T09:46:21.689Z",
+      "variants": [
+        {
+          "productVariantId": "var-ray-ban",
+          "productId": "imp-ray-ban",
+          "sku": "RAY BAN",
+          "modelNum": "Metal",
+          "variantLabel": "Black / Smoke",
+          "frameColorEn": "Black",
+          "frameColorHi": null,
+          "lensColorEn": "Smoke",
+          "lensColorHi": null,
+          "frameHex": "#111827",
+          "lensHex": "#111827",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "imp-evian",
+      "slug": "sg-2953752-evian",
+      "status": "active",
+      "nameEn": "SG-2953752",
+      "nameHi": null,
+      "descriptionEn": "IS49007 SG-2953752 sunglasses with Silver lenses.",
+      "descriptionHi": null,
+      "categorySlugs": [
+        "wayfarers"
+      ],
+      "gender": "unisex",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "",
+      "lensStyle": "Silver",
+      "rimType": "Full",
+      "polarized": false,
+      "brand": "IS49007",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 990,
+      "mrp": 990,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 0,
+        "avgRating": 0
+      },
+      "createdAt": "2026-12-29T09:46:21.689Z",
+      "variants": [
+        {
+          "productVariantId": "var-evian",
+          "productId": "imp-evian",
+          "sku": "EVIAN",
+          "modelNum": null,
+          "variantLabel": "Pink / Polarized",
+          "frameColorEn": "Pink",
+          "frameColorHi": null,
+          "lensColorEn": "Polarized",
+          "lensColorHi": null,
+          "frameHex": "#e11d48",
+          "lensHex": "#374151",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "imageUrl": null,
+          "isAvailable": true,
+          "availableStock": 20,
+          "size": "medium",
+          "images": []
+        }
+      ]
+    },
+    {
+      "productId": "prod-1",
+      "slug": "classic-gold-aviator",
+      "status": "active",
+      "nameEn": "Classic Metal Aviator",
+      "nameHi": "क्लासिक मेटल एविएटर",
+      "descriptionEn": "Lightweight stainless-steel aviator built for daily riding and harsh Indian sunlight. Blocks 100% UVA/UVB rays with comfortable silicone nose pads.",
+      "descriptionHi": "रोज़ाना बाइक चलाने और तेज़ धूप के लिए हल्का स्टेनलेस-स्टील एविएटर। आरामदायक नोज़ पैड के साथ 100% UVA/UVB सुरक्षा।",
+      "categorySlugs": [
+        "aviators",
+        "polarized"
+      ],
+      "gender": "unisex",
+      "frameType": "aviator",
+      "size": "medium",
+      "material": "Metal Alloy",
+      "lensStyle": "UV400 Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 599,
+      "mrp": 1299,
+      "isFeatured": true,
+      "ratingSummary": {
+        "reviewCount": 124,
+        "avgRating": 4.7
+      },
+      "createdAt": "2026-12-20T10:00:00Z",
+      "variants": [
+        {
+          "productVariantId": "var-1a",
+          "productId": "prod-1",
+          "sku": "AS-AV-GLD-GRN",
+          "variantLabel": "Gold / Dark Green",
+          "frameColorEn": "Gold",
+          "frameColorHi": "गोल्ड",
+          "lensColorEn": "Dark Green",
+          "lensColorHi": "गहरा हरा",
+          "frameHex": "#b45309",
+          "lensHex": "#14532d",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 28,
+          "imageUrl": "/images/black-aviator.png",
+          "size": "medium",
+          "images": [
+            {
+              "imageId": "legacy-var-1a",
+              "productVariantId": "var-1a",
+              "imageUrl": "/images/black-aviator.png",
+              "blobPath": null,
+              "altText": null,
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            }
+          ]
+        },
+        {
+          "productVariantId": "var-1b",
+          "productId": "prod-1",
+          "sku": "AS-AV-BLK-SMK",
+          "variantLabel": "Matte Black / Smoke",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": "मैट ब्लैक",
+          "lensColorEn": "Smoke Black",
+          "lensColorHi": "स्मोक ब्लैक",
+          "frameHex": "#1f2937",
+          "lensHex": "#374151",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 4,
+          "size": "medium",
+          "images": [],
+          "imageUrl": null
+        },
+        {
+          "productVariantId": "var-1c",
+          "productId": "prod-1",
+          "sku": "AS-AV-SLV-BLU",
+          "variantLabel": "Silver / Blue Mirror",
+          "frameColorEn": "Silver",
+          "frameColorHi": "सिल्वर",
+          "lensColorEn": "Blue Mirror",
+          "lensColorHi": "ब्लू मिरर",
+          "frameHex": "#94a3b8",
+          "lensHex": "#0284c7",
+          "priceOverride": 649,
+          "mrpOverride": 1399,
+          "isAvailable": true,
+          "availableStock": 0,
+          "size": "medium",
+          "images": [],
+          "imageUrl": null
+        }
+      ]
+    },
+    {
+      "productId": "prod-2",
+      "slug": "urban-matte-wayfarer",
+      "status": "active",
+      "nameEn": "Urban Matte Wayfarer",
+      "nameHi": "अर्बन मैट वेफेरर",
+      "descriptionEn": "Timeless square-cut wayfarer with anti-glare polarized lenses. Ideal for college, office commutes, and weekend road trips.",
+      "descriptionHi": "एंटी-ग्लेयर पोलराइज़्ड लेंस के साथ सदाबहार वेफेरर। कॉलेज, ऑफिस और सफर के लिए एकदम सही।",
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "wayfarer",
+      "size": "medium",
+      "material": "Polycarbonate",
+      "lensStyle": "UV400 Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 499,
+      "mrp": 999,
+      "isFeatured": true,
+      "ratingSummary": {
+        "reviewCount": 98,
+        "avgRating": 4.5
+      },
+      "createdAt": "2026-12-19T10:00:00Z",
+      "variants": [
+        {
+          "productVariantId": "var-2a",
+          "productId": "prod-2",
+          "sku": "AS-WF-BLK-BLK",
+          "variantLabel": "Jet Black / Black",
+          "frameColorEn": "Jet Black",
+          "frameColorHi": "जेट ब्लैक",
+          "lensColorEn": "Dark Grey",
+          "lensColorHi": "डार्क ग्रे",
+          "frameHex": "#111827",
+          "lensHex": "#1f2937",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 42,
+          "imageUrl": "/images/tortoise-wayfarer.png",
+          "size": "medium",
+          "images": [
+            {
+              "imageId": "legacy-var-2a",
+              "productVariantId": "var-2a",
+              "imageUrl": "/images/tortoise-wayfarer.png",
+              "blobPath": null,
+              "altText": null,
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            }
+          ]
+        },
+        {
+          "productVariantId": "var-2b",
+          "productId": "prod-2",
+          "sku": "AS-WF-BRN-AMB",
+          "variantLabel": "Tortoise Brown / Amber",
+          "frameColorEn": "Brown",
+          "frameColorHi": "भूरा",
+          "lensColorEn": "Amber Brown",
+          "lensColorHi": "एम्बर ब्राउन",
+          "frameHex": "#78350f",
+          "lensHex": "#92400e",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 16,
+          "size": "medium",
+          "images": [],
+          "imageUrl": null
+        }
+      ]
+    },
+    {
+      "productId": "prod-3",
+      "slug": "retro-john-lennon-round",
+      "status": "active",
+      "nameEn": "Retro Round Sunnies",
+      "nameHi": "रेट्रो राउंड सनग्लास",
+      "descriptionEn": "Vintage round frame loved by creators and travelers. Ultra-light metal temples with crystal-clear UV400 tinted lenses.",
+      "descriptionHi": "ट्रैवलर्स और युवाओं की पसंद विंटेज राउंड फ्रेम। हल्के मेटल टेम्पल और साफ़ UV400 टिंटेड लेंस।",
+      "categorySlugs": [
+        "retro-women",
+        "aviators"
+      ],
+      "gender": "unisex",
+      "frameType": "round",
+      "size": "small",
+      "material": "Metal Alloy",
+      "lensStyle": "UV400 Tinted",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 399,
+      "mrp": 899,
+      "isFeatured": true,
+      "ratingSummary": {
+        "reviewCount": 73,
+        "avgRating": 4.4
+      },
+      "createdAt": "2026-12-18T10:00:00Z",
+      "variants": [
+        {
+          "productVariantId": "var-3a",
+          "productId": "prod-3",
+          "sku": "AS-RD-GLD-BRN",
+          "variantLabel": "Antique Gold / Tea Brown",
+          "frameColorEn": "Antique Gold",
+          "frameColorHi": "एंटीक गोल्ड",
+          "lensColorEn": "Tea Brown",
+          "lensColorHi": "टी ब्राउन",
+          "frameHex": "#a16207",
+          "lensHex": "#713f12",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 19,
+          "imageUrl": "/images/round-sunglasses.jpg",
+          "size": "small",
+          "images": [
+            {
+              "imageId": "legacy-var-3a",
+              "productVariantId": "var-3a",
+              "imageUrl": "/images/round-sunglasses.jpg",
+              "blobPath": null,
+              "altText": null,
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            }
+          ]
+        },
+        {
+          "productVariantId": "var-3b",
+          "productId": "prod-3",
+          "sku": "AS-RD-BLK-BLU",
+          "variantLabel": "Black / Ocean Blue",
+          "frameColorEn": "Black",
+          "frameColorHi": "काला",
+          "lensColorEn": "Ocean Blue",
+          "lensColorHi": "ओशन ब्लू",
+          "frameHex": "#18181b",
+          "lensHex": "#0369a1",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 12,
+          "size": "small",
+          "images": [],
+          "imageUrl": null
+        }
+      ]
+    },
+    {
+      "productId": "prod-4",
+      "slug": "bella-cat-eye-glam",
+      "status": "active",
+      "nameEn": "Bella Cat Eye Glam",
+      "nameHi": "बेला कैट आई ग्लैम",
+      "descriptionEn": "Chic sculpted cat-eye sunglasses with gradient lenses that elevate festive, ethnic, and casual outfits effortlessly.",
+      "descriptionHi": "ग्रेडिएंट लेंस के साथ आकर्षक कैट-आई सनग्लासेस जो एथनिक और कैज़ुअल दोनों लुक को निखारें।",
+      "categorySlugs": [
+        "retro-women"
+      ],
+      "gender": "women",
+      "frameType": "cat_eye",
+      "size": "medium",
+      "material": "TR90 Acetate",
+      "lensStyle": "Gradient UV400",
+      "rimType": "Full Rim",
+      "polarized": false,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 549,
+      "mrp": 1199,
+      "isFeatured": true,
+      "ratingSummary": {
+        "reviewCount": 61,
+        "avgRating": 4.8
+      },
+      "createdAt": "2026-12-17T10:00:00Z",
+      "variants": [
+        {
+          "productVariantId": "var-4a",
+          "productId": "prod-4",
+          "sku": "AS-CE-WNE-PNK",
+          "variantLabel": "Wine Red / Rose Gradient",
+          "frameColorEn": "Wine Red",
+          "frameColorHi": "वाइन रेड",
+          "lensColorEn": "Rose Tint",
+          "lensColorHi": "रोज़ टिंट",
+          "frameHex": "#881337",
+          "lensHex": "#be123c",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 14,
+          "size": "medium",
+          "images": [],
+          "imageUrl": null
+        },
+        {
+          "productVariantId": "var-4b",
+          "productId": "prod-4",
+          "sku": "AS-CE-BLK-GRY",
+          "variantLabel": "Gloss Black / Grey",
+          "frameColorEn": "Gloss Black",
+          "frameColorHi": "ग्लॉस ब्लैक",
+          "lensColorEn": "Gradient Grey",
+          "lensColorHi": "ग्रेडिएंट ग्रे",
+          "frameHex": "#0f172a",
+          "lensHex": "#475569",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 9,
+          "size": "medium",
+          "images": [],
+          "imageUrl": null
+        }
+      ]
+    },
+    {
+      "productId": "prod-5",
+      "slug": "highway-pro-polarized-square",
+      "status": "active",
+      "nameEn": "Highway Pro Square",
+      "nameHi": "हाईवे प्रो स्क्वायर",
+      "descriptionEn": "Oversized square polarized sunglasses engineered to cut dashboard glare and harsh midday reflections while driving.",
+      "descriptionHi": "ड्राइविंग के दौरान तेज़ चमक और रिफ्लेक्शन कम करने के लिए ओवरसाइज़्ड स्क्वायर पोलराइज़्ड चश्मा।",
+      "categorySlugs": [
+        "wayfarers",
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "square",
+      "size": "large",
+      "material": "TR90 Flexible",
+      "lensStyle": "HD Polarized",
+      "rimType": "Full Rim",
+      "polarized": true,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 749,
+      "mrp": 1599,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 45,
+        "avgRating": 4.6
+      },
+      "createdAt": "2026-12-16T10:00:00Z",
+      "variants": [
+        {
+          "productVariantId": "var-5a",
+          "productId": "prod-5",
+          "sku": "AS-SQ-BLK-GRN",
+          "variantLabel": "Carbon Black / G15 Green",
+          "frameColorEn": "Carbon Black",
+          "frameColorHi": "कार्बन ब्लैक",
+          "lensColorEn": "G15 Green",
+          "lensColorHi": "हरा",
+          "frameHex": "#1e293b",
+          "lensHex": "#166534",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 22,
+          "imageUrl": "/images/square-sunglasses.jpg",
+          "size": "large",
+          "images": [
+            {
+              "imageId": "legacy-var-5a",
+              "productVariantId": "var-5a",
+              "imageUrl": "/images/square-sunglasses.jpg",
+              "blobPath": null,
+              "altText": null,
+              "sortOrder": 1,
+              "isPrimary": true,
+              "mediaType": "image"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "productId": "prod-6",
+      "slug": "rider-shield-sport-wrap",
+      "status": "active",
+      "nameEn": "Rider Shield Sport",
+      "nameHi": "राइडर शील्ड स्पोर्ट",
+      "descriptionEn": "Wind-blocking wraparound frame with slip-free grip for bike riders, cricket, and outdoor workouts.",
+      "descriptionHi": "बाइक राइडर्स, क्रिकेट और आउटडोर वर्कआउट के लिए हवा से बचाने वाला स्पोर्ट रैपराउंड फ्रेम।",
+      "categorySlugs": [
+        "polarized"
+      ],
+      "gender": "men",
+      "frameType": "sport",
+      "size": "large",
+      "material": "Impact Polycarbonate",
+      "lensStyle": "Mirror Polarized",
+      "rimType": "Half Rim",
+      "polarized": true,
+      "brand": "Aura Shades",
+      "hsnCode": "9004",
+      "gstRate": 18,
+      "price": 899,
+      "mrp": 1799,
+      "isFeatured": false,
+      "ratingSummary": {
+        "reviewCount": 38,
+        "avgRating": 4.7
+      },
+      "createdAt": "2026-12-15T10:00:00Z",
+      "variants": [
+        {
+          "productVariantId": "var-6a",
+          "productId": "prod-6",
+          "sku": "AS-SP-BLK-RED",
+          "variantLabel": "Black / Fire Mirror",
+          "frameColorEn": "Matte Black",
+          "frameColorHi": "मैट ब्लैक",
+          "lensColorEn": "Fire Mirror",
+          "lensColorHi": "फायर मिरर",
+          "frameHex": "#0f172a",
+          "lensHex": "#ea580c",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 11,
+          "size": "large",
+          "images": [],
+          "imageUrl": null
+        },
+        {
+          "productVariantId": "var-6b",
+          "productId": "prod-6",
+          "sku": "AS-SP-NVY-BLU",
+          "variantLabel": "Navy / Ice Blue",
+          "frameColorEn": "Navy",
+          "frameColorHi": "नेवी",
+          "lensColorEn": "Ice Blue",
+          "lensColorHi": "आइस ब्लू",
+          "frameHex": "#1e3a8a",
+          "lensHex": "#0ea5e9",
+          "priceOverride": null,
+          "mrpOverride": null,
+          "isAvailable": true,
+          "availableStock": 7,
+          "size": "large",
+          "images": [],
+          "imageUrl": null
+        }
+      ]
+    }
+  ],
+  "stockAdjustments": [],
+  "inventory": [
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960050",
+      "quantityOnHand": 27,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-31T05:37:53.114Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-dcdddf19",
+      "quantityOnHand": 5,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960049",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960048",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960047",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960046",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960045",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960044",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960043",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960042",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960041",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960040",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960039",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960038",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960037",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960036",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960035",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960034",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960033",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960032",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960031",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960030",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960029",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960028",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960027",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960026",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960025",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960024",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960023",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960022",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960021",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960020",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960019",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960018",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960017",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960016",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960015",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960014",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960013",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960012",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960011",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960010",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960009",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960008",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960007",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960006",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960005",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960004",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960003",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960002",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960001",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952317",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952318",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952319",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952320",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952321",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2952323",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2953752",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-c9fa2145",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-68995627",
+      "quantityOnHand": 19,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-63939c30",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-ray-ban",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-evian",
+      "quantityOnHand": 20,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-1a",
+      "quantityOnHand": 28,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-1b",
+      "quantityOnHand": 4,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-1c",
+      "quantityOnHand": 0,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-2a",
+      "quantityOnHand": 42,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-2b",
+      "quantityOnHand": 16,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-3a",
+      "quantityOnHand": 19,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-3b",
+      "quantityOnHand": 12,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-4a",
+      "quantityOnHand": 14,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-4b",
+      "quantityOnHand": 9,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-5a",
+      "quantityOnHand": 22,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-6a",
+      "quantityOnHand": 11,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    },
+    {
+      "warehouseId": "local-default",
+      "productVariantId": "var-6b",
+      "quantityOnHand": 7,
+      "quantityReserved": 0,
+      "reorderLevel": 5,
+      "updatedAt": "2026-12-30T10:45:38.699Z"
+    }
+  ],
+  "stockMovements": [
+    {
+      "movementId": "mov-58770a9f-d0f",
+      "warehouseId": "local-default",
+      "productVariantId": "var-sg-2960050",
+      "movementType": "purchase_receipt",
+      "deltaOnHand": 7,
+      "deltaReserved": 0,
+      "referenceType": "admin",
+      "referenceId": null,
+      "notes": null,
+      "createdAt": "2026-12-31T05:37:53.114Z"
+    }
+  ]
+}

@@ -53,3 +53,31 @@ export async function PATCH(
     );
   }
 }
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  const { id } = await context.params;
+  const result = await catalogRepo.deleteCategory(id);
+  if (!result.ok) {
+    if (result.code === "NOT_FOUND") {
+      return NextResponse.json(
+        { error: { code: "NOT_FOUND", message: "Category not found." } },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json(
+      {
+        error: {
+          code: "CATEGORY_IN_USE",
+          message: `Cannot delete: ${result.productCount} product(s) are assigned to this category.`,
+        },
+      },
+      { status: 409 }
+    );
+  }
+  return NextResponse.json({ ok: true });
+}

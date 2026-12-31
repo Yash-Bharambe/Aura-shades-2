@@ -29,7 +29,7 @@ import {
   type EditorVariantInput,
   type ProductValidationErrors,
 } from "@/lib/admin/product-validation";
-import type { Product } from "@/lib/types";
+import type { Category, Product } from "@/lib/types";
 
 interface ProductEditorProps {
   mode: "create" | "edit";
@@ -64,6 +64,7 @@ function makeEmptyProduct(): EditorProductInput {
     gender: "",
     descriptionEn: "",
     descriptionHi: "",
+    categorySlugs: [],
     polarized: false,
     isFeatured: false,
     material: "",
@@ -84,6 +85,7 @@ function productToEditor(p: Product): EditorProductInput {
     gender: p.gender ?? "",
     descriptionEn: p.descriptionEn ?? "",
     descriptionHi: p.descriptionHi ?? "",
+    categorySlugs: Array.isArray(p.categorySlugs) ? p.categorySlugs : [],
     polarized: Boolean(p.polarized),
     isFeatured: Boolean(p.isFeatured),
     material: p.material ?? "",
@@ -161,6 +163,14 @@ export function ProductEditor({ mode, initialProduct }: ProductEditorProps) {
     fromIndex: number;
   } | null>(null);
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    fetch("/api/v1/admin/categories", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { categories: [] }))
+      .then((data) => setAvailableCategories(data.categories ?? []))
+      .catch(() => {});
+  }, []);
 
   const currentSnapshot = useMemo(() => JSON.stringify(form), [form]);
   const isDirty = currentSnapshot !== savedSnapshot;
@@ -823,6 +833,46 @@ export function ProductEditor({ mode, initialProduct }: ProductEditorProps) {
               <span>Featured on homepage</span>
             </label>
           </div>
+
+          {availableCategories.length > 0 && (
+            <div className="border-t border-slate-100 pt-4">
+              <span className="mb-2 block text-xs font-semibold text-slate-800">
+                Categories (assign one or more)
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {availableCategories.map((cat) => {
+                  const selected = (form.categorySlugs ?? []).includes(cat.slug);
+                  return (
+                    <label
+                      key={cat.categoryId}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                        selected
+                          ? "border-slate-950 bg-slate-950 text-amber-400"
+                          : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={(e) => {
+                          const current = form.categorySlugs ?? [];
+                          const next = e.target.checked
+                            ? Array.from(new Set([...current, cat.slug]))
+                            : current.filter((s) => s !== cat.slug);
+                          setForm({ ...form, categorySlugs: next });
+                        }}
+                        className="sr-only"
+                      />
+                      <span>{cat.nameEn}</span>
+                      {!cat.isActive && (
+                        <span className="text-[10px] opacity-75">(inactive)</span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

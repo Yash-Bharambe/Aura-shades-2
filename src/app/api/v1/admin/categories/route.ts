@@ -7,7 +7,11 @@ import { catalogRepo } from "@/lib/repos/catalog";
 export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
-  return NextResponse.json({ categories: await catalogRepo.listCategories() });
+  const [categories, productCounts] = await Promise.all([
+    catalogRepo.listCategories(),
+    catalogRepo.getCategoryProductCounts(),
+  ]);
+  return NextResponse.json({ categories, productCounts });
 }
 
 export async function POST(req: NextRequest) {

@@ -5,6 +5,8 @@ import { SEED_PRODUCTS } from "@/lib/data/seed";
 const mocks = vi.hoisted(() => ({
   listAllProducts: vi.fn(),
   listCoupons: vi.fn(),
+  listRedemptionCounts: vi.fn(),
+  countCustomerRedemptions: vi.fn(),
 }));
 
 vi.mock("@/lib/repos/catalog", () => ({
@@ -12,7 +14,11 @@ vi.mock("@/lib/repos/catalog", () => ({
 }));
 
 vi.mock("@/lib/repos/coupons", () => ({
-  couponRepo: { list: mocks.listCoupons },
+  couponRepo: {
+    list: mocks.listCoupons,
+    listRedemptionCounts: mocks.listRedemptionCounts,
+    countCustomerRedemptions: mocks.countCustomerRedemptions,
+  },
 }));
 
 import { buildServerQuote } from "@/lib/checkout/quote-service";
@@ -60,6 +66,8 @@ describe("server coupon quote", () => {
       ],
     };
     mocks.listAllProducts.mockReset().mockResolvedValue([product]);
+    mocks.listRedemptionCounts.mockReset().mockResolvedValue({});
+    mocks.countCustomerRedemptions.mockReset().mockResolvedValue(0);
     mocks.listCoupons.mockReset().mockResolvedValue([
       coupon("promo", {
         code: "SAVE100",

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
   listCategories: vi.fn(),
+  getCategoryProductCounts: vi.fn(),
   saveCategory: vi.fn(),
 }));
 
@@ -14,6 +15,7 @@ vi.mock("@/lib/admin-auth", () => ({
 vi.mock("@/lib/repos/catalog", () => ({
   catalogRepo: {
     listCategories: mocks.listCategories,
+    getCategoryProductCounts: mocks.getCategoryProductCounts,
     saveCategory: mocks.saveCategory,
   },
 }));
@@ -24,6 +26,7 @@ describe("admin category API", () => {
   beforeEach(() => {
     mocks.requireAdmin.mockReset().mockResolvedValue(null);
     mocks.listCategories.mockReset().mockResolvedValue([]);
+    mocks.getCategoryProductCounts.mockReset().mockResolvedValue({});
     mocks.saveCategory.mockReset().mockImplementation(async (category) => category);
   });
 

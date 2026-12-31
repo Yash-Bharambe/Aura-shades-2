@@ -24,8 +24,46 @@ export async function PATCH(
   }
   try {
     const body = await req.json();
+    const input = (body?.coupon ?? {}) as Record<string, unknown>;
+    const used = await couponRepo.hasBeenUsed(existing.couponId);
+
+    if (used) {
+      if (
+        typeof input.code === "string" &&
+        input.code.trim().toUpperCase() !== existing.code
+      ) {
+        return NextResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "Coupon code cannot be changed after first use.",
+            },
+          },
+          { status: 400 }
+        );
+      }
+      if (
+        typeof input.discountType === "string" &&
+        input.discountType !== existing.discountType
+      ) {
+        return NextResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "Discount type cannot be changed after first use.",
+            },
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const parsed = validateCoupon(
-      { ...existing, ...(body?.coupon ?? {}) },
+      {
+        ...existing,
+        ...input,
+        ...(used ? { code: existing.code, discountType: existing.discountType } : {}),
+      },
       existing.couponId
     );
     if (!parsed.ok) {

@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 const mocks = vi.hoisted(() => ({
   requireAdmin: vi.fn(),
   list: vi.fn(),
+  listRedemptionCounts: vi.fn(),
   save: vi.fn(),
 }));
 
@@ -17,6 +18,7 @@ vi.mock("@/lib/repos/coupons", () => ({
   },
   couponRepo: {
     list: mocks.list,
+    listRedemptionCounts: mocks.listRedemptionCounts,
     save: mocks.save,
   },
 }));
@@ -35,6 +37,7 @@ describe("admin coupon API", () => {
   beforeEach(() => {
     mocks.requireAdmin.mockReset().mockResolvedValue(null);
     mocks.list.mockReset().mockResolvedValue([]);
+    mocks.listRedemptionCounts.mockReset().mockResolvedValue({});
     mocks.save.mockReset().mockImplementation(async (coupon) => coupon);
   });
 

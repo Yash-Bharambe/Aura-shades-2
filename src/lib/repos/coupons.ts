@@ -77,6 +77,35 @@ export function createCouponRepo(file = DEFAULT_FILE) {
       return (await readStore()).coupons;
     },
 
+    async listRedemptionCounts(): Promise<Record<string, number>> {
+      const store = await readStore();
+      const counts: Record<string, number> = {};
+      for (const redemption of store.redemptions) {
+        if (redemption.status !== "released") {
+          counts[redemption.couponId] = (counts[redemption.couponId] ?? 0) + 1;
+        }
+      }
+      return counts;
+    },
+
+    async countCustomerRedemptions(
+      couponId: string,
+      customerId: string
+    ): Promise<number> {
+      const store = await readStore();
+      return store.redemptions.filter(
+        (redemption) =>
+          redemption.couponId === couponId &&
+          redemption.customerId === customerId &&
+          redemption.status !== "released"
+      ).length;
+    },
+
+    async hasBeenUsed(couponId: string): Promise<boolean> {
+      const store = await readStore();
+      return store.redemptions.some((r) => r.couponId === couponId);
+    },
+
     async getByCode(code: string): Promise<CouponDef | null> {
       const normalized = code.trim().toUpperCase();
       return (

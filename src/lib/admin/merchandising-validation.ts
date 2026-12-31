@@ -56,40 +56,35 @@ export function validateBanner(
   bannerId: string
 ): MerchandisingValidation<Banner> {
   const titleEn = text(input.titleEn);
-  const subtitleEn = text(input.subtitleEn);
-  const ctaLabelEn = text(input.ctaLabelEn);
   const linkUrl = text(input.linkUrl);
   const sortOrder = Number(input.sortOrder);
   const startsAt = validDate(input.startsAt);
   const endsAt = validDate(input.endsAt);
-  const colors = [input.accentHex, input.frameHex, input.lensHex].map(text);
   const imageUrls = [input.imageUrl, input.imageUrlHi].map(nullableText);
 
-  if (!titleEn || !subtitleEn || !ctaLabelEn) {
-    return { ok: false, message: "English title, subtitle, and CTA are required." };
+  if (!titleEn || titleEn.length > 150) {
+    return { ok: false, message: "English title is required (150 characters max)." };
   }
   if (
-    !linkUrl.startsWith("/") ||
-    linkUrl.startsWith("//") ||
-    /[\r\n]/.test(linkUrl)
+    linkUrl &&
+    (!linkUrl.startsWith("/") ||
+      linkUrl.startsWith("//") ||
+      /[\r\n]/.test(linkUrl))
   ) {
-    return { ok: false, message: "Banner link must be a local store path." };
+    return { ok: false, message: "Banner link must be a local store path (e.g. /products)." };
   }
   if (!Number.isInteger(sortOrder) || sortOrder < 1 || sortOrder > 999) {
     return { ok: false, message: "Sort order must be a whole number from 1 to 999." };
-  }
-  if (colors.some((color) => !/^#[0-9a-f]{6}$/i.test(color))) {
-    return { ok: false, message: "Banner colors must be six-digit hex values." };
   }
   if (
     !imageUrls[0] ||
     imageUrls.some(
       (url) =>
         url !== null &&
-        (!/^\/(?:images|uploads)\//.test(url) || url.includes(".."))
+        (!/^\/(?:images|uploads)\//.test(url) && !/^https?:\/\//.test(url) || url.includes(".."))
     )
   ) {
-    return { ok: false, message: "Banner images must use a local /images or /uploads path." };
+    return { ok: false, message: "Banner image is required (local /images, /uploads, or https URL)." };
   }
   if (startsAt === undefined || endsAt === undefined) {
     return { ok: false, message: "Enter valid banner schedule dates." };
@@ -104,16 +99,16 @@ export function validateBanner(
       bannerId,
       titleEn,
       titleHi: nullableText(input.titleHi),
-      subtitleEn,
+      subtitleEn: text(input.subtitleEn),
       subtitleHi: nullableText(input.subtitleHi),
-      ctaLabelEn,
+      ctaLabelEn: text(input.ctaLabelEn),
       ctaLabelHi: nullableText(input.ctaLabelHi),
-      linkUrl,
+      linkUrl: linkUrl || "/products",
       imageUrl: imageUrls[0],
       imageUrlHi: imageUrls[1],
-      accentHex: colors[0],
-      frameHex: colors[1],
-      lensHex: colors[2],
+      accentHex: /^#[0-9a-f]{6}$/i.test(text(input.accentHex)) ? text(input.accentHex) : "#0f172a",
+      frameHex: /^#[0-9a-f]{6}$/i.test(text(input.frameHex)) ? text(input.frameHex) : "#d97706",
+      lensHex: /^#[0-9a-f]{6}$/i.test(text(input.lensHex)) ? text(input.lensHex) : "#1e293b",
       sortOrder,
       isActive: input.isActive === true,
       startsAt,

@@ -24,6 +24,7 @@ export interface BuildQuoteParams {
   items: CartItemInput[];
   paymentMethod: "prepaid" | "cod";
   couponCode?: string | null;
+  customerId?: string | null;
   shippingState?: string;
   pincode?: string;
 }
@@ -139,6 +140,7 @@ export async function buildServerQuote(
     0
   );
   const coupons = await couponRepo.list();
+  const redemptionCounts = await couponRepo.listRedemptionCounts();
   const now = new Date();
 
   // Promo coupon
@@ -159,7 +161,34 @@ export async function buildServerQuote(
         message: validated.message,
       };
     }
-    promoCoupon = validated.coupon;
+    const candidate = validated.coupon;
+    const totalUsed = redemptionCounts[candidate.couponId] ?? 0;
+    if (
+      candidate.usageLimitTotal !== null &&
+      totalUsed >= candidate.usageLimitTotal
+    ) {
+      return {
+        ok: false,
+        status: 422,
+        code: "COUPON_LIMIT_REACHED",
+        message: "This coupon has reached its total usage limit.",
+      };
+    }
+    if (candidate.usageLimitPerCustomer !== null && params.customerId) {
+      const customerUsed = await couponRepo.countCustomerRedemptions(
+        candidate.couponId,
+        params.customerId
+      );
+      if (customerUsed >= candidate.usageLimitPerCustomer) {
+        return {
+          ok: false,
+          status: 422,
+          code: "COUPON_LIMIT_REACHED",
+          message: "You have already reached the usage limit for this coupon.",
+        };
+      }
+    }
+    promoCoupon = candidate;
     promoDiscountPaise = computeCouponDiscountPaise(
       promoCoupon,
       itemTotalInclusivePaise
@@ -170,16 +199,35 @@ export async function buildServerQuote(
   let prepaidCoupon: CouponDef | null = null;
   let prepaidDiscountPaise = 0;
   if (params.paymentMethod === "prepaid") {
-    prepaidCoupon = getActiveAutoPrepaidCoupon(coupons, now);
-    if (prepaidCoupon) {
-      const remainingPaise = Math.max(
-        0,
-        itemTotalInclusivePaise - promoDiscountPaise
-      );
-      prepaidDiscountPaise = computeCouponDiscountPaise(
-        prepaidCoupon,
-        remainingPaise
-      );
+    const candidate = getActiveAutoPrepaidCoupon(coupons, now);
+    if (candidate) {
+      const totalUsed = redemptionCounts[candidate.couponId] ?? 0;
+      const withinTotal =
+        candidate.usageLimitTotal === null ||
+        totalUsed < candidate.usageLimitTotal;
+      let withinCustomer = true;
+      if (
+        withinTotal &&
+        candidate.usageLimitPerCustomer !== null &&
+        params.customerId
+      ) {
+        const customerUsed = await couponRepo.countCustomerRedemptions(
+          candidate.couponId,
+          params.customerId
+        );
+        withinCustomer = customerUsed < candidate.usageLimitPerCustomer;
+      }
+      if (withinTotal && withinCustomer) {
+        prepaidCoupon = candidate;
+        const remainingPaise = Math.max(
+          0,
+          itemTotalInclusivePaise - promoDiscountPaise
+        );
+        prepaidDiscountPaise = computeCouponDiscountPaise(
+          prepaidCoupon,
+          remainingPaise
+        );
+      }
     }
   }
 

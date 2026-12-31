@@ -79,6 +79,9 @@ export async function PATCH(
     gender: (body.gender ?? existing.gender) as EditorProductInput["gender"],
     descriptionEn: String(body.descriptionEn ?? existing.descriptionEn),
     descriptionHi: String(body.descriptionHi ?? existing.descriptionHi ?? ""),
+    categorySlugs: Array.isArray(body.categorySlugs)
+      ? body.categorySlugs.map(String)
+      : existing.categorySlugs,
     polarized:
       body.polarized !== undefined ? Boolean(body.polarized) : existing.polarized,
     isFeatured:
@@ -174,6 +177,9 @@ export async function PATCH(
     nameHi: input.nameHi.trim() || null,
     descriptionEn: input.descriptionEn.trim(),
     descriptionHi: input.descriptionHi.trim() || null,
+    categorySlugs: Array.isArray(input.categorySlugs)
+      ? input.categorySlugs
+      : existing.categorySlugs,
     brand: input.brand.trim(),
     frameType: (input.frameType || existing.frameType) as Product["frameType"],
     gender: (input.gender || existing.gender) as Product["gender"],

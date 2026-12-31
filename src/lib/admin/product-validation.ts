@@ -57,6 +57,7 @@ export interface EditorProductInput {
   gender: "" | Product["gender"];
   descriptionEn: string;
   descriptionHi: string;
+  categorySlugs?: string[];
   polarized: boolean;
   isFeatured: boolean;
   material: string;

@@ -203,4 +203,38 @@ describe("checkout reservation gate", () => {
       },
     ]);
   });
+
+  it("leaves no orphaned coupon claim if order write fails", async () => {
+    mocks.buildServerQuote.mockResolvedValue({
+      ok: true,
+      quote: { ...quote, promoDiscountInclusivePaise: 1000 },
+      promoCoupon: { couponId: "promo-1", code: "SAVE10" },
+      prepaidCoupon: null,
+    });
+    mocks.create.mockRejectedValueOnce(new Error("disk write failed"));
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(500);
+    expect(mocks.claimCoupons).not.toHaveBeenCalled();
+  });
+
+  it("releases claimed coupon when stock reservation fails with InsufficientStockError", async () => {
+    mocks.buildServerQuote.mockResolvedValue({
+      ok: true,
+      quote: { ...quote, promoDiscountInclusivePaise: 1000 },
+      promoCoupon: { couponId: "promo-1", code: "SAVE10" },
+      prepaidCoupon: null,
+    });
+    mocks.reserveOrderItems.mockImplementationOnce(async () => {
+      const { InsufficientStockError } = await import("@/lib/repos/catalog");
+      throw new InsufficientStockError("variant-last");
+    });
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(409);
+    expect(mocks.claimCoupons).toHaveBeenCalledTimes(1);
+    expect(mocks.releaseCoupons).toHaveBeenCalledWith("order-1");
+  });
 });

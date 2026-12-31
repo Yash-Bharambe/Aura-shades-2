@@ -9,9 +9,19 @@ export interface CatalogRepo {
   getBanners(): Promise<Banner[]>;
   listBanners(): Promise<Banner[]>;
   saveBanner(banner: Banner): Promise<Banner>;
+  deleteBanner(bannerId: string): Promise<boolean>;
+  reorderBanners(orderedIds: string[]): Promise<Banner[]>;
   getCategories(): Promise<Category[]>;
   listCategories(): Promise<Category[]>;
   saveCategory(category: Category): Promise<Category>;
+  deleteCategory(
+    categoryId: string
+  ): Promise<
+    | { ok: true }
+    | { ok: false; code: "NOT_FOUND" | "CATEGORY_IN_USE"; productCount?: number }
+  >;
+  reorderCategories(orderedIds: string[]): Promise<Category[]>;
+  getCategoryProductCounts(): Promise<Record<string, number>>;
   getFeaturedProducts(): Promise<Product[]>;
   listProducts(query: CatalogQuery): Promise<Product[]>;
   listAllProducts(): Promise<Product[]>;
@@ -596,6 +606,32 @@ export const localCatalogRepo: CatalogRepo = {
     });
   },
 
+  async deleteBanner(bannerId: string) {
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      const before = store.banners.length;
+      store.banners = store.banners.filter((b) => b.bannerId !== bannerId);
+      if (store.banners.length === before) return false;
+      await writeStore(store);
+      return true;
+    });
+  },
+
+  async reorderBanners(orderedIds: string[]) {
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      const orderMap = new Map(orderedIds.map((id, idx) => [id, idx + 1]));
+      let nextOrder = orderedIds.length + 1;
+      for (const banner of store.banners) {
+        const assigned = orderMap.get(banner.bannerId);
+        banner.sortOrder = assigned ?? nextOrder++;
+      }
+      store.banners.sort((a, b) => a.sortOrder - b.sortOrder);
+      await writeStore(store);
+      return [...store.banners];
+    });
+  },
+
   async getCategories() {
     const store = await readStore();
     return store.categories
@@ -633,6 +669,55 @@ export const localCatalogRepo: CatalogRepo = {
       await writeStore(store);
       return normalized;
     });
+  },
+
+  async deleteCategory(categoryId: string) {
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      const target = store.categories.find((c) => c.categoryId === categoryId);
+      if (!target) return { ok: false as const, code: "NOT_FOUND" as const };
+      const productCount = store.products.filter((p) =>
+        p.categorySlugs.includes(target.slug)
+      ).length;
+      if (productCount > 0) {
+        return {
+          ok: false as const,
+          code: "CATEGORY_IN_USE" as const,
+          productCount,
+        };
+      }
+      store.categories = store.categories.filter(
+        (c) => c.categoryId !== categoryId
+      );
+      await writeStore(store);
+      return { ok: true as const };
+    });
+  },
+
+  async reorderCategories(orderedIds: string[]) {
+    return serializeStockAdjustment(async () => {
+      const store = await readStore();
+      const orderMap = new Map(orderedIds.map((id, idx) => [id, idx + 1]));
+      let nextOrder = orderedIds.length + 1;
+      for (const category of store.categories) {
+        const assigned = orderMap.get(category.categoryId);
+        category.sortOrder = assigned ?? nextOrder++;
+      }
+      store.categories.sort((a, b) => a.sortOrder - b.sortOrder);
+      await writeStore(store);
+      return [...store.categories];
+    });
+  },
+
+  async getCategoryProductCounts() {
+    const store = await readStore();
+    const counts: Record<string, number> = {};
+    for (const product of store.products) {
+      for (const slug of product.categorySlugs) {
+        counts[slug] = (counts[slug] ?? 0) + 1;
+      }
+    }
+    return counts;
   },
 
   async getFeaturedProducts() {

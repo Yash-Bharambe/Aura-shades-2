@@ -90,9 +90,12 @@ function mapEditorToProduct(
     nameHi: input.nameHi.trim() || null,
     descriptionEn: input.descriptionEn.trim(),
     descriptionHi: input.descriptionHi.trim() || null,
-    categorySlugs: existing?.categorySlugs?.length
-      ? existing.categorySlugs
-      : categorySlugs,
+    categorySlugs:
+      Array.isArray(input.categorySlugs) && input.categorySlugs.length > 0
+        ? input.categorySlugs
+        : existing?.categorySlugs?.length
+        ? existing.categorySlugs
+        : categorySlugs,
     gender,
     frameType,
     size: variants[0]?.size ?? existing?.size ?? "medium",
@@ -137,6 +140,9 @@ export async function POST(req: NextRequest) {
       gender: (body.gender ?? "") as EditorProductInput["gender"],
       descriptionEn: String(body.descriptionEn ?? ""),
       descriptionHi: String(body.descriptionHi ?? ""),
+      categorySlugs: Array.isArray(body.categorySlugs)
+        ? body.categorySlugs.map(String)
+        : undefined,
       polarized: Boolean(body.polarized),
       isFeatured: Boolean(body.isFeatured),
       material: String(body.material ?? ""),

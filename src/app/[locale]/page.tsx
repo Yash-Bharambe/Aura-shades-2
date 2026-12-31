@@ -19,57 +19,34 @@ export default async function HomePage({
   ]);
 
   const hero = banners[0];
+  const heroTitle = hero ? pickLocalized(locale, hero.titleEn, hero.titleHi) : "";
   const heroImage =
-    locale === "hi"
-      ? hero?.imageUrlHi || hero?.imageUrl || "/images/hero-banner.jpg"
-      : hero?.imageUrl || "/images/hero-banner.jpg";
+    hero && (locale === "hi" ? hero.imageUrlHi || hero.imageUrl : hero.imageUrl);
   const heroLink =
-    hero?.linkUrl.startsWith("/") && !hero.linkUrl.startsWith("//")
+    hero?.linkUrl && hero.linkUrl.startsWith("/") && !hero.linkUrl.startsWith("//")
       ? `/${locale}${hero.linkUrl}`
       : `/${locale}/products`;
 
   return (
     <div className="space-y-8 sm:space-y-10">
-      {/* Full-Width Borderless Hero */}
-      {hero && (
-        <section
-          className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden text-white sm:-mt-8"
-          style={{ backgroundColor: hero.accentHex }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={heroImage}
-            alt={pickLocalized(locale, hero.titleEn, hero.titleHi)}
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-55"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-slate-950/25" />
+      {/* Live Banner Hero (omitted with no blank space when none are live) */}
+      {hero && heroImage && (
+        <section className="relative left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden bg-slate-950 text-white sm:-mt-8">
+          <Link href={heroLink} className="group block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={heroImage}
+              alt={heroTitle}
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-70 transition duration-300 group-hover:scale-[1.01]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/45 to-slate-950/15" />
 
-          <div className="relative mx-auto flex min-h-[380px] max-w-6xl flex-col justify-center px-4 py-14 sm:min-h-[460px] sm:py-20">
-            <span className="w-fit rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-sm">
-              {messages.home.bannerEyebrow}
-            </span>
-            <h1 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
-              {pickLocalized(locale, hero.titleEn, hero.titleHi)}
-            </h1>
-            <p className="mt-3 max-w-xl text-sm text-slate-200 sm:text-base">
-              {pickLocalized(locale, hero.subtitleEn, hero.subtitleHi)}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href={heroLink}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-amber-400 px-6 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
-              >
-                <span>
-                  {pickLocalized(locale, hero.ctaLabelEn, hero.ctaLabelHi)}
-                </span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+            <div className="relative mx-auto flex min-h-[280px] max-w-6xl flex-col justify-center px-4 py-12 sm:min-h-[420px] sm:py-16">
+              <h1 className="max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
+                {heroTitle}
+              </h1>
             </div>
-            <div aria-hidden="true" className="absolute bottom-5 right-6 flex gap-2 opacity-70">
-              <span className="h-8 w-8 rounded-full" style={{ backgroundColor: hero.frameHex }} />
-              <span className="h-8 w-8 rounded-full" style={{ backgroundColor: hero.lensHex }} />
-            </div>
-          </div>
+          </Link>
         </section>
       )}
 

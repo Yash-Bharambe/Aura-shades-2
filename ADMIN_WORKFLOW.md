@@ -68,15 +68,46 @@ the recorded result.
 ### Refunds
 
 Paid prepaid cancellation and late payment capture can create a pending refund
-review flag. No refund approval, payout, retry, or completion flow is present,
-so these flags are not evidence that money was refunded. The dashboard refund
-shortcut currently filters too broadly and can include cancelled orders that
-do not need a refund.
+review flag. Admins can initiate full or partial refunds, approve or reject
+pending requests, reconcile live gateway outcomes, retry eligible failed
+refunds, and record manual COD payouts. Refund rows and audit events are stored
+locally. A pending review flag still does not mean money was refunded; payment
+status changes only after the refund flow records its outcome.
+
+## Store settings workspace
+
+`/admin/settings` is a five-tab admin workspace: **General & Support**,
+**GST & Invoices**, **Shipping & COD**, **Orders & Refunds**, and
+**System / Integrations**. Settings remain in `data/settings.json`; missing
+fields in older files are filled from schema defaults. Authenticated
+`GET`/`PUT` (and backward-compatible `PATCH`) reads and updates set server-side
+`updatedAt` and `updatedBy` audit values. The UI displays the timestamp in IST.
+
+The settings-backed behavior currently includes COD availability and limits,
+checkout shipping fees/free-shipping threshold, delivery text, dispatch state,
+order expiry and order-number prefix, auto-prepaid coupon use, inventory
+low-stock alerts, product HSN/GST defaults, public contact/social links, the
+storefront maintenance page, packing-slip business identity/address, and the
+default partial-refund shipping amount policy.
+
+The public settings projection excludes GSTIN, business address, audit metadata,
+integration configuration, and secrets. Payment and shipping mode badges are
+derived server-side and are read-only; no integration keys are stored in the
+settings file. Azure translation remains best-effort on admin writes and needs
+`AZURE_TRANSLATOR_KEY` and `AZURE_TRANSLATOR_REGION`; the endpoint is optional.
+
+Settings that are saved but still need an implementing workflow/provider:
+
+- GST-compliant invoice generation, immutable invoice numbering, and credit
+  notes. The existing printable invoice remains a basic local order print view.
+- Live Shiprocket booking. Pickup pincode, courier, and parcel dimensions are
+  stored for that integration; current booking is still mocked.
+- Automatic refund approval after 24 hours, which needs a background scheduler.
+- Customer return-window enforcement and backorder reservations. Enabling the
+  backorder flag does not permit overselling; stock reservation remains strict.
 
 ## SRS gaps (not implemented here)
 
-- Full refund ledger and admin refund workflow: approve, process/mark paid,
-  retry, reconcile, and update payment status.
 - Explicit provider payment-failure event handling and reconciliation.
 - SRS-compliant immutable GST invoice numbering/PDF, seller GSTIN and tax
   details, and refund credit notes. The existing printable invoice is a basic
@@ -87,16 +118,10 @@ do not need a refund.
 
 ## Verification notes
 
-The pre-merge review ran six focused Vitest files: 15 tests passed, including
-checkout coupon claiming, shipment booking, duplicate pickup, late capture,
-stock release, and expiry behavior. Those tests are not a single integrated
-COD/prepaid journey test.
-
-The working tree subsequently showed unresolved merge conflicts in 18 paths,
-including order data, customer data, and order/checkout/admin source files.
-Because the conflicted source must be reconciled first, the journey test,
-source fixes, typecheck, and production build are still pending. Re-run them
-after resolving the merge; no commit was made as part of this assessment.
+The latest local verification ran the complete Vitest suite (29 files, 80
+tests), TypeScript typecheck, and production build successfully. The suite
+covers focused order, refund, inventory, translation, and settings behaviors;
+it is not a single integrated COD/prepaid order-journey test.
 
 ## References
 

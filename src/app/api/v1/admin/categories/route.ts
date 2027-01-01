@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { validateCategory } from "@/lib/admin/merchandising-validation";
+import { fillMissingHindi } from "@/lib/admin/server-translation";
 import { catalogRepo } from "@/lib/repos/catalog";
 
 export async function GET() {
@@ -19,8 +20,15 @@ export async function POST(req: NextRequest) {
   if (denied) return denied;
   try {
     const body = await req.json();
+    const categoryInput = body?.category ?? {};
     const parsed = validateCategory(
-      body?.category ?? {},
+      {
+        ...categoryInput,
+        nameHi: await fillMissingHindi(
+          String(categoryInput.nameEn ?? ""),
+          typeof categoryInput.nameHi === "string" ? categoryInput.nameHi : ""
+        ),
+      },
       `cat-${randomUUID().slice(0, 8)}`
     );
     if (!parsed.ok) {

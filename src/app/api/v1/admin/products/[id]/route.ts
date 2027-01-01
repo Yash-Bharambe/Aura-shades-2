@@ -9,6 +9,7 @@ import {
   validateProductInput,
   type EditorProductInput,
 } from "@/lib/admin/product-validation";
+import { fillMissingHindi } from "@/lib/admin/server-translation";
 import { catalogRepo } from "@/lib/repos/catalog";
 import type { Product, ProductVariant } from "@/lib/types";
 
@@ -117,6 +118,22 @@ export async function PATCH(
         })
       : [],
   };
+  const [nameHi, descriptionHi, translatedVariants] = await Promise.all([
+    fillMissingHindi(input.nameEn, input.nameHi),
+    fillMissingHindi(input.descriptionEn, input.descriptionHi),
+    Promise.all(
+      input.variants.map(async (variant) => {
+        const [frameColorHi, lensColorHi] = await Promise.all([
+          fillMissingHindi(variant.frameColorEn, variant.frameColorHi),
+          fillMissingHindi(variant.lensColorEn, variant.lensColorHi),
+        ]);
+        return { ...variant, frameColorHi, lensColorHi };
+      })
+    ),
+  ]);
+  input.nameHi = nameHi;
+  input.descriptionHi = descriptionHi;
+  input.variants = translatedVariants;
 
   const allProducts = await catalogRepo.listAllProducts();
   const errors = validateProductInput(

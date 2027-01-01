@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { validateCoupon } from "@/lib/admin/merchandising-validation";
+import { fillMissingHindi } from "@/lib/admin/server-translation";
 import {
   CouponRepoError,
   couponRepo,
@@ -62,6 +63,12 @@ export async function PATCH(
       {
         ...existing,
         ...input,
+        descriptionHi: await fillMissingHindi(
+          String(input.descriptionEn ?? existing.descriptionEn),
+          typeof input.descriptionHi === "string"
+            ? input.descriptionHi
+            : existing.descriptionHi
+        ),
         ...(used ? { code: existing.code, discountType: existing.discountType } : {}),
       },
       existing.couponId

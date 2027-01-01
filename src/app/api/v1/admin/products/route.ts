@@ -9,7 +9,9 @@ import {
   validateProductInput,
   type EditorProductInput,
 } from "@/lib/admin/product-validation";
+import { fillMissingHindi } from "@/lib/admin/server-translation";
 import { catalogRepo } from "@/lib/repos/catalog";
+import { settingsRepo } from "@/lib/repos/settings";
 import type { Product, ProductVariant } from "@/lib/types";
 
 function slugify(input: string): string {
@@ -23,7 +25,8 @@ function slugify(input: string): string {
 function mapEditorToProduct(
   input: EditorProductInput,
   mode: "draft" | "publish",
-  existing?: Product
+  existing: Product | undefined,
+  defaults: { defaultHsnCode: string; defaultGstRate: number }
 ): Product {
   const productId = existing?.productId ?? `prod-${randomUUID().slice(0, 8)}`;
   const slug =
@@ -104,8 +107,8 @@ function mapEditorToProduct(
     rimType: input.rimType.trim(),
     polarized: Boolean(input.polarized),
     brand: input.brand.trim(),
-    hsnCode: existing?.hsnCode ?? "9004",
-    gstRate: existing?.gstRate ?? 18,
+    hsnCode: existing?.hsnCode ?? defaults.defaultHsnCode,
+    gstRate: existing?.gstRate ?? defaults.defaultGstRate,
     price: lowestPrice,
     mrp: Math.max(lowestPrice, lowestMrp),
     isFeatured: Boolean(input.isFeatured),
@@ -113,6 +116,27 @@ function mapEditorToProduct(
     createdAt: existing?.createdAt ?? new Date().toISOString(),
     variants,
   };
+}
+
+async function translateMissingProductFields(
+  input: EditorProductInput
+): Promise<void> {
+  const [nameHi, descriptionHi, variants] = await Promise.all([
+    fillMissingHindi(input.nameEn, input.nameHi),
+    fillMissingHindi(input.descriptionEn, input.descriptionHi),
+    Promise.all(
+      input.variants.map(async (variant) => {
+        const [frameColorHi, lensColorHi] = await Promise.all([
+          fillMissingHindi(variant.frameColorEn, variant.frameColorHi),
+          fillMissingHindi(variant.lensColorEn, variant.lensColorHi),
+        ]);
+        return { ...variant, frameColorHi, lensColorHi };
+      })
+    ),
+  ]);
+  input.nameHi = nameHi;
+  input.descriptionHi = descriptionHi;
+  input.variants = variants;
 }
 
 export async function GET() {
@@ -169,6 +193,7 @@ export async function POST(req: NextRequest) {
           }))
         : [],
     };
+    await translateMissingProductFields(input);
 
     const existingProducts = await catalogRepo.listAllProducts();
     const errors = validateProductInput(input, mode, existingProducts);
@@ -185,7 +210,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const product = mapEditorToProduct(input, mode);
+    const settings = await settingsRepo.get();
+    const product = mapEditorToProduct(input, mode, undefined, {
+      defaultHsnCode: settings.defaultHsnCode,
+      defaultGstRate: settings.defaultGstRate,
+    });
     const saved = await catalogRepo.upsertProduct(product);
     return NextResponse.json({ product: saved }, { status: 201 });
   } catch {

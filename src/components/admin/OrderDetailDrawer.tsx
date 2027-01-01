@@ -39,6 +39,9 @@ interface OrderDetailDrawerProps {
   order: StoredOrder | null;
   initialTab?: DrawerTab;
   variantThumbnails: Record<string, string>;
+  storeDisplayName?: string;
+  supportPhone?: string;
+  refundShippingFeeByDefault?: boolean;
   onClose: () => void;
   onOrderUpdated?: (order: StoredOrder) => void;
   onToast?: (type: "success" | "error", text: string) => void;
@@ -71,6 +74,9 @@ export function OrderDetailDrawer({
   order,
   initialTab = "overview",
   variantThumbnails,
+  storeDisplayName = "Aura Shades",
+  supportPhone = "",
+  refundShippingFeeByDefault = false,
   onClose,
   onOrderUpdated,
   onToast,
@@ -188,8 +194,9 @@ export function OrderDetailDrawer({
   const anomalies = getOrderAnomalies(order);
   const timeline = [...(order.statusHistory ?? [])].reverse();
   const cleanPhone = addr.mobile.replace(/\D/g, "");
+  const supportLine = supportPhone ? ` For support, contact ${supportPhone}.` : "";
   const waHref = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(
-    `Hi ${addr.recipient}, regarding your Aura Shades order ${order.orderNumber}.`
+    `Hi ${addr.recipient}, regarding your ${storeDisplayName} order ${order.orderNumber}.${supportLine}`
   )}`;
 
   const initiatedRefund = refunds.find((r) => r.status === "initiated") ?? null;
@@ -915,6 +922,7 @@ export function OrderDetailDrawer({
           {activeTab === "refunds" && (
             <RefundManagementSection
               order={order}
+              refundShippingFeeByDefault={refundShippingFeeByDefault}
               refunds={refunds}
               summary={refundSummary}
               loading={loadingRefunds}

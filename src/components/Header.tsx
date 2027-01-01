@@ -12,9 +12,14 @@ import type { Locale } from "@/lib/types";
 interface HeaderProps {
   locale: Locale;
   messages: Messages;
+  storeDisplayName?: string;
 }
 
-export function Header({ locale, messages }: HeaderProps) {
+export function Header({
+  locale,
+  messages,
+  storeDisplayName,
+}: HeaderProps) {
   const { totalItems, hydrated } = useCart();
   const { customer } = useAuth();
   const pathname = usePathname();
@@ -82,12 +87,12 @@ export function Header({ locale, messages }: HeaderProps) {
             <Link
               href={`/${locale}`}
               className="flex min-h-[44px] items-center"
-              aria-label={messages.brand.name}
+              aria-label={storeDisplayName || messages.brand.name}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logoAS_horizontal.png"
-                alt={messages.brand.name}
+                alt={storeDisplayName || messages.brand.name}
                 className="h-7 w-auto object-contain sm:h-10"
               />
             </Link>

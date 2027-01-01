@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   listInventory: vi.fn(),
   listStockMovements: vi.fn(),
   updateInventory: vi.fn(),
+  getSettings: vi.fn(),
 }));
 
 vi.mock("@/lib/admin-auth", () => ({
@@ -18,6 +19,10 @@ vi.mock("@/lib/repos/catalog", () => ({
     listStockMovements: mocks.listStockMovements,
     updateInventory: mocks.updateInventory,
   },
+}));
+
+vi.mock("@/lib/repos/settings", () => ({
+  settingsRepo: { get: mocks.getSettings },
 }));
 
 import { GET, POST } from "./route";
@@ -45,6 +50,7 @@ describe("admin inventory workflow", () => {
       },
     ]);
     mocks.listStockMovements.mockReset().mockResolvedValue([]);
+    mocks.getSettings.mockReset().mockResolvedValue({ lowStockAlertThreshold: 5 });
     mocks.updateInventory.mockReset().mockResolvedValue({
       quantityOnHand: 6,
       quantityReserved: 2,
@@ -62,7 +68,8 @@ describe("admin inventory workflow", () => {
           quantityOnHand: 5,
           quantityReserved: 2,
           quantityAvailable: 3,
-          isLowStock: false,
+          lowStockAlertThreshold: 5,
+          isLowStock: true,
         },
       ],
       movements: [],

@@ -4,15 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 import { Instagram, Facebook, Youtube, Mail, Minus, Phone, Plus } from "lucide-react";
 import type { Messages } from "@/lib/i18n";
+import type { PublicStoreSettings } from "@/lib/settings/schema";
 import type { Locale } from "@/lib/types";
 
 interface FooterProps {
   locale: Locale;
   messages: Messages;
+  settings: PublicStoreSettings;
 }
 
-export function Footer({ locale, messages }: FooterProps) {
+export function Footer({ locale, messages, settings }: FooterProps) {
   const [infoOpen, setInfoOpen] = useState(false);
+  const whatsappNumber = settings.supportPhone.replace(/\D/g, "");
 
   const infoLinks = [
     { label: messages.footer.aboutUs, href: `/${locale}#about` },
@@ -30,7 +33,7 @@ export function Footer({ locale, messages }: FooterProps) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/logoAS_horizontal.png"
-              alt={messages.brand.name}
+              alt={settings.storeDisplayName || messages.brand.name}
               className="h-7 w-auto object-contain"
             />
           </Link>
@@ -43,24 +46,44 @@ export function Footer({ locale, messages }: FooterProps) {
             {messages.footer.connectWithUs}
           </h4>
           <ul className="mt-3 space-y-2.5 text-sm">
-            <li>
-              <a
-                href="tel:+919876543210"
-                className="inline-flex min-h-[36px] items-center gap-2 hover:text-white"
-              >
-                <Phone className="h-4 w-4 text-amber-400" />
-                <span>+91 98765 43210</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="mailto:support@aurashades.in"
-                className="inline-flex min-h-[36px] items-center gap-2 hover:text-white"
-              >
-                <Mail className="h-4 w-4 text-amber-400" />
-                <span>support@aurashades.in</span>
-              </a>
-            </li>
+            {settings.supportPhone && (
+              <li>
+                <a
+                  href={`tel:${settings.supportPhone.replace(/[^\d+]/g, "")}`}
+                  className="inline-flex min-h-[36px] items-center gap-2 hover:text-white"
+                >
+                  <Phone className="h-4 w-4 text-amber-400" />
+                  <span>{settings.supportPhone}</span>
+                </a>
+              </li>
+            )}
+            {settings.supportEmail && (
+              <li>
+                <a
+                  href={`mailto:${settings.supportEmail}`}
+                  className="inline-flex min-h-[36px] items-center gap-2 hover:text-white"
+                >
+                  <Mail className="h-4 w-4 text-amber-400" />
+                  <span>{settings.supportEmail}</span>
+                </a>
+              </li>
+            )}
+            {whatsappNumber && (
+              <li>
+                <a
+                  href={`https://wa.me/${whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[36px] items-center gap-2 hover:text-white"
+                >
+                  <Phone className="h-4 w-4 text-amber-400" />
+                  <span>WhatsApp</span>
+                </a>
+              </li>
+            )}
+            {settings.businessHours && (
+              <li className="text-xs text-slate-400">{settings.businessHours}</li>
+            )}
           </ul>
         </div>
 
@@ -70,33 +93,39 @@ export function Footer({ locale, messages }: FooterProps) {
             {messages.footer.stayConnected}
           </h4>
           <div className="mt-3 flex items-center gap-2.5">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-200 transition hover:border-amber-400 hover:text-amber-400"
-            >
-              <Instagram className="h-5 w-5" />
-            </a>
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-200 transition hover:border-amber-400 hover:text-amber-400"
-            >
-              <Facebook className="h-5 w-5" />
-            </a>
-            <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="YouTube"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-200 transition hover:border-amber-400 hover:text-amber-400"
-            >
-              <Youtube className="h-5 w-5" />
-            </a>
+            {settings.instagramUrl && (
+              <a
+                href={settings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-200 transition hover:border-amber-400 hover:text-amber-400"
+              >
+                <Instagram className="h-5 w-5" />
+              </a>
+            )}
+            {settings.facebookUrl && (
+              <a
+                href={settings.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-200 transition hover:border-amber-400 hover:text-amber-400"
+              >
+                <Facebook className="h-5 w-5" />
+              </a>
+            )}
+            {settings.youtubeUrl && (
+              <a
+                href={settings.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-200 transition hover:border-amber-400 hover:text-amber-400"
+              >
+                <Youtube className="h-5 w-5" />
+              </a>
+            )}
           </div>
         </div>
 

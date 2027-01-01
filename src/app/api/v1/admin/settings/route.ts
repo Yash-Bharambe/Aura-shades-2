@@ -1,50 +1,60 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
-import { settingsRepo } from "@/lib/repos/settings";
+import { getAdminActor, requireAdmin } from "@/lib/admin-auth";
+import {
+  getAdminSettings,
+  SettingsValidationError,
+  updateAdminSettings,
+} from "@/lib/settings/settings-service";
 
 export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
-  const settings = await settingsRepo.get();
-  return NextResponse.json({ settings });
+  return NextResponse.json(await getAdminSettings(), {
+    headers: { "Cache-Control": "no-store" },
+  });
 }
 
-export async function PATCH(req: NextRequest) {
+async function save(req: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
+
+  let body: unknown;
   try {
-    const body = await req.json();
-    const updated = await settingsRepo.update({
-      codMaxOrderValue:
-        body.codMaxOrderValue !== undefined
-          ? Math.max(0, Number(body.codMaxOrderValue))
-          : undefined,
-      codHandlingFee:
-        body.codHandlingFee !== undefined
-          ? Math.max(0, Number(body.codHandlingFee))
-          : undefined,
-      fallbackShippingFee:
-        body.fallbackShippingFee !== undefined
-          ? Math.max(0, Number(body.fallbackShippingFee))
-          : undefined,
-      orderExpiryMinutes:
-        body.orderExpiryMinutes !== undefined
-          ? Math.max(5, Number(body.orderExpiryMinutes))
-          : undefined,
-      returnWindowDays:
-        body.returnWindowDays !== undefined
-          ? Math.max(1, Number(body.returnWindowDays))
-          : undefined,
-      autoApproveRefunds:
-        body.autoApproveRefunds !== undefined
-          ? Boolean(body.autoApproveRefunds)
-          : undefined,
-    });
-    return NextResponse.json({ settings: updated });
+    body = await req.json();
   } catch {
     return NextResponse.json(
-      { error: { code: "VALIDATION_FAILED", message: "Invalid settings." } },
+      { error: { code: "VALIDATION_FAILED", message: "Invalid JSON body." } },
       { status: 400 }
     );
   }
+
+  const settings =
+    typeof body === "object" &&
+    body !== null &&
+    "settings" in body
+      ? body.settings
+      : body;
+  try {
+    return NextResponse.json(
+      await updateAdminSettings(settings, getAdminActor()),
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error) {
+    if (error instanceof SettingsValidationError) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: error.message,
+            fieldErrors: error.fieldErrors,
+          },
+        },
+        { status: 400 }
+      );
+    }
+    throw error;
+  }
 }
+
+export const PUT = save;
+export const PATCH = save;

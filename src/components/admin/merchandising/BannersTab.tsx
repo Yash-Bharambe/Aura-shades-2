@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ConfirmModal } from "@/components/admin/merchandising/ConfirmModal";
 import { SideDrawer } from "@/components/admin/merchandising/SideDrawer";
+import { HindiTranslationField } from "@/components/admin/HindiTranslationField";
 import {
   formatValidityRangeIst,
   getBannerStatus,
@@ -606,17 +607,13 @@ export function BannersTab({ banners, onRefresh, onToast }: BannersTabProps) {
             )}
           </label>
 
-          <label className="block text-xs">
-            <span className="mb-1 block font-semibold text-slate-700">
-              Title (Hindi)
-            </span>
-            <input
-              value={form.titleHi}
-              onChange={(e) => setForm({ ...form, titleHi: e.target.value })}
-              placeholder="जैसे: साफ़ नज़रिया, दमदार स्टाइल"
-              className="min-h-[40px] w-full rounded-lg border border-slate-300 px-3 text-sm"
-            />
-          </label>
+          <HindiTranslationField
+            label="Title (Hindi)"
+            englishText={form.titleEn}
+            value={form.titleHi}
+            onChange={(titleHi) => setForm((prev) => ({ ...prev, titleHi }))}
+            placeholder="जैसे: साफ़ नज़रिया, दमदार स्टाइल"
+          />
 
           {/* English Image */}
           <div className="space-y-1.5 text-xs">

@@ -199,6 +199,7 @@ export function ProductDetailClient({ product, locale, messages }: Props) {
           items: [{ productVariantId: variant.productVariantId, quantity: 1 }],
           paymentMethod: "prepaid",
           pincode: code,
+          locale,
         }),
       });
       const data = await response.json();

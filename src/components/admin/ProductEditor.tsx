@@ -18,6 +18,7 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
+import { HindiTranslationField } from "@/components/admin/HindiTranslationField";
 import {
   FRAME_SHAPES,
   GENDERS,
@@ -681,32 +682,28 @@ export function ProductEditor({ mode, initialProduct }: ProductEditorProps) {
             </div>
           ) : (
             <div className="grid gap-4">
-              <label className="block text-sm">
-                <span className="mb-1.5 block font-semibold text-slate-800">
-                  Product name (Hindi)
-                </span>
-                <input
-                  value={form.nameHi}
-                  onChange={(e) => setForm({ ...form, nameHi: e.target.value })}
-                  placeholder="जैसे: क्लासिक मेटल एविएटर"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-slate-900"
-                />
-              </label>
-
-              <label className="block text-sm">
-                <span className="mb-1.5 block font-semibold text-slate-800">
-                  Description (Hindi)
-                </span>
-                <textarea
-                  rows={3}
-                  value={form.descriptionHi}
-                  onChange={(e) =>
-                    setForm({ ...form, descriptionHi: e.target.value })
-                  }
-                  placeholder="धूप से सुरक्षा और फिट के बारे में लिखें..."
-                  className="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-slate-900"
-                />
-              </label>
+              <HindiTranslationField
+                label="Product name (Hindi)"
+                englishText={form.nameEn}
+                value={form.nameHi}
+                onChange={(nameHi) => setForm((prev) => ({ ...prev, nameHi }))}
+                placeholder="जैसे: क्लासिक मेटल एविएटर"
+                labelClassName="block text-sm"
+                inputClassName="min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-slate-900"
+              />
+              <HindiTranslationField
+                label="Description (Hindi)"
+                englishText={form.descriptionEn}
+                value={form.descriptionHi}
+                onChange={(descriptionHi) =>
+                  setForm((prev) => ({ ...prev, descriptionHi }))
+                }
+                placeholder="धूप से सुरक्षा और फिट के बारे में लिखें..."
+                multiline
+                rows={3}
+                labelClassName="block text-sm"
+                inputClassName="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-slate-900"
+              />
             </div>
           )}
 
@@ -1002,6 +999,18 @@ export function ProductEditor({ mode, initialProduct }: ProductEditorProps) {
                       className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-slate-900"
                     />
                   </label>
+                  <HindiTranslationField
+                    key={`${variant.productVariantId}-frame-color-hi`}
+                    label="Frame colour (Hindi)"
+                    englishText={variant.frameColorEn}
+                    value={variant.frameColorHi}
+                    onChange={(frameColorHi) =>
+                      updateVariant(variant.productVariantId, { frameColorHi })
+                    }
+                    placeholder="जैसे: मैट ब्लैक"
+                    labelClassName="block text-xs"
+                    inputClassName="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-slate-900"
+                  />
 
                   <label className="block text-xs">
                     <span className="mb-1 block font-semibold text-slate-800">
@@ -1018,6 +1027,18 @@ export function ProductEditor({ mode, initialProduct }: ProductEditorProps) {
                       className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-slate-900"
                     />
                   </label>
+                  <HindiTranslationField
+                    key={`${variant.productVariantId}-lens-color-hi`}
+                    label="Lens colour (Hindi)"
+                    englishText={variant.lensColorEn}
+                    value={variant.lensColorHi}
+                    onChange={(lensColorHi) =>
+                      updateVariant(variant.productVariantId, { lensColorHi })
+                    }
+                    placeholder="जैसे: गहरा हरा"
+                    labelClassName="block text-xs"
+                    inputClassName="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-slate-900"
+                  />
 
                   <label className="block text-xs">
                     <span className="mb-1 block font-semibold text-slate-800">

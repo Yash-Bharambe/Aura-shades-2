@@ -1,14 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { catalogRepo, type StockMovementType } from "@/lib/repos/catalog";
+import { settingsRepo } from "@/lib/repos/settings";
 
 const MOVEMENT_TYPES: StockMovementType[] = ["opening_stock", "purchase_receipt", "damage_writeoff", "manual_adjust"];
 
 export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
-  const [rows, movements] = await Promise.all([catalogRepo.listInventory(), catalogRepo.listStockMovements()]);
-  return NextResponse.json({ rows: rows.map((row) => ({ ...row, quantityAvailable: row.quantityOnHand - row.quantityReserved, isLowStock: row.quantityOnHand - row.quantityReserved <= row.reorderLevel })), movements });
+  const [rows, movements, settings] = await Promise.all([
+    catalogRepo.listInventory(),
+    catalogRepo.listStockMovements(),
+    settingsRepo.get(),
+  ]);
+  return NextResponse.json({
+    rows: rows.map((row) => {
+      const quantityAvailable = row.quantityOnHand - row.quantityReserved;
+      const lowStockAlertThreshold = Math.max(
+        row.reorderLevel,
+        settings.lowStockAlertThreshold
+      );
+      return {
+        ...row,
+        quantityAvailable,
+        lowStockAlertThreshold,
+        isLowStock:
+          quantityAvailable > 0 && quantityAvailable <= lowStockAlertThreshold,
+      };
+    }),
+    movements,
+  });
 }
 
 export async function POST(req: NextRequest) {

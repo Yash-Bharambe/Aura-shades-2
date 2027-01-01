@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { catalogRepo } from "@/lib/repos/catalog";
 import { expireOrdersAndReleaseCoupons } from "@/lib/repos/order-coupon-lifecycle";
 import { ordersRepo } from "@/lib/repos/orders";
+import { settingsRepo } from "@/lib/repos/settings";
 
 const IST_OFFSET_MS = 330 * 60_000;
 const DAY_MS = 86_400_000;
@@ -34,7 +35,11 @@ export async function GET(req: NextRequest) {
     const days = range === "30d" ? 30 : 7;
     startMs = dayStart - (days - 1) * DAY_MS; previousStartMs = startMs - days * DAY_MS; previousEndMs = startMs;
   }
-  const [orders, inventory] = await Promise.all([ordersRepo.listAll(), catalogRepo.listInventory()]);
+  const [orders, inventory, settings] = await Promise.all([
+    ordersRepo.listAll(),
+    catalogRepo.listInventory(),
+    settingsRepo.get(),
+  ]);
   const within = (o: (typeof orders)[number], start: number, end: number) => { const ms = new Date(o.placedAt).getTime(); return Number.isFinite(ms) && ms >= start && ms < end; };
   const standard = orders.filter((o) => o.orderType === "standard");
   const inRange = standard.filter((o) => within(o, startMs, endMs));
@@ -62,7 +67,7 @@ export async function GET(req: NextRequest) {
     refunds: orders.filter((o) => o.refundStatus === "pending" || o.refundStatus === "processing" || (o.refundReviewRequired && o.refundStatus !== "completed")).length,
     returns: orders.filter((o) => (o.orderStatus === "returned" && o.returnInspection?.status !== "completed") || o.restockStatus === "pending").length,
     out: inventory.filter((row) => row.quantityOnHand - row.quantityReserved <= 0).length,
-    low: inventory.filter((row) => { const available = row.quantityOnHand - row.quantityReserved; return available > 0 && available <= row.reorderLevel; }).length,
+    low: inventory.filter((row) => { const available = row.quantityOnHand - row.quantityReserved; return available > 0 && available <= Math.max(row.reorderLevel, settings.lowStockAlertThreshold); }).length,
     failed: orders.filter((o) => o.paymentStatus === "failed").length,
   };
   const recentOrders = [...orders].sort((a, b) => b.placedAt.localeCompare(a.placedAt)).slice(0, 5);

@@ -63,7 +63,7 @@ describe("merchandising validation", () => {
     ).toBe(true);
   });
 
-  it("requires bilingual coupon descriptions and valid usage limits", () => {
+  it("allows an empty Hindi coupon description and validates usage limits", () => {
     expect(
       validateCoupon(
         {
@@ -94,7 +94,7 @@ describe("merchandising validation", () => {
           minOrderValue: 0,
           descriptionEn: "Save",
           descriptionHi: "",
-          usageLimitTotal: 0,
+          usageLimitTotal: null,
           usageLimitPerCustomer: null,
           startsAt: null,
           expiresAt: null,
@@ -102,7 +102,7 @@ describe("merchandising validation", () => {
           isAutoPrepaid: false,
         },
         "cpn-2"
-      ).ok
-    ).toBe(false);
+      )
+    ).toMatchObject({ ok: true, value: { descriptionHi: "" } });
   });
 });

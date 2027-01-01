@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { validateCategory } from "@/lib/admin/merchandising-validation";
+import { fillMissingHindi } from "@/lib/admin/server-translation";
 import { catalogRepo } from "@/lib/repos/catalog";
 
 export async function PATCH(
@@ -29,7 +30,15 @@ export async function PATCH(
       );
     }
     const parsed = validateCategory(
-      { ...existing, ...input, slug: existing.slug },
+      {
+        ...existing,
+        ...input,
+        slug: existing.slug,
+        nameHi: await fillMissingHindi(
+          String(input.nameEn ?? existing.nameEn),
+          typeof input.nameHi === "string" ? input.nameHi : existing.nameHi
+        ),
+      },
       existing.categoryId
     );
     if (!parsed.ok) {

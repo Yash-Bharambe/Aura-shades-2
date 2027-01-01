@@ -13,6 +13,7 @@ import {
 
 interface RefundManagementSectionProps {
   order: StoredOrder;
+  refundShippingFeeByDefault: boolean;
   refunds: RefundRecord[];
   summary: RefundSummary | null;
   loading: boolean;
@@ -53,6 +54,7 @@ function refundStatusBadge(status: RefundRecord["status"]) {
 
 export function RefundManagementSection({
   order,
+  refundShippingFeeByDefault,
   refunds,
   summary,
   loading,
@@ -77,6 +79,13 @@ export function RefundManagementSection({
   const mode = summary?.mode ?? "mock";
   const remainingCapPaise = summary?.remainingCapPaise ?? 0;
   const remainingCapNum = remainingCapPaise / 100;
+  const defaultPartialRefundPaise = Math.max(
+    0,
+    remainingCapPaise -
+      (refundShippingFeeByDefault
+        ? 0
+        : Math.min(remainingCapPaise, Math.round(Number(order.shippingFee) * 100)))
+  );
   const isPrepaid = order.paymentMethod === "prepaid";
   const isCod = order.paymentMethod === "cod";
   const hasInitiated = refunds.some((r) => r.status === "initiated");
@@ -134,7 +143,9 @@ export function RefundManagementSection({
       <p className="rounded-lg bg-[#FFF8F5] px-3 py-2 text-[11px] text-[#5C534E]">
         {isCod
           ? "COD order: Gateway refunds are disabled. Manual UPI or bank transfer requires a non-empty UTR/transaction reference."
-          : `Policy (FR-REF-01): Shipping (${formatOrderINR(order.shippingFee)}) is excluded by default for partial returns. Full prepaid cancellations can refund up to the captured order total.`}
+          : `Policy (FR-REF-01): Shipping (${formatOrderINR(order.shippingFee)}) is ${
+              refundShippingFeeByDefault ? "included" : "excluded"
+            } by default for partial returns. Full prepaid cancellations can refund up to the captured order total.`}
       </p>
 
       {error && (
@@ -170,7 +181,10 @@ export function RefundManagementSection({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setRefundMode("partial")}
+                  onClick={() => {
+                    setRefundMode("partial");
+                    setPartialAmount(paiseToInr(defaultPartialRefundPaise));
+                  }}
                   className={`min-h-[34px] flex-1 rounded-md text-xs font-bold transition ${
                     refundMode === "partial"
                       ? "bg-[#1E1B19] text-white"
@@ -198,6 +212,10 @@ export function RefundManagementSection({
                       Max ({formatOrderINR(paiseToInr(remainingCapPaise))})
                     </button>
                   </div>
+                  <p className="mt-1 text-[10px] text-[#5C534E]">
+                    Partial refund starts at {formatOrderINR(paiseToInr(defaultPartialRefundPaise))}{" "}
+                    {refundShippingFeeByDefault ? "(shipping included)" : "(shipping excluded)"}.
+                  </p>
                   <input
                     id="partial-refund-input"
                     type="number"

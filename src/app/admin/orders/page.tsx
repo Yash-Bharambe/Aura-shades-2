@@ -71,6 +71,13 @@ export default function AdminOrdersPage() {
   const [variantThumbnails, setVariantThumbnails] = useState<
     Record<string, string>
   >({});
+  const [storeContact, setStoreContact] = useState({
+    storeDisplayName: "Aura Shades",
+    legalBusinessName: "Aura Shades",
+    businessAddress: "",
+    supportPhone: "",
+    refundShippingFeeByDefault: false,
+  });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -130,6 +137,14 @@ export default function AdminOrdersPage() {
         const data = await res.json();
         setOrders(data.orders ?? []);
         setVariantThumbnails(data.variantThumbnails ?? {});
+        setStoreContact({
+          storeDisplayName: data.storeContact?.storeDisplayName ?? "Aura Shades",
+          legalBusinessName: data.storeContact?.legalBusinessName ?? "Aura Shades",
+          businessAddress: data.storeContact?.businessAddress ?? "",
+          supportPhone: data.storeContact?.supportPhone ?? "",
+          refundShippingFeeByDefault:
+            data.storeContact?.refundShippingFeeByDefault ?? false,
+        });
       } else {
         const data = await res.json().catch(() => null);
         setLoadError(data?.error?.message ?? "Could not sync orders.");
@@ -312,7 +327,8 @@ export default function AdminOrdersPage() {
           const address = o.shippingAddressSnapshot;
           return `
       <div style="page-break-after:always;padding:24px;font-family:system-ui,sans-serif;border:1px solid #cbd5e1;margin-bottom:16px;">
-        <h2 style="margin:0 0 4px;">Aura Shades — Packing Slip</h2>
+        <h2 style="margin:0 0 4px;">${escapePrintText(storeContact.legalBusinessName || storeContact.storeDisplayName)} — Packing Slip</h2>
+        ${storeContact.businessAddress ? `<p style="margin:0 0 12px;color:#475569;">${escapePrintText(storeContact.businessAddress).replace(/\r?\n/g, "<br/>")}</p>` : ""}
         <p style="margin:0 0 12px;color:#475569;"><strong>Order:</strong> ${escapePrintText(o.orderNumber)} · <strong>${escapePrintText(o.paymentMethod.toUpperCase())}</strong> (${escapePrintText(o.paymentStatus)}) · Total: ${formatOrderINR(o.totalAmount)}</p>
         <p style="margin:0 0 12px;"><strong>Ship To:</strong><br/>${escapePrintText(address.recipient)}<br/>${escapePrintText(address.line1)}${address.line2 ? `, ${escapePrintText(address.line2)}` : ""}<br/>${escapePrintText(address.city)}, ${escapePrintText(address.state)} - ${escapePrintText(address.pincode)}<br/>Phone: +91 ${escapePrintText(address.mobile)}</p>
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -1450,6 +1466,9 @@ export default function AdminOrdersPage() {
         order={drawerOrder}
         initialTab={drawerInitialTab}
         variantThumbnails={variantThumbnails}
+        storeDisplayName={storeContact.storeDisplayName}
+        supportPhone={storeContact.supportPhone}
+        refundShippingFeeByDefault={storeContact.refundShippingFeeByDefault}
         onClose={closeOrder}
         onOrderUpdated={(updated) =>
           setOrders((curr) =>

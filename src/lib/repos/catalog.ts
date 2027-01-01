@@ -749,8 +749,34 @@ export const localCatalogRepo: CatalogRepo = {
       items = items.filter((p) => p.polarized);
     }
 
+    if (query.minPrice !== undefined && query.minPrice >= 0) {
+      items = items.filter((p) => p.price >= query.minPrice!);
+    }
+
     if (query.maxPrice && query.maxPrice > 0) {
       items = items.filter((p) => p.price <= query.maxPrice!);
+    }
+
+    if (query.brand) {
+      items = items.filter((p) => p.brand === query.brand);
+    }
+
+    if (query.shape) {
+      items = items.filter((p) => p.frameType === query.shape);
+    }
+
+    if (query.color) {
+      items = items.filter((p) =>
+        p.variants.some(
+          (variant) =>
+            variant.frameColorEn === query.color ||
+            variant.frameColorHi === query.color
+        )
+      );
+    }
+
+    if (query.size) {
+      items = items.filter((p) => p.size === query.size);
     }
 
     switch (query.sort) {

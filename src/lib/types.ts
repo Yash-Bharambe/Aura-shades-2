@@ -119,6 +119,11 @@ export interface CatalogQuery {
   category?: string;
   gender?: string;
   polarized?: boolean;
+  minPrice?: number;
   maxPrice?: number;
+  brand?: string;
+  shape?: Product["frameType"];
+  color?: string;
+  size?: Product["size"];
   sort?: "newest" | "price_asc" | "price_desc" | "rating";
 }

@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { TrustTicker } from "@/components/TrustTicker";
 import { AuthProvider } from "@/lib/auth-context";
 import { CartProvider } from "@/lib/cart-context";
+import { WishlistProvider } from "@/lib/wishlist-context";
 import { getMessages, isValidLocale } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -27,16 +28,18 @@ export default async function LocaleLayout({
   return (
     <CartProvider>
       <AuthProvider>
-        <div lang={locale} className="flex min-h-screen flex-col overflow-x-hidden">
-          <Suspense fallback={<div className="h-[60px] border-b bg-white" />}>
-            <Header locale={locale} messages={messages} />
-          </Suspense>
-          <TrustTicker messages={messages} />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
-            {children}
-          </main>
-          <Footer locale={locale} messages={messages} />
-        </div>
+        <WishlistProvider>
+          <div lang={locale} className="flex min-h-screen flex-col overflow-x-hidden">
+            <Suspense fallback={<div className="h-[60px] border-b bg-white" />}>
+              <Header locale={locale} messages={messages} />
+            </Suspense>
+            <TrustTicker messages={messages} />
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+              {children}
+            </main>
+            <Footer locale={locale} messages={messages} />
+          </div>
+        </WishlistProvider>
       </AuthProvider>
     </CartProvider>
   );

@@ -12,6 +12,8 @@ import {
   Plus,
   ShieldCheck,
   Smartphone,
+  Tag,
+  X,
 } from "lucide-react";
 import { QuoteSummary } from "@/components/QuoteSummary";
 import { useAuth } from "@/lib/auth-context";
@@ -59,6 +61,7 @@ function CheckoutContent() {
     items: cartItems,
     buyNowItem,
     couponCode: cartCouponCode,
+    setCouponCode,
     hydrated,
     updateBuyNowQty,
     clearBuyNow,
@@ -100,6 +103,9 @@ function CheckoutContent() {
   const [quote, setQuote] = useState<QuoteResult | null>(null);
   const [etaDays, setEtaDays] = useState("4-6 days");
   const [error, setError] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const [mockRazorpay, setMockRazorpay] = useState<MockRazorpayState | null>(null);
@@ -183,6 +189,8 @@ function CheckoutContent() {
     if (!hydrated || items.length === 0) return;
 
     let cancelled = false;
+    setQuote(null);
+    setError(null);
     fetch("/api/v1/checkout/quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -204,7 +212,12 @@ function CheckoutContent() {
         const data = await res.json();
         if (cancelled) return;
         if (!res.ok) {
-          setError(data?.error?.message ?? "Could not calculate quote.");
+          if (data?.error?.code === "COUPON_INVALID" && couponCode) {
+            setCouponError(data.error.message);
+            setCouponCode(null);
+          } else {
+            setError(data?.error?.message ?? "Could not calculate quote.");
+          }
         } else {
           setQuote(data.quote);
           setEtaDays(data.etaDays ?? "4-6 days");
@@ -218,7 +231,59 @@ function CheckoutContent() {
     return () => {
       cancelled = true;
     };
-  }, [items, paymentMethod, couponCode, address.state, address.pincode, hydrated]);
+  }, [
+    items,
+    paymentMethod,
+    couponCode,
+    address.state,
+    address.pincode,
+    hydrated,
+    locale,
+    setCouponCode,
+  ]);
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = couponInput.trim().toUpperCase();
+    if (!code || isBuyNowMode) return;
+
+    setApplyingCoupon(true);
+    setCouponError(null);
+    try {
+      const response = await fetch("/api/v1/checkout/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((item) => ({
+            productVariantId: item.productVariantId,
+            quantity: item.quantity,
+          })),
+          paymentMethod,
+          couponCode: code,
+          locale,
+          shippingState: address.state,
+          pincode: /^[1-9][0-9]{5}$/.test(address.pincode)
+            ? address.pincode
+            : undefined,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setCouponError(data?.error?.message ?? "Invalid coupon code.");
+        return;
+      }
+
+      setCouponCode(code);
+      setCouponInput("");
+      setQuote(data.quote);
+      setEtaDays(data.etaDays ?? "4-6 days");
+      setError(null);
+    } catch {
+      setCouponError("Could not reach server to validate coupon.");
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
 
   if (!hydrated) {
     return <p className="text-sm text-slate-500">{messages.cart.loadingQuote}</p>;
@@ -430,8 +495,8 @@ function CheckoutContent() {
       <div className="grid grid-cols-3 gap-2">
         {[
           { num: 1, label: messages.checkout.stepAddress },
-          { num: 2, label: messages.checkout.stepPayment },
-          { num: 3, label: messages.checkout.stepConfirm },
+          { num: 2, label: messages.checkout.stepConfirm },
+          { num: 3, label: messages.checkout.stepPayment },
         ].map((s) => (
           <button
             key={s.num}
@@ -460,7 +525,11 @@ function CheckoutContent() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main Step Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-2">
+        <div
+          className={`rounded-2xl border border-slate-200 bg-white p-5 ${
+            step === 2 ? "lg:col-span-2" : "lg:col-span-3"
+          }`}
+        >
           {step === 1 && (
             <form onSubmit={handleAddressNext} className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -763,13 +832,13 @@ function CheckoutContent() {
               >
                 {savingAddress
                   ? messages.checkout.processing
-                  : messages.checkout.nextPayment}{" "}
+                  : messages.checkout.nextConfirm}{" "}
                 →
               </button>
             </form>
           )}
 
-          {step === 2 && (
+          {step === 3 && (
             <div className="space-y-4">
               <h2 className="text-lg font-bold text-slate-900">
                 {messages.checkout.paymentTitle}
@@ -798,39 +867,6 @@ function CheckoutContent() {
                     <p className="mt-0.5 text-xs text-slate-600">
                       {messages.checkout.prepaidSub}
                     </p>
-
-                    {paymentMethod === "prepaid" && (
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {[
-                          { id: "upi", label: messages.checkout.upiOption },
-                          {
-                            id: "credit_card",
-                            label: messages.checkout.creditCardOption,
-                          },
-                          {
-                            id: "debit_card",
-                            label: messages.checkout.debitCardOption,
-                          },
-                        ].map((m) => (
-                          <button
-                            key={m.id}
-                            type="button"
-                            onClick={() =>
-                              setOnlineMethod(
-                                m.id as "upi" | "credit_card" | "debit_card"
-                              )
-                            }
-                            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                              onlineMethod === m.id
-                                ? "border-slate-900 bg-slate-900 text-white"
-                                : "border-slate-300 bg-white text-slate-700"
-                            }`}
-                          >
-                            {m.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 </div>
               </label>
@@ -865,23 +901,35 @@ function CheckoutContent() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => setStep(1)}
+                  onClick={() => setStep(2)}
                   className="min-h-[48px] rounded-xl border border-slate-300 px-5 text-sm font-semibold text-slate-700"
                 >
                   ← {messages.checkout.back}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStep(3)}
-                  className="min-h-[48px] flex-1 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800 sm:flex-none"
+                  disabled={submitting || !quote}
+                  onClick={handlePlaceOrder}
+                  className="min-h-[50px] flex-1 rounded-xl bg-amber-400 px-6 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50"
                 >
-                  {messages.checkout.nextConfirm} →
+                  {submitting
+                    ? messages.checkout.processing
+                    : paymentMethod === "prepaid"
+                      ? quote
+                        ? formatTemplate(messages.checkout.placeOrderPrepaid, {
+                            amount: formatPaiseINR(
+                              quote.totalAmountPaise,
+                              locale
+                            ),
+                          })
+                        : messages.cart.loadingQuote
+                      : messages.checkout.placeOrderCod}
                 </button>
               </div>
             </div>
           )}
 
-          {step === 3 && (
+          {step === 2 && (
             <div className="space-y-5">
               <h2 className="text-lg font-bold text-slate-900">
                 {messages.checkout.confirmTitle}
@@ -889,6 +937,7 @@ function CheckoutContent() {
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
                 <p className="font-bold text-slate-900">{address.recipient}</p>
+                <p className="text-slate-600">+91 {address.mobile}</p>
                 <p className="text-slate-600">
                   {address.line1}
                   {address.line2 ? `, ${address.line2}` : ""}
@@ -897,7 +946,6 @@ function CheckoutContent() {
                 <p className="text-slate-600">
                   {address.city}, {address.state} - {address.pincode}
                 </p>
-                <p className="mt-1 text-slate-600">+91 {address.mobile}</p>
                 <p className="mt-2 text-xs font-semibold text-emerald-700">
                   {formatTemplate(messages.checkout.eta, { eta: etaDays })}
                 </p>
@@ -923,24 +971,17 @@ function CheckoutContent() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
+                  onClick={() => setStep(1)}
                   className="min-h-[48px] rounded-xl border border-slate-300 px-5 text-sm font-semibold text-slate-700"
                 >
                   ← {messages.checkout.back}
                 </button>
                 <button
                   type="button"
-                  disabled={submitting || !quote}
-                  onClick={handlePlaceOrder}
-                  className="min-h-[50px] flex-1 rounded-xl bg-amber-400 px-6 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50"
+                  onClick={() => setStep(3)}
+                  className="min-h-[50px] flex-1 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800"
                 >
-                  {submitting
-                    ? messages.checkout.processing
-                    : paymentMethod === "prepaid" && quote
-                    ? formatTemplate(messages.checkout.placeOrderPrepaid, {
-                        amount: formatPaiseINR(quote.totalAmountPaise, locale),
-                      })
-                    : messages.checkout.placeOrderCod}
+                  {messages.checkout.nextPayment} →
                 </button>
               </div>
             </div>
@@ -948,7 +989,8 @@ function CheckoutContent() {
         </div>
 
         {/* Side Quote Summary */}
-        <div className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
+        {step === 2 && (
+          <div className="h-fit space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
           {isBuyNowMode && buyNowItem && (
             <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="min-w-0">
@@ -987,6 +1029,56 @@ function CheckoutContent() {
               </div>
             </div>
           )}
+          {!isBuyNowMode && (
+            <div>
+              {couponCode ? (
+                <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Tag className="h-3.5 w-3.5" />
+                    {formatTemplate(messages.cart.couponApplied, {
+                      code: couponCode,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCouponCode(null);
+                      setCouponError(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-emerald-900 hover:underline"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    {messages.cart.removeCoupon}
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(event) => setCouponInput(event.target.value)}
+                    placeholder={messages.cart.couponPlaceholder}
+                    className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs uppercase text-slate-900 placeholder:normal-case"
+                  />
+                  <button
+                    type="submit"
+                    disabled={applyingCoupon}
+                    className="min-h-[40px] rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    {messages.cart.applyCoupon}
+                  </button>
+                </form>
+              )}
+              {couponError && (
+                <p role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+                  {couponError}
+                </p>
+              )}
+              <p className="mt-1.5 text-[11px] text-slate-500">
+                {messages.cart.couponHint}
+              </p>
+            </div>
+          )}
           {quote ? (
             <>
               <QuoteSummary
@@ -1014,7 +1106,8 @@ function CheckoutContent() {
               {messages.cart.loadingQuote}
             </p>
           )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Mock Razorpay Modal */}

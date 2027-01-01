@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CouponDef } from "@/lib/checkout/coupons";
 import { SEED_PRODUCTS } from "@/lib/data/seed";
+import { DEFAULT_SETTINGS } from "@/lib/settings/schema";
 
 const mocks = vi.hoisted(() => ({
   listAllProducts: vi.fn(),
   listCoupons: vi.fn(),
   listRedemptionCounts: vi.fn(),
   countCustomerRedemptions: vi.fn(),
+  getSettings: vi.fn(),
 }));
 
 vi.mock("@/lib/repos/catalog", () => ({
@@ -19,6 +21,10 @@ vi.mock("@/lib/repos/coupons", () => ({
     listRedemptionCounts: mocks.listRedemptionCounts,
     countCustomerRedemptions: mocks.countCustomerRedemptions,
   },
+}));
+
+vi.mock("@/lib/repos/settings", () => ({
+  settingsRepo: { get: mocks.getSettings },
 }));
 
 import { buildServerQuote } from "@/lib/checkout/quote-service";
@@ -68,6 +74,7 @@ describe("server coupon quote", () => {
     mocks.listAllProducts.mockReset().mockResolvedValue([product]);
     mocks.listRedemptionCounts.mockReset().mockResolvedValue({});
     mocks.countCustomerRedemptions.mockReset().mockResolvedValue(0);
+    mocks.getSettings.mockReset().mockResolvedValue({ ...DEFAULT_SETTINGS });
     mocks.listCoupons.mockReset().mockResolvedValue([
       coupon("promo", {
         code: "SAVE100",
@@ -114,5 +121,31 @@ describe("server coupon quote", () => {
       status: 422,
       code: "COUPON_INVALID",
     });
+  });
+
+  it("uses configured shipping fees and disables COD and prepaid discounts", async () => {
+    mocks.getSettings.mockResolvedValue({
+      ...DEFAULT_SETTINGS,
+      fallbackShippingFee: 25,
+      freeShippingThreshold: 0,
+      codEnabled: false,
+      autoPrepaidDiscountEnabled: false,
+    });
+
+    const cod = await buildServerQuote({
+      items: [{ productVariantId: "variant-quote", quantity: 1 }],
+      paymentMethod: "cod",
+    });
+    expect(cod).toMatchObject({ ok: false, code: "COD_DISABLED" });
+
+    const prepaid = await buildServerQuote({
+      items: [{ productVariantId: "variant-quote", quantity: 1 }],
+      paymentMethod: "prepaid",
+      pincode: "411001",
+    });
+    expect(prepaid.ok).toBe(true);
+    if (!prepaid.ok) return;
+    expect(prepaid.quote.shippingFeePaise).toBe(2500);
+    expect(prepaid.prepaidCoupon).toBeNull();
   });
 });

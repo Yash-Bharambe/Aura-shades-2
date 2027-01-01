@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { validateCoupon } from "@/lib/admin/merchandising-validation";
+import { fillMissingHindi } from "@/lib/admin/server-translation";
 import {
   CouponRepoError,
   couponRepo,
@@ -25,8 +26,17 @@ export async function POST(req: NextRequest) {
   if (denied) return denied;
   try {
     const body = await req.json();
+    const couponInput = body?.coupon ?? {};
     const parsed = validateCoupon(
-      body?.coupon ?? {},
+      {
+        ...couponInput,
+        descriptionHi: await fillMissingHindi(
+          String(couponInput.descriptionEn ?? ""),
+          typeof couponInput.descriptionHi === "string"
+            ? couponInput.descriptionHi
+            : ""
+        ),
+      },
       `cpn-${randomUUID().slice(0, 8)}`
     );
     if (!parsed.ok) {

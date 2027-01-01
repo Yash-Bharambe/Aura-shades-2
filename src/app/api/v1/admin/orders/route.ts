@@ -4,15 +4,17 @@ import { getVariantImages } from "@/lib/product-presentation";
 import { catalogRepo } from "@/lib/repos/catalog";
 import { expireOrdersAndReleaseCoupons } from "@/lib/repos/order-coupon-lifecycle";
 import { ordersRepo } from "@/lib/repos/orders";
+import { settingsRepo } from "@/lib/repos/settings";
 
 export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
 
   await expireOrdersAndReleaseCoupons();
-  const [orders, products] = await Promise.all([
+  const [orders, products, settings] = await Promise.all([
     ordersRepo.listAll(),
     catalogRepo.listAllProducts(),
+    settingsRepo.get(),
   ]);
 
   const variantThumbnails: Record<string, string> = {};
@@ -25,5 +27,15 @@ export async function GET() {
     }
   }
 
-  return NextResponse.json({ orders, variantThumbnails });
+  return NextResponse.json({
+    orders,
+    variantThumbnails,
+    storeContact: {
+      storeDisplayName: settings.storeDisplayName,
+      legalBusinessName: settings.legalBusinessName,
+      businessAddress: settings.businessAddress,
+      supportPhone: settings.supportPhone,
+      refundShippingFeeByDefault: settings.refundShippingFeeByDefault,
+    },
+  });
 }

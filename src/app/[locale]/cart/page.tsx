@@ -59,6 +59,7 @@ export default function CartPage() {
         })),
         paymentMethod: previewPrepaid ? "prepaid" : "cod",
         couponCode,
+        locale,
         shippingState: "Maharashtra",
       }),
     })

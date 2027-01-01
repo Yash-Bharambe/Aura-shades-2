@@ -201,6 +201,7 @@ function CheckoutContent() {
         })),
         paymentMethod,
         couponCode,
+        locale,
         shippingState: address.state,
         pincode: /^[1-9][0-9]{5}$/.test(address.pincode)
           ? address.pincode
@@ -237,6 +238,7 @@ function CheckoutContent() {
     address.state,
     address.pincode,
     hydrated,
+    locale,
     setCouponCode,
   ]);
 
@@ -258,6 +260,7 @@ function CheckoutContent() {
           })),
           paymentMethod,
           couponCode: code,
+          locale,
           shippingState: address.state,
           pincode: /^[1-9][0-9]{5}$/.test(address.pincode)
             ? address.pincode

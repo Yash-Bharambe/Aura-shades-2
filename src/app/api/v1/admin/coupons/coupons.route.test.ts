@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   listRedemptionCounts: vi.fn(),
   save: vi.fn(),
+  fillMissingHindi: vi.fn(),
 }));
 
 vi.mock("@/lib/admin-auth", () => ({
@@ -21,6 +22,10 @@ vi.mock("@/lib/repos/coupons", () => ({
     listRedemptionCounts: mocks.listRedemptionCounts,
     save: mocks.save,
   },
+}));
+
+vi.mock("@/lib/admin/server-translation", () => ({
+  fillMissingHindi: mocks.fillMissingHindi,
 }));
 
 import { GET, POST } from "./route";
@@ -39,6 +44,9 @@ describe("admin coupon API", () => {
     mocks.list.mockReset().mockResolvedValue([]);
     mocks.listRedemptionCounts.mockReset().mockResolvedValue({});
     mocks.save.mockReset().mockImplementation(async (coupon) => coupon);
+    mocks.fillMissingHindi
+      .mockReset()
+      .mockImplementation(async (_english, hindi) => hindi?.trim() || "अनुवाद");
   });
 
   it("requires admin access for coupon reads", async () => {
@@ -52,19 +60,30 @@ describe("admin coupon API", () => {
     expect(mocks.list).not.toHaveBeenCalled();
   });
 
-  it("validates bilingual fields and persists a valid coupon", async () => {
-    const invalid = await POST(
+  it("fills a missing Hindi description and persists the coupon", async () => {
+    const translated = await POST(
       request({
         coupon: {
           code: "SAVE10",
           discountType: "percentage",
           discountValue: 10,
+          maxDiscountAmount: 100,
           descriptionEn: "Save",
           descriptionHi: "",
+          minOrderValue: 0,
+          usageLimitTotal: 10,
+          usageLimitPerCustomer: 1,
+          startsAt: null,
+          expiresAt: null,
+          isActive: true,
+          isAutoPrepaid: false,
         },
       })
     );
-    expect(invalid.status).toBe(400);
+    expect(translated.status).toBe(201);
+    expect(mocks.save).toHaveBeenCalledWith(
+      expect.objectContaining({ descriptionHi: "अनुवाद" })
+    );
 
     const valid = await POST(
       request({

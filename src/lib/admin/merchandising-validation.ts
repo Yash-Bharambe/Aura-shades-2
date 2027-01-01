@@ -177,8 +177,8 @@ export function validateCoupon(
   ) {
     return { ok: false, message: "Usage limits must be positive whole numbers." };
   }
-  if (!descriptionEn || !descriptionHi) {
-    return { ok: false, message: "Coupon descriptions are required in English and Hindi." };
+  if (!descriptionEn) {
+    return { ok: false, message: "Coupon description is required in English." };
   }
   if (startsAt === undefined || expiresAt === undefined) {
     return { ok: false, message: "Enter valid coupon schedule dates." };

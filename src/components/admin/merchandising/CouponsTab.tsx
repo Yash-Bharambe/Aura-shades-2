@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Copy, Pencil, Plus, Power, Search } from "lucide-react";
 import { ConfirmModal } from "@/components/admin/merchandising/ConfirmModal";
 import { SideDrawer } from "@/components/admin/merchandising/SideDrawer";
+import { HindiTranslationField } from "@/components/admin/HindiTranslationField";
 import {
   formatCouponOfferSummary,
   formatValidityRangeIst,
@@ -131,9 +132,6 @@ function validateForm(form: CouponFormState): FieldErrors {
 
   if (!form.descriptionEn.trim()) {
     errs.descriptionEn = "English description is required.";
-  }
-  if (!form.descriptionHi.trim()) {
-    errs.descriptionHi = "Hindi description is required.";
   }
   return errs;
 }
@@ -749,24 +747,16 @@ export function CouponsTab({
             )}
           </label>
 
-          <label className="block text-xs">
-            <span className="mb-1 block font-semibold text-slate-700">
-              Description (Hindi) *
-            </span>
-            <input
-              value={form.descriptionHi}
-              onChange={(e) =>
-                setForm({ ...form, descriptionHi: e.target.value })
-              }
-              placeholder="जैसे: ₹499 से ऊपर 10% छूट"
-              className="min-h-[40px] w-full rounded-lg border border-slate-300 px-3 text-sm"
-            />
-            {fieldErrors.descriptionHi && (
-              <p className="mt-1 text-[11px] text-rose-600">
-                {fieldErrors.descriptionHi}
-              </p>
-            )}
-          </label>
+          <HindiTranslationField
+            label="Description (Hindi)"
+            englishText={form.descriptionEn}
+            value={form.descriptionHi}
+            onChange={(descriptionHi) =>
+              setForm((prev) => ({ ...prev, descriptionHi }))
+            }
+            placeholder="जैसे: ₹499 से ऊपर 10% छूट"
+            inputClassName="min-h-[40px] w-full rounded-lg border border-slate-300 px-3 text-sm"
+          />
 
           <div className="flex flex-wrap gap-6 pt-1 text-sm">
             <label className="flex cursor-pointer items-center gap-2 text-slate-800">

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { ConfirmModal } from "@/components/admin/merchandising/ConfirmModal";
 import { SideDrawer } from "@/components/admin/merchandising/SideDrawer";
+import { HindiTranslationField } from "@/components/admin/HindiTranslationField";
 import {
   getCategoryStatus,
   slugifyCategory,
@@ -452,17 +453,13 @@ export function CategoriesTab({
             )}
           </label>
 
-          <label className="block text-xs">
-            <span className="mb-1 block font-semibold text-slate-700">
-              Hindi name
-            </span>
-            <input
-              value={form.nameHi}
-              onChange={(e) => setForm({ ...form, nameHi: e.target.value })}
-              placeholder="जैसे: एविएटर"
-              className="min-h-[40px] w-full rounded-lg border border-slate-300 px-3 text-sm"
-            />
-          </label>
+          <HindiTranslationField
+            label="Hindi name"
+            englishText={form.nameEn}
+            value={form.nameHi}
+            onChange={(nameHi) => setForm((prev) => ({ ...prev, nameHi }))}
+            placeholder="जैसे: एविएटर"
+          />
 
           <label className="block text-xs">
             <span className="mb-1 block font-semibold text-slate-700">

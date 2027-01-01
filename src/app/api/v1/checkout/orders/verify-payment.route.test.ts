@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   verifyCallback: vi.fn(),
   releaseOrderReservation: vi.fn(),
   releaseCoupon: vi.fn(),
+  createRefund: vi.fn(),
   findById: vi.fn(),
   updateIfUnchanged: vi.fn(),
   order: null as StoredOrder | null,
@@ -28,6 +29,11 @@ vi.mock("@/lib/repos/orders", () => ({
 
 vi.mock("@/lib/repos/coupons", () => ({
   couponRepo: { releaseForOrder: mocks.releaseCoupon },
+}));
+
+vi.mock("@/lib/repos/refunds", () => ({
+  inrToPaise: (value: string | number) => Math.round(Number(value) * 100),
+  refundRepo: { createRefund: mocks.createRefund },
 }));
 
 import { POST } from "./[id]/verify-payment/route";
@@ -94,6 +100,7 @@ describe("late prepaid payment", () => {
     mocks.verifyCallback.mockReset().mockResolvedValue(true);
     mocks.releaseOrderReservation.mockReset().mockResolvedValue(undefined);
     mocks.releaseCoupon.mockReset().mockResolvedValue(true);
+    mocks.createRefund.mockReset().mockResolvedValue({ refund: {}, replayed: false });
     mocks.findById.mockImplementation(async () => mocks.order);
     mocks.updateIfUnchanged.mockImplementation(
       async (_id: string, expected: string, patch: Partial<StoredOrder>) => {
@@ -123,6 +130,13 @@ describe("late prepaid payment", () => {
       refundReviewRequired: true,
       refundStatus: "pending",
     });
+    expect(mocks.createRefund).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amountPaise: 10000,
+        reasonCode: "late_capture",
+        idempotencyKey: "late-capture-order-1-payment-late",
+      })
+    );
     expect(data.order.statusHistory.at(-1).action).toBe(
       "late_payment_captured_refund_required"
     );

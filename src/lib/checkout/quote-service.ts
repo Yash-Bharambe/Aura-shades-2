@@ -1,5 +1,4 @@
 import { mockShippingProvider } from "@/lib/adapters/mock";
-import { APP_SETTINGS, DISPATCH_STATE } from "@/lib/checkout/constants";
 import {
   computeCouponDiscountPaise,
   getActiveAutoPrepaidCoupon,
@@ -14,6 +13,7 @@ import {
 } from "@/lib/checkout/money";
 import { catalogRepo } from "@/lib/repos/catalog";
 import { couponRepo } from "@/lib/repos/coupons";
+import { settingsRepo } from "@/lib/repos/settings";
 
 export interface CartItemInput {
   productVariantId: string;
@@ -27,6 +27,7 @@ export interface BuildQuoteParams {
   customerId?: string | null;
   shippingState?: string;
   pincode?: string;
+  locale?: "en" | "hi";
 }
 
 export type BuildQuoteOutcome =
@@ -47,12 +48,22 @@ export type BuildQuoteOutcome =
 export async function buildServerQuote(
   params: BuildQuoteParams
 ): Promise<BuildQuoteOutcome> {
+  const settings = await settingsRepo.get();
   if (!params.items || params.items.length === 0) {
     return {
       ok: false,
       status: 400,
       code: "VALIDATION_FAILED",
       message: "Cart is empty.",
+    };
+  }
+
+  if (params.paymentMethod === "cod" && !settings.codEnabled) {
+    return {
+      ok: false,
+      status: 422,
+      code: "COD_DISABLED",
+      message: "Cash on Delivery is currently unavailable. Please choose an online payment method.",
     };
   }
 
@@ -119,8 +130,11 @@ export async function buildServerQuote(
   }
 
   // Shipping quote
-  let shippingFeeINR: number = APP_SETTINGS.fallbackShippingFee;
-  let etaDays = "4-6 days";
+  let shippingFeeINR: number = settings.fallbackShippingFee;
+  let etaDays =
+    params.locale === "hi"
+      ? settings.estimatedDeliveryDaysTextHi
+      : settings.estimatedDeliveryDaysTextEn;
   if (params.pincode) {
     const shipQuote = await mockShippingProvider.quoteByPincode(params.pincode);
     if (!shipQuote.serviceable) {
@@ -131,14 +145,19 @@ export async function buildServerQuote(
         message: "Delivery is not available for this pincode (try a valid 6-digit pincode not starting with 999).",
       };
     }
-    shippingFeeINR = shipQuote.fee;
-    etaDays = shipQuote.etaDays;
+    shippingFeeINR = settings.fallbackShippingFee;
   }
 
   const itemTotalInclusivePaise = lines.reduce(
     (sum, l) => sum + l.unitPricePaise * l.quantity,
     0
   );
+  if (
+    settings.freeShippingThreshold > 0 &&
+    itemTotalInclusivePaise >= toPaise(settings.freeShippingThreshold)
+  ) {
+    shippingFeeINR = 0;
+  }
   const coupons = await couponRepo.list();
   const redemptionCounts = await couponRepo.listRedemptionCounts();
   const now = new Date();
@@ -198,7 +217,7 @@ export async function buildServerQuote(
   // Automatic prepaid coupon (SRS FR-CPN-02)
   let prepaidCoupon: CouponDef | null = null;
   let prepaidDiscountPaise = 0;
-  if (params.paymentMethod === "prepaid") {
+  if (params.paymentMethod === "prepaid" && settings.autoPrepaidDiscountEnabled) {
     const candidate = getActiveAutoPrepaidCoupon(coupons, now);
     if (candidate) {
       const totalUsed = redemptionCounts[candidate.couponId] ?? 0;
@@ -232,7 +251,7 @@ export async function buildServerQuote(
   }
 
   const codFeePaise =
-    params.paymentMethod === "cod" ? toPaise(APP_SETTINGS.codHandlingFee) : 0;
+    params.paymentMethod === "cod" ? toPaise(settings.codHandlingFee) : 0;
 
   const quote = calculateGstQuote({
     lines,
@@ -240,20 +259,20 @@ export async function buildServerQuote(
     prepaidDiscountPaise,
     shippingFeePaise: toPaise(shippingFeeINR),
     codFeePaise,
-    shippingState: params.shippingState?.trim() || DISPATCH_STATE,
-    dispatchState: DISPATCH_STATE,
+    shippingState: params.shippingState?.trim() || settings.dispatchState,
+    dispatchState: settings.dispatchState,
   });
 
   // COD order limit check (SRS FR-CHECKOUT-07)
   if (
     params.paymentMethod === "cod" &&
-    quote.totalAmountPaise > toPaise(APP_SETTINGS.codMaxOrderValue)
+    quote.totalAmountPaise > toPaise(settings.codMaxOrderValue)
   ) {
     return {
       ok: false,
       status: 422,
       code: "COD_LIMIT_EXCEEDED",
-      message: `COD is available only up to ₹${APP_SETTINGS.codMaxOrderValue}. Please choose UPI / Card.`,
+      message: `COD is available only up to ₹${settings.codMaxOrderValue}. Please choose UPI / Card.`,
     };
   }
 

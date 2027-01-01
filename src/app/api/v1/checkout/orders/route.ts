@@ -2,7 +2,6 @@ import { randomInt, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { mockOtpProvider, mockPaymentProvider } from "@/lib/adapters/mock";
 import { getCurrentCustomer } from "@/lib/auth";
-import { APP_SETTINGS } from "@/lib/checkout/constants";
 import { paiseToDecimalString } from "@/lib/checkout/money";
 import { buildServerQuote } from "@/lib/checkout/quote-service";
 import { reserveOrderItems } from "@/lib/repos/order-stock";
@@ -18,6 +17,7 @@ import {
   type ShippingAddressSnapshot,
   type StoredOrder,
 } from "@/lib/repos/orders";
+import { settingsRepo } from "@/lib/repos/settings";
 
 function validateAddress(addr: Partial<ShippingAddressSnapshot>): string | null {
   if (!addr.recipient || addr.recipient.trim().length < 2) {
@@ -57,6 +57,7 @@ export async function POST(req: NextRequest) {
     const paymentMethod: "prepaid" | "cod" =
       body.paymentMethod === "cod" ? "cod" : "prepaid";
     const locale = body.locale === "hi" ? "hi" : "en";
+    const settings = await settingsRepo.get();
 
     const outcome = await buildServerQuote({
       items: body.items ?? [],
@@ -64,6 +65,7 @@ export async function POST(req: NextRequest) {
       couponCode: body.couponCode ?? null,
       shippingState: address.state,
       pincode: address.pincode,
+      locale,
     });
 
     if (!outcome.ok) {
@@ -97,7 +99,7 @@ export async function POST(req: NextRequest) {
         : null,
     ].filter((application) => application !== null);
     const expiresAt = new Date(
-      Date.now() + APP_SETTINGS.orderExpiryMinutes * 60_000
+      Date.now() + settings.orderExpiryMinutes * 60_000
     ).toISOString();
 
     const onlineMethod =
@@ -163,7 +165,7 @@ export async function POST(req: NextRequest) {
         lineTotal: paiseToDecimalString(l.lineTotalPaise),
       })),
       expiresAt,
-    });
+    }, settings.orderNumberPrefix);
     try {
       await couponRepo.claimForOrder(
         order.orderId,

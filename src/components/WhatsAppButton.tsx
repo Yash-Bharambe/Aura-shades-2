@@ -1,9 +1,20 @@
 import { MessageCircle } from "lucide-react";
 
-export function WhatsAppButton({ label }: { label: string }) {
+export function WhatsAppButton({
+  label,
+  phoneNumber,
+  storeDisplayName,
+}: {
+  label: string;
+  phoneNumber: string;
+  storeDisplayName: string;
+}) {
+  const digits = phoneNumber.replace(/\D/g, "");
+  if (!digits) return null;
+
   return (
     <a
-      href="https://wa.me/919999999999?text=Hi%20Aura%20Shades%2C%20I%20have%20a%20question."
+      href={`https://wa.me/${digits}?text=${encodeURIComponent(`Hi ${storeDisplayName}, I have a question.`)}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp Support"

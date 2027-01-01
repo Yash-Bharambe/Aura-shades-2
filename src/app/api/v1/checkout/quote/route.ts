@@ -13,6 +13,7 @@ export async function POST(req: NextRequest) {
       customerId: customer?.customerId ?? null,
       shippingState: body.shippingState,
       pincode: body.pincode,
+      locale: body.locale === "hi" ? "hi" : "en",
     });
 
     if (!outcome.ok) {

@@ -195,7 +195,8 @@ function serializeWrite<T>(operation: () => Promise<T>): Promise<T> {
  */
 export const ordersRepo = {
   async create(
-    input: Omit<StoredOrder, "orderId" | "orderNumber" | "placedAt" | "updatedAt">
+    input: Omit<StoredOrder, "orderId" | "orderNumber" | "placedAt" | "updatedAt">,
+    orderNumberPrefix = "AS-"
   ): Promise<StoredOrder> {
     return serializeWrite(async () => {
       const store = await readStore();
@@ -205,7 +206,7 @@ export const ordersRepo = {
       const order: StoredOrder = {
         ...input,
         orderId: randomUUID(),
-        orderNumber: `AS-${nextSeq}`,
+        orderNumber: `${orderNumberPrefix}${nextSeq}`,
         placedAt: now,
         updatedAt: now,
       };

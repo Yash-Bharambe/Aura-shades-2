@@ -5,6 +5,7 @@ node_modules/
 !.env.example
 data/users.json
 data/orders.json
+data/*.tmp
 apps/api/src/data/store.json
 apps/api/node_modules/
 apps/web/node_modules/

@@ -28,6 +28,10 @@ export default function AdminLoginPage() {
         return;
       }
       router.push("/admin");
+    } catch {
+      setError(
+        "Could not reach the admin login service. Check that the app is running and try again."
+      );
     } finally {
       setLoading(false);
     }
